@@ -13,9 +13,11 @@ import org.springframework.data.r2dbc.config.AbstractR2dbcConfiguration
 import org.springframework.data.r2dbc.core.R2dbcEntityTemplate
 import org.springframework.r2dbc.connection.R2dbcTransactionManager
 import org.springframework.transaction.ReactiveTransactionManager
+import org.springframework.transaction.annotation.EnableTransactionManagement
 import java.net.URI
 
 @Configuration
+@EnableTransactionManagement
 class R2dbcConfiguration(
     private val databaseProperties: DatabaseProperties,
     private val customDatabaseProperties: CustomDatabaseProperties
@@ -77,10 +79,15 @@ class R2dbcConfiguration(
     @Primary
     override fun connectionFactory(): ConnectionFactory {
         return if (customDatabaseProperties.readOnlyRouting) {
-            ReadWriteRoutingConnectionFactory(
-                masterConnectionFactory(),
-                slaveConnectionFactory()
+            val routingConnectionFactory = ReadWriteRoutingConnectionFactory()
+            routingConnectionFactory.setTargetConnectionFactories(
+                mapOf<String, ConnectionFactory>(
+                    ReadWriteRoutingConnectionFactory.MASTER to masterConnectionFactory(),
+                    ReadWriteRoutingConnectionFactory.SLAVE to slaveConnectionFactory()
+                )
             )
+            routingConnectionFactory.setDefaultTargetConnectionFactory(masterConnectionFactory())
+            routingConnectionFactory
         } else {
             masterConnectionFactory()
         }

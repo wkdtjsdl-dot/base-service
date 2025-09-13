@@ -1,53 +1,41 @@
 package com.idrsys.ailis.base.infrastructure.config
 
-import io.r2dbc.spi.Connection
-import io.r2dbc.spi.ConnectionFactory
-import io.r2dbc.spi.ConnectionFactoryMetadata
-import org.reactivestreams.Publisher
+import org.springframework.r2dbc.connection.lookup.AbstractRoutingConnectionFactory
 import org.springframework.transaction.reactive.TransactionSynchronizationManager
 import reactor.core.publisher.Mono
 import reactor.util.context.Context
 
-class ReadWriteRoutingConnectionFactory(
-    private val masterConnectionFactory: ConnectionFactory,
-    private val slaveConnectionFactory: ConnectionFactory
-) : ConnectionFactory {
-
+class ReadWriteRoutingConnectionFactory : AbstractRoutingConnectionFactory() {
+    
     companion object {
-        const val READ_ONLY_CONTEXT_KEY = "database.readOnly"
+        const val DATASOURCE_TYPE_KEY = "DATASOURCE_TYPE"
+        const val MASTER = "MASTER"
+        const val SLAVE = "SLAVE"
     }
 
-    override fun create(): Publisher<out Connection> {
-        return determineCurrentConnectionFactory()
-            .flatMap { connectionFactory ->
-                Mono.from(connectionFactory.create())
-            }
-    }
-
-    override fun getMetadata(): ConnectionFactoryMetadata {
-        return masterConnectionFactory.metadata
-    }
-
-    private fun determineCurrentConnectionFactory(): Mono<ConnectionFactory> {
+    override fun determineCurrentLookupKey(): Mono<Any> {
         return TransactionSynchronizationManager.forCurrentTransaction()
+            .cast(org.springframework.transaction.reactive.TransactionSynchronizationManager::class.java)
             .flatMap { transactionSynchronizationManager ->
-                val isReadOnly = transactionSynchronizationManager
-                    .isCurrentTransactionReadOnly()
-                
-                if (isReadOnly) {
-                    Mono.just(slaveConnectionFactory)
+                // @Transactional(readOnly = true/false) 기반 라우팅
+                val isReadOnly = transactionSynchronizationManager.isCurrentTransactionReadOnly()
+                if (isReadOnly == true) {
+                    Mono.just(SLAVE)
                 } else {
-                    Mono.just(masterConnectionFactory)
+                    Mono.just(MASTER)
                 }
             }
+            .onErrorResume {
+                // 트랜잭션 컨텍스트 오류 시 기본값
+                Mono.just(MASTER)
+            }
             .switchIfEmpty(
-                // No transaction context, check Reactor Context
+                // 트랜잭션이 없는 경우 Reactor Context 확인
                 Mono.deferContextual { contextView ->
-                    val isReadOnly = contextView.getOrDefault(READ_ONLY_CONTEXT_KEY, false) as Boolean
-                    if (isReadOnly) {
-                        Mono.just(slaveConnectionFactory)
+                    if (contextView.hasKey(DATASOURCE_TYPE_KEY)) {
+                        Mono.just(contextView.get(DATASOURCE_TYPE_KEY))
                     } else {
-                        Mono.just(masterConnectionFactory)
+                        Mono.just(MASTER)
                     }
                 }
             )
@@ -55,31 +43,19 @@ class ReadWriteRoutingConnectionFactory(
 }
 
 object ReactiveContextUtils {
-    const val READ_ONLY_CONTEXT_KEY = "database.readOnly"
+    const val DATASOURCE_TYPE_KEY = "DATASOURCE_TYPE"
+    const val MASTER = "MASTER"
+    const val SLAVE = "SLAVE"
+
+    fun withMasterContext(): Context {
+        return Context.of(DATASOURCE_TYPE_KEY, MASTER)
+    }
+
+    fun withSlaveContext(): Context {
+        return Context.of(DATASOURCE_TYPE_KEY, SLAVE)
+    }
 
     fun withReadOnlyContext(): Context {
-        return Context.of(READ_ONLY_CONTEXT_KEY, true)
-    }
-
-    fun isReadOnlyFromContext(context: Context): Boolean {
-        return context.getOrDefault(READ_ONLY_CONTEXT_KEY, false) as Boolean
-    }
-}
-
-annotation class ReadOnlyDataSource
-
-class ReadOnlyConnectionFactoryWrapper(
-    private val delegate: ConnectionFactory
-) : ConnectionFactory {
-
-    override fun create(): Publisher<out Connection> {
-        return Mono.from(delegate.create())
-            .contextWrite { context ->
-                context.put(ReactiveContextUtils.READ_ONLY_CONTEXT_KEY, true)
-            }
-    }
-
-    override fun getMetadata(): ConnectionFactoryMetadata {
-        return delegate.metadata
+        return withSlaveContext()
     }
 }
