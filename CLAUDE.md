@@ -26,7 +26,7 @@ This follows Clean Architecture principles for domain-driven design with reactiv
 
 ### Clean Architecture Layers
 ```
-base-service/src/main/kotlin/com/idrsys/ailis/baseservice/
+base-service/src/main/kotlin/com/idrsys/ailis/base/
 ├── domain/                    # Business entities and core logic
 │   ├── model/                 # Domain models (SystemCode, Role, Permission, etc.)
 │   ├── service/               # Domain services

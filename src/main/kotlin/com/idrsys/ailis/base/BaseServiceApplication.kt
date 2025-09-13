@@ -1,4 +1,4 @@
-package com.idrsys.ailis.baseservice
+package com.idrsys.ailis.base
 
 import org.springframework.boot.autoconfigure.SpringBootApplication
 import org.springframework.boot.runApplication
