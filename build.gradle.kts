@@ -4,6 +4,7 @@ plugins {
     id("org.springframework.boot") version "3.5.5"
     id("io.spring.dependency-management") version "1.1.7"
     kotlin("kapt") version "1.5.30"
+    id("nu.studer.jooq") version "8.2"
 }
 
 group = "com.idrsys.ailis"
@@ -43,12 +44,14 @@ dependencies {
     implementation("com.idrsys.comm-on:webmvc-lib:3.2.6.3-idr")
     implementation("org.mapstruct:mapstruct:1.5.5.Final")
     implementation("io.jsonwebtoken:jjwt-api:0.11.5")
+    implementation("jakarta.validation:jakarta.validation-api:3.0.2")
     runtimeOnly("io.jsonwebtoken:jjwt-impl:0.11.5")
     runtimeOnly("io.jsonwebtoken:jjwt-jackson:0.11.5")
     kapt("org.mapstruct:mapstruct-processor:1.5.5.Final")
     developmentOnly("org.springframework.boot:spring-boot-devtools")
     runtimeOnly("org.postgresql:postgresql")
     runtimeOnly("org.postgresql:r2dbc-postgresql")
+    jooqGenerator("org.postgresql:postgresql")
     testImplementation("org.springframework.boot:spring-boot-starter-test")
     testImplementation("io.projectreactor:reactor-test")
     testImplementation("org.jetbrains.kotlin:kotlin-test-junit5")
@@ -70,4 +73,54 @@ kotlin {
 
 tasks.withType<Test> {
     useJUnitPlatform()
+}
+
+tasks.test {
+    environment("CONFIG_SERVER", "")
+    systemProperty("spring.cloud.config.enabled", "false")
+    systemProperty("spring.config.import", "")
+}
+
+jooq {
+    configurations {
+        create("main") {
+            generateSchemaSourceOnCompilation.set(true)
+            jooqConfiguration.apply {
+                logging = org.jooq.meta.jaxb.Logging.ERROR
+                onError = org.jooq.meta.jaxb.OnError.SILENT
+                jdbc.apply {
+                    driver = "org.postgresql.Driver"
+                    url = "jdbc:postgresql://localhost:30432/ailis"
+                    user = "ailis_user"
+                    password = "ailis!2025"
+                }
+                generator.apply {
+                    name = "org.jooq.codegen.DefaultGenerator"
+                    database.apply {
+                        name = "org.jooq.meta.postgres.PostgresDatabase"
+                        inputSchema = "base_scm"
+                        includes = ".*"
+                        excludes = ""
+                    }
+                    generate.apply {
+                        isDeprecated = false
+                        isRecords = true
+                        isImmutablePojos = false
+                        isFluentSetters = false
+                        isDaos = false
+                        isValidationAnnotations = true
+                        isSpringAnnotations = true
+                        isKeys = false
+                        isRelations = false
+                        isIndexes = false
+                    }
+                    target.apply {
+                        packageName = "com.idrsys.ailis.base.generated.jooq"
+                        directory = "src/main/generated"
+                    }
+                    strategy.name = "org.jooq.codegen.DefaultGeneratorStrategy"
+                }
+            }
+        }
+    }
 }

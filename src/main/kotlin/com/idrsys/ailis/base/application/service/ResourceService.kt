@@ -14,7 +14,7 @@ class ResourceService(
 ) : ResourceQueryUseCase {
 
     override fun getResourceAuthorities(resourceType: String): Flow<ResourceAuthorityResponse> {
-        return resourceRepository.findByResourceTypeCd(resourceType)
+        return resourceRepository.findResourceAuthoritiesWithConditions(resourceType)
             .map { resource ->
                 ResourceAuthorityResponse(
                     resourceUrl = resource.path,

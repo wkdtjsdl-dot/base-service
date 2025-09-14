@@ -6,7 +6,7 @@ import reactor.core.publisher.Mono
 import reactor.util.context.Context
 
 class ReadWriteRoutingConnectionFactory : AbstractRoutingConnectionFactory() {
-    
+
     companion object {
         const val DATASOURCE_TYPE_KEY = "DATASOURCE_TYPE"
         const val MASTER = "MASTER"
@@ -19,23 +19,23 @@ class ReadWriteRoutingConnectionFactory : AbstractRoutingConnectionFactory() {
             .flatMap { transactionSynchronizationManager ->
                 // @Transactional(readOnly = true/false) 기반 라우팅
                 val isReadOnly = transactionSynchronizationManager.isCurrentTransactionReadOnly()
-                if (isReadOnly == true) {
-                    Mono.just(SLAVE)
+                if (isReadOnly) {
+                    Mono.just(SLAVE as Any)
                 } else {
-                    Mono.just(MASTER)
+                    Mono.just(MASTER as Any)
                 }
             }
             .onErrorResume {
                 // 트랜잭션 컨텍스트 오류 시 기본값
-                Mono.just(MASTER)
+                Mono.just(MASTER as Any)
             }
             .switchIfEmpty(
                 // 트랜잭션이 없는 경우 Reactor Context 확인
                 Mono.deferContextual { contextView ->
                     if (contextView.hasKey(DATASOURCE_TYPE_KEY)) {
-                        Mono.just(contextView.get(DATASOURCE_TYPE_KEY))
+                        Mono.just(contextView.get(DATASOURCE_TYPE_KEY) as Any)
                     } else {
-                        Mono.just(MASTER)
+                        Mono.just(MASTER as Any)
                     }
                 }
             )

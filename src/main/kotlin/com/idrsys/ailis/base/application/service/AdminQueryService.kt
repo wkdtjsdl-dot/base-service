@@ -1,0 +1,52 @@
+package com.idrsys.ailis.base.application.service
+
+import com.idrsys.ailis.base.application.dto.response.AdminInfoResponse
+import com.idrsys.ailis.base.application.dto.response.UserDetailsResponse
+import com.idrsys.ailis.base.application.usecase.AdminQueryUseCase
+import com.idrsys.ailis.base.domain.repository.UserRepository
+import org.springframework.stereotype.Service
+
+@Service
+class AdminQueryService(
+    private val userRepository: UserRepository
+) : AdminQueryUseCase {
+
+    override suspend fun getAdminAuthInfo(username: String): UserDetailsResponse {
+        val user = userRepository.findById(username)
+            ?: throw RuntimeException("User not found: $username")
+
+        val authorities = mutableListOf<String>()
+        user.basicRoleCd?.let { authorities.add(it) }
+        user.addRoleLst?.let { additionalRoles ->
+            authorities.addAll(additionalRoles.split(",").map { it.trim() })
+        }
+
+        return UserDetailsResponse(
+            username = user.userId,
+            password = user.pswd ?: "",
+            authorities = authorities,
+            enabled = user.useYn == 'Y' && user.delYn == 'N'
+        )
+    }
+
+    override suspend fun getAdminInfo(adminId: String): AdminInfoResponse {
+        val user = userRepository.findById(adminId)
+            ?: throw RuntimeException("Admin not found: $adminId")
+
+        val authorities = mutableListOf<String>()
+        user.basicRoleCd?.let { authorities.add(it) }
+        user.addRoleLst?.let { additionalRoles ->
+            authorities.addAll(additionalRoles.split(",").map { it.trim() })
+        }
+
+        return AdminInfoResponse(
+            adminId = user.userId,
+            userNm = user.userNm,
+            deptNm = user.deptCd, // TODO: 부서명을 가져오기 위해서는 Department 조인 필요
+            email = user.emailAddr,
+            phone = user.moblPhno,
+            useYn = user.useYn == 'Y',
+            authorities = authorities
+        )
+    }
+}

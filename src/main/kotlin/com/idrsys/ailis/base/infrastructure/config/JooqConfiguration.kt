@@ -50,7 +50,6 @@ class JooqConfiguration {
             .withRenderSchema(true)
             .withRenderKeywordStyle(org.jooq.conf.RenderKeywordStyle.UPPER)
             .withExecuteLogging(true)
-            .withLogSlowQueriesAfterSeconds(5)
     }
 }
 
