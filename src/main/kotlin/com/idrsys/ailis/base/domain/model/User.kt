@@ -1,0 +1,162 @@
+package com.idrsys.ailis.base.domain.model
+
+import com.idrsys.ailis.base.domain.vo.AuditVo
+import org.springframework.data.annotation.Id
+import org.springframework.data.relational.core.mapping.Column
+import org.springframework.data.relational.core.mapping.Embedded
+import org.springframework.data.relational.core.mapping.Table
+import java.time.LocalDate
+import java.time.LocalDateTime
+
+@Table("base_scm.cco_user")
+class User(
+    userId: String,
+    userNm: String,
+    deptCd: String?,
+    empNo: String?,
+    langTypeCd: String?,
+    natnCd: String?,
+    userEngNm: String?,
+    ofpoCd: String?,
+    jbpoCd: String?,
+    emailAddr: String?,
+    bzMoblPhno: String?,
+    moblPhno: String?,
+    offcTelNo: String?,
+    offcExtnTelNo: String?,
+    emplDivCd: String,
+    userStat: String,
+    pswd: String?,
+    pswdChngDt: LocalDateTime?,
+    pswdIntlYn: Char,
+    loginFailNum: Int,
+    lastLoginDtime: LocalDateTime?,
+    ecnyDt: LocalDate,
+    lcnyDt: LocalDate?,
+    basicRoleCd: String?,
+    addRoleLst: String?,
+    remark: String?,
+    useYn: Char,
+    delYn: Char,
+    auditInfo: AuditVo
+) {
+    @Id
+    @Column("user_id")
+    val userId: String = userId
+    
+    @Column("user_nm")
+    var userNm: String = userNm
+        private set
+    
+    @Column("dept_cd")
+    var deptCd: String? = deptCd
+        private set
+    
+    @Column("emp_no")
+    var empNo: String? = empNo
+        private set
+    
+    @Column("lang_type_cd")
+    var langTypeCd: String? = langTypeCd
+        private set
+    
+    @Column("natn_cd")
+    var natnCd: String? = natnCd
+        private set
+    
+    @Column("user_eng_nm")
+    var userEngNm: String? = userEngNm
+        private set
+    
+    @Column("ofpo_cd")
+    var ofpoCd: String? = ofpoCd
+        private set
+    
+    @Column("jbpo_cd")
+    var jbpoCd: String? = jbpoCd
+        private set
+    
+    @Column("email_addr")
+    var emailAddr: String? = emailAddr
+        private set
+    
+    @Column("bz_mobl_phno")
+    var bzMoblPhno: String? = bzMoblPhno
+        private set
+    
+    @Column("mobl_phno")
+    var moblPhno: String? = moblPhno
+        private set
+    
+    @Column("offc_tel_no")
+    var offcTelNo: String? = offcTelNo
+        private set
+    
+    @Column("offc_extn_tel_no")
+    var offcExtnTelNo: String? = offcExtnTelNo
+        private set
+    
+    @Column("empl_div_cd")
+    var emplDivCd: String = emplDivCd
+        private set
+    
+    @Column("user_stat")
+    var userStat: String = userStat
+        private set
+    
+    @Column("pswd")
+    var pswd: String? = pswd
+        private set
+    
+    @Column("pswd_chng_dt")
+    var pswdChngDt: LocalDateTime? = pswdChngDt
+        private set
+    
+    @Column("pswd_intl_yn")
+    var pswdIntlYn: Char = pswdIntlYn
+        private set
+    
+    @Column("login_fail_num")
+    var loginFailNum: Int = loginFailNum
+        private set
+    
+    @Column("last_login_dtime")
+    var lastLoginDtime: LocalDateTime? = lastLoginDtime
+        private set
+    
+    @Column("ecny_dt")
+    var ecnyDt: LocalDate = ecnyDt
+        private set
+    
+    @Column("lcny_dt")
+    var lcnyDt: LocalDate? = lcnyDt
+        private set
+    
+    @Column("basic_role_cd")
+    var basicRoleCd: String? = basicRoleCd
+        private set
+    
+    @Column("add_role_lst")
+    var addRoleLst: String? = addRoleLst
+        private set
+    
+    @Column("remark")
+    var remark: String? = remark
+        private set
+    
+    @Column("use_yn")
+    var useYn: Char = useYn
+        private set
+    
+    @Column("del_yn")
+    var delYn: Char = delYn
+        private set
+    
+    @Embedded.Nullable
+    var auditInfo: AuditVo = auditInfo
+        private set
+    
+    fun updateAudit(updater: String) {
+        auditInfo = auditInfo.updateAudit(updater)
+    }
+}

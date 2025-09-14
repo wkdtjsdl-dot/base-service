@@ -4,6 +4,7 @@ CREATE TABLE base_scm.csy_resource (
                                        resource_nm      VARCHAR(100)       NOT NULL,
                                        resource_type_cd VARCHAR(50)        NOT NULL,
                                        path             VARCHAR(1000)      NOT NULL,
+                                       depth            INTEGER            NULL,
                                        selector         VARCHAR(1000)      NULL,
                                        method           VARCHAR(50)        NULL,
                                        auth_cd          VARCHAR(50)        NOT NULL,
@@ -21,6 +22,7 @@ COMMENT ON COLUMN base_scm.csy_resource.resource_id IS '리소스아이디';
 COMMENT ON COLUMN base_scm.csy_resource.resource_nm IS '리소스명';
 COMMENT ON COLUMN base_scm.csy_resource.resource_type_cd IS '리소스유형코드';
 COMMENT ON COLUMN base_scm.csy_resource.path IS '경로';
+COMMENT ON COLUMN base_scm.csy_resource.depth IS '경로 depth';
 COMMENT ON COLUMN base_scm.csy_resource.selector IS '선택자';
 COMMENT ON COLUMN base_scm.csy_resource.method IS '메소드';
 COMMENT ON COLUMN base_scm.csy_resource.auth_cd IS '권한코드';
