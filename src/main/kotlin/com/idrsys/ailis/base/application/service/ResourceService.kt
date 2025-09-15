@@ -2,7 +2,7 @@ package com.idrsys.ailis.base.application.service
 
 import com.idrsys.ailis.base.application.dto.response.ResourceAuthorityResponse
 import com.idrsys.ailis.base.application.usecase.ResourceQueryUseCase
-import com.idrsys.ailis.base.domain.repository.ResourceRepository
+import com.idrsys.ailis.base.domain.repository.ResourceCustomRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import org.springframework.http.HttpMethod
@@ -10,7 +10,7 @@ import org.springframework.stereotype.Service
 
 @Service
 class ResourceService(
-    private val resourceRepository: ResourceRepository
+    private val resourceRepository: ResourceCustomRepository
 ) : ResourceQueryUseCase {
 
     override fun getResourceAuthorities(resourceType: String): Flow<ResourceAuthorityResponse> {

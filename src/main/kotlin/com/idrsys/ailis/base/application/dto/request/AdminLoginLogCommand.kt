@@ -3,7 +3,7 @@ package com.idrsys.ailis.base.application.dto.request
 import java.time.LocalDateTime
 
 data class AdminLoginLogCommand(
-    val empId: String,
+    val adminId: String,
     val deptNm: String?,
     val userNm: String?,
     val accessIpAddr: String?,

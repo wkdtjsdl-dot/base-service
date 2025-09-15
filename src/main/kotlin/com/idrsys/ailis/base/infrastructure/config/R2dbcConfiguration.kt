@@ -11,12 +11,17 @@ import org.springframework.context.annotation.Configuration
 import org.springframework.context.annotation.Primary
 import org.springframework.data.r2dbc.config.AbstractR2dbcConfiguration
 import org.springframework.data.r2dbc.core.R2dbcEntityTemplate
+import org.springframework.data.r2dbc.repository.config.EnableR2dbcRepositories
 import org.springframework.r2dbc.connection.R2dbcTransactionManager
 import org.springframework.transaction.ReactiveTransactionManager
 import org.springframework.transaction.annotation.EnableTransactionManagement
 
 @Configuration
 @EnableTransactionManagement
+@EnableR2dbcRepositories(
+    basePackages = ["com.idrsys.ailis.base.adapter.repository"],
+    entityOperationsRef = "r2dbcEntityTemplate"
+)
 class R2dbcConfiguration(
     private val databaseProperties: DatabaseProperties,
     private val customDatabaseProperties: CustomDatabaseProperties
@@ -63,18 +68,10 @@ class R2dbcConfiguration(
         }
     }
 
-    @Bean("masterR2dbcEntityTemplate")
-    fun masterR2dbcEntityTemplate(
-        @Qualifier("masterConnectionFactory") masterConnectionFactory: ConnectionFactory
-    ): R2dbcEntityTemplate {
-        return R2dbcEntityTemplate(masterConnectionFactory)
-    }
-
-    @Bean("slaveR2dbcEntityTemplate")
-    fun slaveR2dbcEntityTemplate(
-        @Qualifier("slaveConnectionFactory") slaveConnectionFactory: ConnectionFactory
-    ): R2dbcEntityTemplate {
-        return R2dbcEntityTemplate(slaveConnectionFactory)
+    @Bean
+    @Primary
+    fun r2dbcEntityTemplate(): R2dbcEntityTemplate {
+        return R2dbcEntityTemplate(connectionFactory()) // 라우팅 ConnectionFactory 사용
     }
 
     @Bean

@@ -29,6 +29,7 @@ configurations.implementation {
 }
 
 dependencies {
+    implementation("org.springframework.boot:spring-boot-starter-log4j2")
     implementation("org.springframework.boot:spring-boot-starter-actuator")
     implementation("org.springframework.boot:spring-boot-starter-data-r2dbc")
     implementation("org.springframework.boot:spring-boot-starter-jooq")
@@ -90,7 +91,7 @@ jooq {
                 onError = org.jooq.meta.jaxb.OnError.SILENT
                 jdbc.apply {
                     driver = "org.postgresql.Driver"
-                    url = "jdbc:postgresql://localhost:30432/ailis"
+                    url = "jdbc:postgresql://192.168.0.185:30432/ailis"
                     user = "ailis_user"
                     password = "ailis!2025"
                 }

@@ -3,12 +3,12 @@ package com.idrsys.ailis.base.application.service
 import com.idrsys.ailis.base.application.dto.response.AdminInfoResponse
 import com.idrsys.ailis.base.application.dto.response.UserDetailsResponse
 import com.idrsys.ailis.base.application.usecase.AdminQueryUseCase
-import com.idrsys.ailis.base.domain.repository.UserRepository
+import com.idrsys.ailis.base.domain.repository.UserCustomRepository
 import org.springframework.stereotype.Service
 
 @Service
 class AdminQueryService(
-    private val userRepository: UserRepository
+    private val userRepository: UserCustomRepository
 ) : AdminQueryUseCase {
 
     override suspend fun getAdminAuthInfo(username: String): UserDetailsResponse {

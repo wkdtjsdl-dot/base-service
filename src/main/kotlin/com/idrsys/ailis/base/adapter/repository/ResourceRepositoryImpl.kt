@@ -1,19 +1,24 @@
 package com.idrsys.ailis.base.adapter.repository
 
 import com.idrsys.ailis.base.domain.model.Resource
-import com.idrsys.ailis.base.domain.repository.ResourceRepository
+import com.idrsys.ailis.base.domain.repository.ResourceCustomRepository
 import com.idrsys.ailis.base.domain.vo.AuditVo
 import com.idrsys.ailis.base.generated.jooq.tables.CsyResource.CSY_RESOURCE
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.asFlow
 import org.jooq.DSLContext
-import org.springframework.stereotype.Repository
+import org.springframework.data.repository.Repository
 
-@Repository
+@org.springframework.stereotype.Repository
+interface ResourceRepository : Repository<Resource, Long>, ResourceCustomRepository {
+    suspend fun save(resource: Resource): Resource
+
+    suspend fun findById(resourceId: Long): Resource?
+}
+
 class ResourceRepositoryImpl(
     private val dslContext: DSLContext,
-    private val resourceDataRepository: ResourceDataRepository
-) : ResourceRepository {
+) : ResourceCustomRepository {
 
     override fun findResourceAuthoritiesWithConditions(resourceType: String): Flow<Resource> {
         return dslContext

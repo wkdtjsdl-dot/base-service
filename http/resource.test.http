@@ -1,0 +1,3 @@
+### Resource 권한 목록 조회
+GET {{base-service}}/api/inner/resources/entry/all?resourceType=API
+Content-Type: application/json

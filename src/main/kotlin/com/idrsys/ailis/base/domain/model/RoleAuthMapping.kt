@@ -10,20 +10,20 @@ import org.springframework.data.relational.core.mapping.Table
 data class RoleAuthMapping(
     @Id
     @Column("role_auth_mpg_id")
-    val roleAuthMpgId: Long? = null,
-    
+    val id: Long? = null,
+
     @Column("role_cd")
     val roleCd: String,
-    
+
     @Column("role_div_cd")
     val roleDivCd: String?,
-    
+
     @Column("role_type_cd")
     val roleTypeCd: String,
-    
+
     @Column("auth_cd_lst")
     val authCdLst: String?,
-    
+
     @Embedded.Nullable
     val auditInfo: AuditVo
 )

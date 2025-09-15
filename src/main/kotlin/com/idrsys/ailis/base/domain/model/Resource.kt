@@ -22,7 +22,7 @@ class Resource(
 ) {
     @Id
     @Column("resource_id")
-    val resourceId: Long? = resourceId
+    val id: Long? = resourceId
 
     @Column("resource_nm")
     var resourceNm: String = resourceNm

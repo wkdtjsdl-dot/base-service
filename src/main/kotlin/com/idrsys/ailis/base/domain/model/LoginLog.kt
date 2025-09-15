@@ -11,29 +11,29 @@ import java.time.LocalDateTime
 data class LoginLog(
     @Id
     @Column("login_log_id")
-    val loginLogId: Long? = null,
-    
+    val id: Long? = null,
+
     @Column("user_id")
     val userId: String,
-    
+
     @Column("dept_nm")
     val deptNm: String?,
-    
+
     @Column("user_nm")
     val userNm: String?,
-    
+
     @Column("access_ip_addr")
     val accessIpAddr: String?,
-    
+
     @Column("mac_addr")
     val macAddr: String?,
-    
+
     @Column("login_dtime")
     val loginDtime: LocalDateTime?,
-    
+
     @Column("logout_dtime")
     val logoutDtime: LocalDateTime?,
-    
+
     @Embedded.Nullable
     val auditInfo: AuditVo
 )
