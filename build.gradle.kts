@@ -91,7 +91,7 @@ jooq {
                 onError = org.jooq.meta.jaxb.OnError.SILENT
                 jdbc.apply {
                     driver = "org.postgresql.Driver"
-                    url = "jdbc:postgresql://192.168.0.185:30432/ailis"
+                    url = "jdbc:postgresql://localhost:30432/ailis"
                     user = "ailis_user"
                     password = "ailis!2025"
                 }

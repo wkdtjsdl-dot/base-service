@@ -6,8 +6,16 @@ import com.idrsys.ailis.base.domain.vo.AuditVo
 import com.idrsys.ailis.base.generated.jooq.tables.CsyResource.CSY_RESOURCE
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.asFlow
+import kotlinx.coroutines.reactive.asFlow
 import org.jooq.DSLContext
+import org.jooq.impl.DSL
+import org.jooq.impl.DSL.orderBy
+import org.jooq.impl.DSL.param
+import org.springframework.data.r2dbc.core.R2dbcEntityTemplate
 import org.springframework.data.repository.Repository
+import org.springframework.r2dbc.core.DatabaseClient
+import java.time.OffsetDateTime
+import java.time.ZonedDateTime
 
 @org.springframework.stereotype.Repository
 interface ResourceRepository : Repository<Resource, Long>, ResourceCustomRepository {
@@ -18,10 +26,11 @@ interface ResourceRepository : Repository<Resource, Long>, ResourceCustomReposit
 
 class ResourceRepositoryImpl(
     private val dslContext: DSLContext,
+    private val databaseClient: DatabaseClient
 ) : ResourceCustomRepository {
 
     override fun findResourceAuthoritiesWithConditions(resourceType: String): Flow<Resource> {
-        return dslContext
+        val query = dslContext
             .select(
                 CSY_RESOURCE.RESOURCE_ID,
                 CSY_RESOURCE.RESOURCE_NM,
@@ -40,35 +49,46 @@ class ResourceRepositoryImpl(
             )
             .from(CSY_RESOURCE)
             .where(
-                CSY_RESOURCE.RESOURCE_TYPE_CD.eq(resourceType)
-                    .and(CSY_RESOURCE.DEL_YN.eq("N"))
+                CSY_RESOURCE.RESOURCE_TYPE_CD.eq(DSL.param("resourceTypeCd", resourceType))
+                    .and(CSY_RESOURCE.DEL_YN.eq(DSL.param("delYn", "N")))
             )
             .orderBy(
                 CSY_RESOURCE.DEPTH.desc(),
                 CSY_RESOURCE.PATH.desc(),
                 CSY_RESOURCE.METHOD.asc()
             )
+
+//        return dbClientSpec
+//        val select =  databaseClient.sql(query.sql)
+//            .bind("resourceTypeCd", resourceType)
+//            .bind("delYn", "N")
+
+        return databaseClient.sql(query.sql)
+            .bind("resourceTypeCd", resourceType)
+            .bind("delYn", "N")
             .fetch()
-            .map { record ->
+            .all()
+            .map { row ->
                 Resource(
-                    resourceId = record[CSY_RESOURCE.RESOURCE_ID],
-                    resourceNm = record[CSY_RESOURCE.RESOURCE_NM]!!,
-                    resourceTypeCd = record[CSY_RESOURCE.RESOURCE_TYPE_CD]!!,
-                    path = record[CSY_RESOURCE.PATH]!!,
-                    depth = record[CSY_RESOURCE.DEPTH]!!,
-                    selector = record[CSY_RESOURCE.SELECTOR],
-                    method = record[CSY_RESOURCE.METHOD],
-                    authCd = record[CSY_RESOURCE.AUTH_CD]!!,
-                    useYn = record[CSY_RESOURCE.USE_YN]!!.first(),
-                    delYn = record[CSY_RESOURCE.DEL_YN]!!.first(),
+                    resourceId = row["resource_id"] as Long,
+                    resourceNm = row["resource_nm"] as String,
+                    resourceTypeCd = row["resource_type_cd"] as String,
+                    path = row["path"] as  String,
+                    depth = row["depth"] as Int,
+                    selector = row["selector"] as String?,
+                    method = row["method"] as String?,
+                    authCd = row["auth_cd"] as String,
+                    useYn = row["use_yn"] as String,
+                    delYn = row["del_yn"] as String,
                     auditInfo = AuditVo(
-                        creater = record[CSY_RESOURCE.CREATER]!!,
-                        createDtime = record[CSY_RESOURCE.CREATE_DTIME]!!.toLocalDateTime(),
-                        updater = record[CSY_RESOURCE.UPDATER]!!,
-                        updateDtime = record[CSY_RESOURCE.UPDATE_DTIME]!!.toLocalDateTime()
+                        creater = row["creater"] as String,
+                        createDtime = (row["create_dtime"] as OffsetDateTime).toZonedDateTime(),
+                        updater = row["updater"] as String,
+                        updateDtime = (row["update_dtime"] as OffsetDateTime).toZonedDateTime()
                     )
                 )
             }
+//            .all()
             .asFlow()
     }
 }

@@ -22,8 +22,11 @@ class AdminQueryService(
         }
 
         return UserDetailsResponse(
-            username = user.userId,
-            password = user.pswd ?: "",
+            adminId = user.userId,
+            email = user.emailAddr,
+            passwd = user.pswd ?: "",
+            accountStateCd = user.userStat,
+            roleCodes = listOf<String>(user.basicRoleCd) + (user.addRoleLst?.split(",") ?: emptyList<String>()),
             authorities = authorities,
             enabled = user.useYn == 'Y' && user.delYn == 'N'
         )

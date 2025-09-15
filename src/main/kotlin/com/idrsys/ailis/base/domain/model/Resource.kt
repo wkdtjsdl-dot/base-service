@@ -16,8 +16,8 @@ class Resource(
     selector: String?,
     method: String?,
     authCd: String,
-    useYn: Char,
-    delYn: Char,
+    useYn: String,
+    delYn: String,
     auditInfo: AuditVo
 ) {
     @Id
@@ -53,11 +53,11 @@ class Resource(
         private set
 
     @Column("use_yn")
-    var useYn: Char = useYn
+    var useYn: String = useYn
         private set
 
     @Column("del_yn")
-    var delYn: Char = delYn
+    var delYn: String = delYn
         private set
 
     @Embedded.Nullable

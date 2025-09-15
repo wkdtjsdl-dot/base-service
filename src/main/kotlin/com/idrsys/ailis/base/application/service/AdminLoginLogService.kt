@@ -7,6 +7,7 @@ import com.idrsys.ailis.base.domain.repository.LoginLogCustomRepository
 import com.idrsys.ailis.base.domain.vo.AuditVo
 import org.springframework.stereotype.Service
 import java.time.LocalDateTime
+import java.time.ZonedDateTime
 
 @Service
 class AdminLoginLogService(
@@ -16,17 +17,17 @@ class AdminLoginLogService(
     override suspend fun saveAdminLoginLog(command: AdminLoginLogCommand) {
         val loginLog = LoginLog(
             userId = command.adminId,
-            deptNm = command.deptNm,
-            userNm = command.userNm,
-            accessIpAddr = command.accessIpAddr,
-            macAddr = command.macAddr,
-            loginDtime = command.loginDtime ?: LocalDateTime.now(),
+            deptNm = null,
+            userNm = null,
+            accessIpAddr = command.accessIp,
+            macAddr = null,
+            loginDtime = command.loginDtm,
             logoutDtime = null,
             auditInfo = AuditVo(
                 creater = command.adminId,
-                createDtime = LocalDateTime.now(),
+                createDtime = ZonedDateTime.now(),
                 updater = command.adminId,
-                updateDtime = LocalDateTime.now()
+                updateDtime = ZonedDateTime.now()
             )
         )
 
