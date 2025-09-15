@@ -60,11 +60,7 @@ class Resource(
     var delYn: String = delYn
         private set
 
-    @Embedded.Nullable
+    @Embedded.Empty
     var auditInfo: AuditVo = auditInfo
         private set
-
-    fun updateAudit(updater: String) {
-        auditInfo = auditInfo.updateAudit(updater)
-    }
 }

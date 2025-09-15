@@ -35,6 +35,16 @@ data class LoginLog(
     @Column("logout_dtime")
     val logoutDtime: ZonedDateTime?,
 
-    @Embedded.Nullable
-    val auditInfo: AuditVo
+    @Column("creater")
+    val creater: String,
+
+    @Column("create_dtime")
+    val createDtime: ZonedDateTime,
+
+    @Column("updater")
+    val updater: String,
+
+    @Column("update_dtime")
+    val updateDtime: ZonedDateTime
+
 )

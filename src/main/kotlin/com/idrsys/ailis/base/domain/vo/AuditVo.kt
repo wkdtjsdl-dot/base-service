@@ -1,19 +1,11 @@
 package com.idrsys.ailis.base.domain.vo
 
-import org.springframework.data.relational.core.mapping.Column
 import java.time.ZonedDateTime
 
 data class AuditVo(
-    @Column("creater")
     val creater: String,
-
-    @Column("create_dtime")
     val createDtime: ZonedDateTime,
-
-    @Column("updater")
     val updater: String,
-
-    @Column("update_dtime")
     val updateDtime: ZonedDateTime
 ) {
 

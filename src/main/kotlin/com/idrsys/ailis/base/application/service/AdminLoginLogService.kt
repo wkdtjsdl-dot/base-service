@@ -23,12 +23,10 @@ class AdminLoginLogService(
             macAddr = null,
             loginDtime = command.loginDtm,
             logoutDtime = null,
-            auditInfo = AuditVo(
-                creater = command.adminId,
-                createDtime = ZonedDateTime.now(),
-                updater = command.adminId,
-                updateDtime = ZonedDateTime.now()
-            )
+            creater = command.adminId,
+            createDtime = ZonedDateTime.now(),
+            updater = command.adminId,
+            updateDtime = ZonedDateTime.now()
         )
 
         loginLogRepository.save(loginLog)

@@ -5,6 +5,7 @@ import com.idrsys.ailis.base.application.dto.response.AdminInfoResponse
 import com.idrsys.ailis.base.application.dto.response.UserDetailsResponse
 import com.idrsys.ailis.base.application.usecase.AdminLoginLogUseCase
 import com.idrsys.ailis.base.application.usecase.AdminQueryUseCase
+import com.idrsys.ailis.base.domain.model.LoginLog
 import org.springframework.http.HttpStatus
 import org.springframework.web.bind.annotation.*
 

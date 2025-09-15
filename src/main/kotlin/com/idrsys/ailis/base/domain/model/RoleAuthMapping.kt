@@ -24,6 +24,6 @@ data class RoleAuthMapping(
     @Column("auth_cd_lst")
     val authCdLst: String?,
 
-    @Embedded.Nullable
+    @Embedded.Empty
     val auditInfo: AuditVo
 )
