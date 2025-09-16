@@ -93,9 +93,9 @@ jooq {
                 onError = org.jooq.meta.jaxb.OnError.SILENT
                 jdbc.apply {
                     driver = "org.postgresql.Driver"
-                    url = "jdbc:postgresql://192.168.0.185:30432/ailis"
-                    user = "ailis_user"
-                    password = "ailis!2025"
+                    url = System.getenv("JOOQ_URL") ?: property("jooq.url") as String
+                    user = System.getenv("JOOQ_USER") ?: property("jooq.user") as String
+                    password = System.getenv("JOOQ_PASSWORD") ?: property("jooq.password") as String
                 }
                 generator.apply {
                     name = "org.jooq.codegen.DefaultGenerator"

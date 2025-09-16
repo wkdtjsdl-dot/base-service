@@ -38,3 +38,6 @@ out/
 
 ### Kotlin ###
 .kotlin
+
+# Gradle properties file with sensitive credentials
+gradle.properties
