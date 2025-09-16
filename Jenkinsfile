@@ -39,6 +39,9 @@ spec:
     string name: 'DEPLOY_REMOTE_HOST', defaultValue: '192.168.0.185'
     string name: 'DEPLOY_CREDENTIALS_ID', defaultValue: 'k8s-worker04-credential'
     string name: 'ACTIVE_PROFILE', defaultValue: 'dev'
+    string name: 'JOOQ_URL', defaultValue: 'jdbc:postgresql://192.168.0.185:30432/ailis'
+    string name: 'JOOQ_USER', defaultValue: ''
+    string name: 'JOOQ_PASSWORD', defaultValue: ''
   }
 
   stages {
@@ -77,7 +80,13 @@ spec:
         container('gradle') {
           script {
             sh 'chmod 755 gradlew'
-            sh './gradlew clean build -x test'
+            withEnv([
+              "JOOQ_URL=${params.JOOQ_URL}",
+              "JOOQ_USER=${params.JOOQ_USER}",
+              "JOOQ_PASSWORD=${params.JOOQ_PASSWORD}"
+            ]) {
+              sh './gradlew clean build -x test'
+            }
             def grd_version = sh (
               script: "cat build.gradle.kts | grep -o 'version = [^,]*' | awk '{print \$3}'",
               returnStdout: true
