@@ -41,7 +41,7 @@ spec:
     string name: 'ACTIVE_PROFILE', defaultValue: 'dev'
     string name: 'JOOQ_URL', defaultValue: 'jdbc:postgresql://192.168.0.185:30432/ailis'
     string name: 'JOOQ_USER', defaultValue: ''
-    string name: 'JOOQ_PASSWORD', defaultValue: ''
+    password name: 'JOOQ_PASSWORD', defaultValue: ''
   }
 
   stages {
