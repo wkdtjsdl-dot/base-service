@@ -44,6 +44,8 @@ dependencies {
     implementation("com.idrsys.comm-on:data-lib:3.2.6.3-idr")
     implementation("com.idrsys.comm-on:webmvc-lib:3.2.6.3-idr")
     implementation("org.mapstruct:mapstruct:1.5.5.Final")
+    implementation("org.springdoc:springdoc-openapi-starter-webflux-api:2.8.13")
+    implementation("org.springdoc:springdoc-openapi-starter-webflux-ui:2.8.13")
     implementation("io.jsonwebtoken:jjwt-api:0.11.5")
     implementation("jakarta.validation:jakarta.validation-api:3.0.2")
     runtimeOnly("io.jsonwebtoken:jjwt-impl:0.11.5")
@@ -91,7 +93,7 @@ jooq {
                 onError = org.jooq.meta.jaxb.OnError.SILENT
                 jdbc.apply {
                     driver = "org.postgresql.Driver"
-                    url = "jdbc:postgresql://localhost:30432/ailis"
+                    url = "jdbc:postgresql://192.168.0.185:30432/ailis"
                     user = "ailis_user"
                     password = "ailis!2025"
                 }
