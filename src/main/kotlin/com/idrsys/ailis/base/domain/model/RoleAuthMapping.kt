@@ -5,6 +5,7 @@ import org.springframework.data.annotation.Id
 import org.springframework.data.relational.core.mapping.Column
 import org.springframework.data.relational.core.mapping.Embedded
 import org.springframework.data.relational.core.mapping.Table
+import java.time.ZonedDateTime
 
 @Table("base_scm.csy_role_auth_mpg")
 data class RoleAuthMapping(
@@ -24,6 +25,15 @@ data class RoleAuthMapping(
     @Column("auth_cd_lst")
     val authCdLst: String?,
 
-    @Embedded.Empty
-    val auditInfo: AuditVo
+    @Column("creater")
+    val creater: String,
+
+    @Column("create_dtime")
+    val createDtime: ZonedDateTime,
+
+    @Column("updater")
+    val updater: String,
+
+    @Column("update_dtime")
+    val updateDtime: ZonedDateTime
 )

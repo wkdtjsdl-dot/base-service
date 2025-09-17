@@ -5,6 +5,7 @@ import org.springframework.data.annotation.Id
 import org.springframework.data.relational.core.mapping.Column
 import org.springframework.data.relational.core.mapping.Embedded
 import org.springframework.data.relational.core.mapping.Table
+import java.time.ZonedDateTime
 
 @Table("base_scm.csy_resource")
 class Resource(
@@ -18,7 +19,10 @@ class Resource(
     authCd: String,
     useYn: String,
     delYn: String,
-    auditInfo: AuditVo
+    creater: String,
+    createDtime: ZonedDateTime,
+    updater: String,
+    updateDtime: ZonedDateTime
 ) {
     @Id
     @Column("resource_id")
@@ -60,7 +64,19 @@ class Resource(
     var delYn: String = delYn
         private set
 
-    @Embedded.Empty
-    var auditInfo: AuditVo = auditInfo
+    @Column("creater")
+    var creater: String = creater
+        private set
+
+    @Column("create_dtime")
+    var createDtime: ZonedDateTime = createDtime
+        private set
+
+    @Column("updater")
+    var updater: String = updater
+        private set
+
+    @Column("update_dtime")
+    var updateDtime: ZonedDateTime = updateDtime
         private set
 }

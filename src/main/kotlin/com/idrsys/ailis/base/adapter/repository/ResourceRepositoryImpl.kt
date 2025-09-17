@@ -80,12 +80,10 @@ class ResourceRepositoryImpl(
                     authCd = row["auth_cd"] as String,
                     useYn = row["use_yn"] as String,
                     delYn = row["del_yn"] as String,
-                    auditInfo = AuditVo(
-                        creater = row["creater"] as String,
-                        createDtime = (row["create_dtime"] as OffsetDateTime).toZonedDateTime(),
-                        updater = row["updater"] as String,
-                        updateDtime = (row["update_dtime"] as OffsetDateTime).toZonedDateTime()
-                    )
+                    creater = row["creater"] as String,
+                    createDtime = (row["create_dtime"] as OffsetDateTime).toZonedDateTime(),
+                    updater = row["updater"] as String,
+                    updateDtime = (row["update_dtime"] as OffsetDateTime).toZonedDateTime()
                 )
             }
 //            .all()

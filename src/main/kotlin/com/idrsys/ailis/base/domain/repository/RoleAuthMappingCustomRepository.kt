@@ -9,5 +9,7 @@ interface RoleAuthMappingCustomRepository {
 
     suspend fun findById(roleAuthMpgId: Long): RoleAuthMapping?
 
+    suspend fun findByRoleCdIn(roleCds: List<String>): List<RoleAuthMapping>
+
     fun findAll(): Flow<RoleAuthMapping>
 }
