@@ -1,7 +1,8 @@
 package com.idrsys.ailis.base.adapter.web
 
+import com.idrsys.ailis.base.application.dto.request.UserRegisterCommand
 import com.idrsys.ailis.base.application.dto.request.UserSearchCommand
-import com.idrsys.ailis.base.application.usecase.UserQueryUseCase
+import com.idrsys.ailis.base.application.usecase.UserUseCase
 import com.idrsys.ailis.base.domain.model.User
 import com.idrsys.web.annotation.SearchDtoParam
 import io.swagger.v3.oas.annotations.Operation
@@ -13,16 +14,20 @@ import kotlinx.coroutines.flow.Flow
 import org.springframework.data.domain.PageRequest
 import org.springframework.data.domain.Pageable
 import org.springframework.data.domain.Sort
+import org.springframework.http.HttpStatus
 import org.springframework.web.bind.annotation.GetMapping
+import org.springframework.web.bind.annotation.PostMapping
+import org.springframework.web.bind.annotation.RequestBody
 import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.RequestParam
+import org.springframework.web.bind.annotation.ResponseStatus
 import org.springframework.web.bind.annotation.RestController
 
 @RestController
 @RequestMapping("/api/users")
 @Tag(name = "UserController", description = "사용자 Controller")
 class UserController(
-    private val userQueryUseCase: UserQueryUseCase
+    private val userUseCase: UserUseCase
 ) {
     
     @GetMapping
@@ -38,7 +43,16 @@ class UserController(
         @RequestParam(required = false) @Parameter(hidden = true) sort: String?
     ): Flow<User> {
         val pageable = createPageable(page, size, sort)
-        return userQueryUseCase.getUserList(command, pageable)
+        return userUseCase.getUserList(command, pageable)
+    }
+
+    @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
+    @Operation(summary = "registerUser", description = "사용자 등록")
+    suspend fun registerUser(
+        @RequestBody command: UserRegisterCommand
+    ): User {
+        return userUseCase.registerUser(command, "SYSTEM")
     }
 
     private fun createPageable(page: Int, size: Int, sort: String?): Pageable {

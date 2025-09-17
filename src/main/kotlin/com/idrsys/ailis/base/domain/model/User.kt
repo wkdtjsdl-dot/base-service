@@ -1,12 +1,12 @@
 package com.idrsys.ailis.base.domain.model
 
-import com.idrsys.ailis.base.domain.vo.AuditVo
 import org.springframework.data.annotation.Id
+import org.springframework.data.annotation.Transient
 import org.springframework.data.relational.core.mapping.Column
-import org.springframework.data.relational.core.mapping.Embedded
 import org.springframework.data.relational.core.mapping.Table
 import java.time.LocalDate
 import java.time.LocalDateTime
+import java.time.ZonedDateTime
 
 @Table("base_scm.cco_user")
 class User(
@@ -38,7 +38,10 @@ class User(
     remark: String?,
     useYn: Char,
     delYn: Char,
-    auditInfo: AuditVo
+    creater: String,
+    createDtime: ZonedDateTime,
+    updater: String,
+    updateDtime: ZonedDateTime
 ) {
     @Id
     @Column("user_id")
@@ -152,7 +155,22 @@ class User(
     var delYn: Char = delYn
         private set
 
-    @Embedded.Empty
-    var auditInfo: AuditVo = auditInfo
+    @Column("creater")
+    var creater: String = creater
         private set
+
+    @Column("create_dtime")
+    var createDtime: ZonedDateTime = createDtime
+        private set
+
+    @Column("updater")
+    var updater: String = updater
+        private set
+
+    @Column("update_dtime")
+    var updateDtime: ZonedDateTime = updateDtime
+        private set
+
+    @Transient
+    var isNew: Boolean = false
 }
