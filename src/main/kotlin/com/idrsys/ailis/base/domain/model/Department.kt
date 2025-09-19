@@ -1,16 +1,16 @@
 package com.idrsys.ailis.base.domain.model
 
-import com.idrsys.ailis.base.domain.vo.AuditVo
 import org.springframework.data.annotation.Id
+import org.springframework.data.annotation.Transient
 import org.springframework.data.relational.core.mapping.Column
-import org.springframework.data.relational.core.mapping.Embedded
 import org.springframework.data.relational.core.mapping.Table
 import java.time.LocalDate
+import java.time.ZonedDateTime
 
 @Table("base_scm.cco_dept")
 class Department(
     deptCd: String,
-    upDeptCd: String,
+    upDeptCd: String?,
     deptNm: String,
     deptAbbrNm: String?,
     deptEngNm: String?,
@@ -20,23 +20,26 @@ class Department(
     deptheadId: String?,
     deptTypeCd: String,
     locDivCd: String?,
-    deptOpenDt: LocalDate,
+    deptOpenDt: LocalDate?,
     deptCloseDt: LocalDate?,
     telNo: String?,
     faxNo: String?,
     zipcd: String?,
     addr1: String?,
     addr2: String?,
-    useYn: Char,
-    delYn: Char,
-    auditInfo: AuditVo
+    useYn: String,
+    delYn: String,
+    creater: String,
+    createDtime: ZonedDateTime,
+    updater: String,
+    updateDtime: ZonedDateTime
 ) {
     @Id
     @Column("dept_cd")
     val deptCd: String = deptCd
 
     @Column("up_dept_cd")
-    var upDeptCd: String = upDeptCd
+    var upDeptCd: String? = upDeptCd
         private set
 
     @Column("dept_nm")
@@ -76,7 +79,7 @@ class Department(
         private set
 
     @Column("dept_open_dt")
-    var deptOpenDt: LocalDate = deptOpenDt
+    var deptOpenDt: LocalDate? = deptOpenDt
         private set
 
     @Column("dept_close_dt")
@@ -104,14 +107,29 @@ class Department(
         private set
 
     @Column("use_yn")
-    var useYn: Char = useYn
+    var useYn: String = useYn
         private set
 
     @Column("del_yn")
-    var delYn: Char = delYn
+    var delYn: String = delYn
         private set
 
-    @Embedded.Empty
-    var auditInfo: AuditVo = auditInfo
+    @Column("creater")
+    var creater: String = creater
         private set
+
+    @Column("create_dtime")
+    var createDtime: ZonedDateTime = createDtime
+        private set
+
+    @Column("updater")
+    var updater: String = updater
+        private set
+
+    @Column("update_dtime")
+    var updateDtime: ZonedDateTime = updateDtime
+        private set
+
+    @Transient
+    var isNew: Boolean = false
 }

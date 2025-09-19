@@ -53,7 +53,7 @@ public class CcoDept extends TableImpl<CcoDeptRecord> {
      * The column <code>base_scm.cco_dept.up_dept_cd</code>. 현재 부서의 상위부서 연결을 위한
      * 코드
      */
-    public final TableField<CcoDeptRecord, String> UP_DEPT_CD = createField(DSL.name("up_dept_cd"), SQLDataType.VARCHAR(50).nullable(false), this, "현재 부서의 상위부서 연결을 위한 코드");
+    public final TableField<CcoDeptRecord, String> UP_DEPT_CD = createField(DSL.name("up_dept_cd"), SQLDataType.VARCHAR(50), this, "현재 부서의 상위부서 연결을 위한 코드");
 
     /**
      * The column <code>base_scm.cco_dept.dept_nm</code>. 부서명
@@ -104,7 +104,7 @@ public class CcoDept extends TableImpl<CcoDeptRecord> {
     /**
      * The column <code>base_scm.cco_dept.dept_open_dt</code>. 부서개설일자
      */
-    public final TableField<CcoDeptRecord, LocalDate> DEPT_OPEN_DT = createField(DSL.name("dept_open_dt"), SQLDataType.LOCALDATE.nullable(false), this, "부서개설일자");
+    public final TableField<CcoDeptRecord, LocalDate> DEPT_OPEN_DT = createField(DSL.name("dept_open_dt"), SQLDataType.LOCALDATE, this, "부서개설일자");
 
     /**
      * The column <code>base_scm.cco_dept.dept_close_dt</code>. 부서폐쇄일자

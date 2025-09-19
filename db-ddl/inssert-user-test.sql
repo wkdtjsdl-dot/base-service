@@ -6,7 +6,7 @@ INSERT INTO base_scm.cco_user (
     ecny_dt, basic_role_cd, use_yn, del_yn,
     creater, create_dtime, updater, update_dtime
 ) VALUES (
-             'TEST001', '홍길동', 'D001', 'EMP001', 'KR',
+             'TEST001', '홍길동', '80032467', 'EMP001', 'KR',
              'KR', 'Hong Gil Dong', 'P003', 'J002', 'test001@company.com',
              '010-1234-5678', '010-1234-5678', '02-1234-5671', '1234',
              'R001', 'ACTIVE', '{bcrypt}$2a$10$hgHWWdz.z/QMGAdFf6WgAOm3YYa5.O9G3MFEkxO3D5d11YM8CXtU.', 'Y', 0,

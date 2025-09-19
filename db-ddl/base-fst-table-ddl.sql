@@ -71,7 +71,7 @@ ALTER TABLE base_scm.csy_role_auth_mpg
 -- 부서 테이블
 CREATE TABLE base_scm.cco_dept (
                                    dept_cd          VARCHAR(50)  NOT NULL,
-                                   up_dept_cd       VARCHAR(50)  NOT NULL,
+                                   up_dept_cd       VARCHAR(50)  NULL,
                                    dept_nm          VARCHAR(200) NOT NULL,
                                    dept_abbr_nm     VARCHAR(200) NULL,
                                    dept_eng_nm      VARCHAR(200) NULL,
@@ -81,7 +81,7 @@ CREATE TABLE base_scm.cco_dept (
                                    depthead_id      VARCHAR(50)  NULL,
                                    dept_type_cd     VARCHAR(50)  NOT NULL,
                                    loc_div_cd       VARCHAR(50)  NULL,
-                                   dept_open_dt     DATE         NOT NULL,
+                                   dept_open_dt     DATE         NULL,
                                    dept_close_dt    DATE         NULL,
                                    tel_no           VARCHAR(50)  NULL,
                                    fax_no           VARCHAR(50)  NULL,
