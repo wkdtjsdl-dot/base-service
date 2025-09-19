@@ -1,9 +1,11 @@
 package com.idrsys.ailis.base.adapter.web
 
+import com.idrsys.ailis.base.application.dto.AuthenticationAdmin
 import com.idrsys.ailis.base.application.dto.request.UserRegisterCommand
 import com.idrsys.ailis.base.application.dto.request.UserSearchCommand
 import com.idrsys.ailis.base.application.usecase.UserUseCase
 import com.idrsys.ailis.base.domain.model.User
+import com.idrsys.web.annotation.JwtAuthorization
 import com.idrsys.web.annotation.SearchDtoParam
 import io.swagger.v3.oas.annotations.Operation
 import io.swagger.v3.oas.annotations.Parameter
@@ -50,9 +52,9 @@ class UserController(
     @ResponseStatus(HttpStatus.CREATED)
     @Operation(summary = "registerUser", description = "사용자 등록")
     suspend fun registerUser(
-        @RequestBody command: UserRegisterCommand
+        @RequestBody command: UserRegisterCommand, @JwtAuthorization auth: AuthenticationAdmin
     ): User {
-        return userUseCase.registerUser(command, "SYSTEM")
+        return userUseCase.registerUser(command, auth.adminId)
     }
 
     private fun createPageable(page: Int, size: Int, sort: String?): Pageable {
