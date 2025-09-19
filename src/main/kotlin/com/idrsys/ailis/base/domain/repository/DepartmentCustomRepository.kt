@@ -6,9 +6,11 @@ import reactor.core.publisher.Mono
 
 interface DepartmentCustomRepository {
 
-    fun save(department: Department): Mono<Department>
+    suspend fun save(department: Department): Department
 
     suspend fun findById(deptCd: String): Department?
+
+    suspend fun existsById(userId: String): Boolean
 
     fun findAll(): Flow<Department>
 }
