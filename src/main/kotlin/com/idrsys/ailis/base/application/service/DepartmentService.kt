@@ -1,6 +1,5 @@
 package com.idrsys.ailis.base.application.service
 
-import com.idrsys.ailis.base.adapter.repository.DepartmentDataRepository
 import com.idrsys.ailis.base.application.dto.request.DepartmentRegisterCommand
 import com.idrsys.ailis.base.application.dto.response.DepartmentResponse
 import com.idrsys.ailis.base.application.usecase.DepartmentUseCase
@@ -11,7 +10,6 @@ import kotlinx.coroutines.flow.asFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.toList
 import org.springframework.stereotype.Service
-import java.time.OffsetDateTime
 import java.time.ZonedDateTime
 
 @Service
@@ -24,6 +22,7 @@ class DepartmentService(
         val departmentsByParent = allDepartments.groupBy { it.upDeptCd }
         val sortedList = mutableListOf<Department>()
 
+        // 메뉴 계층 구조순 나열
         fun addChildren(parentId: String?) {
             val children = departmentsByParent[parentId]?.sortedBy { it.sortOrder }
             children?.forEach { child ->
