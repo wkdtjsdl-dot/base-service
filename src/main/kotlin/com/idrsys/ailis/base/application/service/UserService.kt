@@ -9,11 +9,14 @@ import java.time.ZonedDateTime
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.buffer
 import org.springframework.data.domain.Pageable
+import org.springframework.security.crypto.password.PasswordEncoder
 import org.springframework.stereotype.Service
+import java.time.LocalDateTime
 
 @Service
 class UserService(
-    private val userRepository: UserCustomRepository
+    private val userRepository: UserCustomRepository,
+    private val passwordEncoder: PasswordEncoder
 ) : UserUseCase {
 
     override suspend fun getUserList(command: UserSearchCommand, pageable: Pageable): Flow<User> {
@@ -45,8 +48,8 @@ class UserService(
             offcExtnTelNo = command.offcExtnTelNo,
             emplDivCd = command.emplDivCd,
             userStat = "ACTIVE",
-            pswd = null,
-            pswdChngDt = null,
+            pswd = passwordEncoder.encode(command.pswd),
+            pswdChngDt = now.toLocalDateTime(),
             pswdIntlYn = 'Y',
             loginFailNum = 0,
             lastLoginDtime = null,
