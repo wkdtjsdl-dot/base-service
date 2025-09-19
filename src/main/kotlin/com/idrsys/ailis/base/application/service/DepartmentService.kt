@@ -1,6 +1,8 @@
 package com.idrsys.ailis.base.application.service
 
 import com.idrsys.ailis.base.application.dto.request.DepartmentRegisterCommand
+import com.idrsys.ailis.base.application.dto.request.DepartmentUpdateCommand
+import com.idrsys.ailis.base.application.dto.response.DepartmentDetailResponse
 import com.idrsys.ailis.base.application.dto.response.DepartmentResponse
 import com.idrsys.ailis.base.application.usecase.DepartmentUseCase
 import com.idrsys.ailis.base.domain.model.Department
@@ -82,5 +84,41 @@ class DepartmentService(
 
         return departmentRepository.save(newDepartment)
 
+    }
+
+    override suspend fun updateDepartment(departmentId: String, command: DepartmentUpdateCommand, updater: String): Department {
+        val department = departmentRepository.findById(departmentId)
+            ?: throw NoSuchElementException("부서를 찾을 수 없습니다: $departmentId")
+
+        department.update(command, updater)
+
+        return departmentRepository.save(department)
+    }
+
+    override suspend fun findDepartmentById(departmentId: String): DepartmentDetailResponse {
+        val department = departmentRepository.findById(departmentId)
+            ?: throw NoSuchElementException("부서를 찾을 수 없습니다: $departmentId")
+
+        return DepartmentDetailResponse(
+            deptCd = department.deptCd,
+            upDeptCd = department.upDeptCd,
+            deptNm = department.deptNm,
+            deptAbbrNm = department.deptAbbrNm,
+            deptEngNm = department.deptEngNm,
+            deptEngAbbrNm = department.deptEngAbbrNm,
+            deptLvl = department.deptLvl,
+            sortOrder = department.sortOrder,
+            deptheadId = department.deptheadId,
+            deptTypeCd = department.deptTypeCd,
+            locDivCd = department.locDivCd,
+            deptOpenDt = department.deptOpenDt,
+            deptCloseDt = department.deptCloseDt,
+            telNo = department.telNo,
+            faxNo = department.faxNo,
+            zipcd = department.zipcd,
+            addr1 = department.addr1,
+            addr2 = department.addr2,
+            useYn = department.useYn
+        )
     }
 }

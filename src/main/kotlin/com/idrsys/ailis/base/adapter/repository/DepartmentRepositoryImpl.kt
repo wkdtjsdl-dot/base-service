@@ -11,11 +11,10 @@ import org.jooq.impl.DSL
 import org.springframework.data.r2dbc.core.R2dbcEntityTemplate
 import org.springframework.data.r2dbc.core.update
 import org.springframework.data.repository.kotlin.CoroutineCrudRepository
-import org.springframework.stereotype.Repository
 import org.springframework.r2dbc.core.DatabaseClient
-import java.time.OffsetDateTime
-import reactor.core.publisher.Mono
+import org.springframework.stereotype.Repository
 import java.time.LocalDate
+import java.time.OffsetDateTime
 import java.time.ZonedDateTime
 
 @Repository
@@ -104,8 +103,7 @@ class DepartmentRepositoryImpl(
     }
 
     override suspend fun findById(deptCd: String): Department? {
-        // TODO: Not yet implemented
-        throw UnsupportedOperationException("Not yet implemented")
+        return departmentDataRepository.findById(deptCd)
     }
 
     override suspend fun existsById(deptCd: String): Boolean {

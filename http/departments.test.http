@@ -1,4 +1,82 @@
+### 관리자 Login 요청
+POST {{api-service}}/api/auth/adminLogin
+Content-Type: application/json
+Accept: application/json
+
+{
+  "adminId": "TEST001",
+  "passwd": "test1234"
+}
+
+> {%
+    client.global.set("accessToken", response.headers.valuesOf("Set-Cookie")
+        .find(function(cookie) { return (cookie.split(";")[0].split("=")[0] === "accessToken"); } ).split(";")[0].split("=")[1]
+    );
+    client.global.set("refreshToken", response.headers.valuesOf("Set-Cookie")
+        .find(cookie => cookie.split(";")[0].split("=")[0] === "refreshToken").split(";")[0].split("=")[1]
+    );
+    client.log("global 쿠키: accessToken="+client.global.get("accessToken") + "\n          refreshToken="+ client.global.get("refreshToken"));
+%}
+
+
+
+
+### 새 부서 생성
+POST {{base-service}}/api/departments
+Content-Type: application/json
+Accept: application/json
+Cookie: accessToken={{accessToken}}; refreshToken={{refreshToken}}
+
+{
+  "deptCd": "99994",
+  "upDeptCd": "3300",
+  "deptNm": "새로운 개발팀5",
+  "deptLvl": 2,
+  "sortOrder": 9,
+  "deptTypeCd": "DEV",
+  "deptOpenDt": "2025-09-16"
+}
+
+
+
+
 ### 부서 목록 전체 조회
 GET {{base-service}}/api/departments
 Content-Type: application/json
 Accept: application/json
+
+
+### 부서 상세 조회
+GET {{base-service}}/api/departments/99994
+Content-Type: application/json
+Accept: application/json
+
+
+
+
+### 부서 정보 수정
+PUT {{base-service}}/api/departments/99994
+Content-Type: application/json
+Accept: application/json
+Cookie: accessToken={{accessToken}}; refreshToken={{refreshToken}}
+
+{
+  "upDeptCd": "80008990",
+  "deptNm": "인사팀 (수정)",
+  "deptAbbrNm": "인사(수정)",
+  "deptEngNm": "Human Resources Team (Modified)",
+  "deptEngAbbrNm": "HR (Mod)",
+  "deptLvl": 3,
+  "sortOrder": 10,
+  "deptheadId": "USER002",
+  "deptTypeCd": "MGMT",
+  "locDivCd": "SE",
+  "deptOpenDt": "2025-09-19",
+  "deptCloseDt": null,
+  "telNo": "02-1234-5672",
+  "faxNo": null,
+  "zipcd": null,
+  "addr1": null,
+  "addr2": null,
+  "useYn": "Y"
+}

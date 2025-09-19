@@ -1,5 +1,6 @@
 package com.idrsys.ailis.base.domain.model
 
+import com.idrsys.ailis.base.application.dto.request.DepartmentUpdateCommand
 import org.springframework.data.annotation.Id
 import org.springframework.data.annotation.Transient
 import org.springframework.data.relational.core.mapping.Column
@@ -132,4 +133,27 @@ class Department(
 
     @Transient
     var isNew: Boolean = false
+
+    fun update(command: DepartmentUpdateCommand, updater: String) {
+        this.upDeptCd = command.upDeptCd
+        this.deptNm = command.deptNm
+        this.deptAbbrNm = command.deptAbbrNm
+        this.deptEngNm = command.deptEngNm
+        this.deptEngAbbrNm = command.deptEngAbbrNm
+        this.deptLvl = command.deptLvl
+        this.sortOrder = command.sortOrder
+        this.deptheadId = command.deptheadId
+        this.deptTypeCd = command.deptTypeCd
+        this.locDivCd = command.locDivCd
+        this.deptOpenDt = command.deptOpenDt
+        this.deptCloseDt = command.deptCloseDt
+        this.telNo = command.telNo
+        this.faxNo = command.faxNo
+        this.zipcd = command.zipcd
+        this.addr1 = command.addr1
+        this.addr2 = command.addr2
+        this.useYn = command.useYn
+        this.updater = updater
+        this.updateDtime = ZonedDateTime.now()
+    }
 }
