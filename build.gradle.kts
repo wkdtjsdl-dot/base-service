@@ -43,6 +43,7 @@ dependencies {
     implementation("com.idrsys.comm-on:auto-config:3.2.6.3-idr")
     implementation("com.idrsys.comm-on:data-lib:3.2.6.3-idr")
     implementation("com.idrsys.comm-on:webmvc-lib:3.2.6.3-idr")
+    implementation("com.idrsys.comm-on:kowebflux-lib:0.0.1")
     implementation("org.mapstruct:mapstruct:1.5.5.Final")
     implementation("org.springdoc:springdoc-openapi-starter-webflux-api:2.8.13")
     implementation("org.springdoc:springdoc-openapi-starter-webflux-ui:2.8.13")
