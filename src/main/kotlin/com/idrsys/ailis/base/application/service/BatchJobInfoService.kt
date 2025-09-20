@@ -8,6 +8,7 @@ import com.idrsys.ailis.base.domain.model.BatchJobInfo
 import com.idrsys.ailis.base.domain.repository.BatchJobInfoRepository
 import com.idrsys.ailis.base.shared.mapper.BatchJobInfoMapper
 import com.idrsys.ailis.base.shared.vo.AuthenticationAdmin
+import io.github.oshai.kotlinlogging.KotlinLogging
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import org.springframework.stereotype.Service
@@ -20,6 +21,7 @@ class BatchJobInfoService(
     private val batchJobInfoRepository: BatchJobInfoRepository,
     private val batchJobInfoMapper: BatchJobInfoMapper
 ) : BatchJobInfoQueryUseCase, BatchJobInfoCreateUseCase {
+    private val log = KotlinLogging.logger {}
 
     override suspend fun getBatchJobInfo(batchJobId: Long): BatchJobInfoResponse? {
         return batchJobInfoRepository.findById(batchJobId)?.let { batchJobInfo ->
@@ -44,6 +46,8 @@ class BatchJobInfoService(
     @Transactional(readOnly = false)
     override suspend fun createBatchJobInfo(command: BatchJobInfoCreateCommand, authUser: AuthenticationAdmin): BatchJobInfo {
         val batchJobInfo = batchJobInfoMapper.toDomain(command, authUser.adminId, ZonedDateTime.now())
-        return batchJobInfoRepository.save(batchJobInfo)
+        return batchJobInfoRepository.save(batchJobInfo).also {
+            log.debug { "BatchJobInfo created: ${it.batchJobId}, ${it.batchJobNm}" }
+        }
     }
 }

@@ -17,7 +17,6 @@ Accept: application/json
     );
     client.log("global 쿠키: accessToken="+client.global.get("accessToken") + "\n          refreshToken="+ client.global.get("refreshToken"));
 %}
-###
 
 ### BatchJobInfo 등록 API 테스트
 POST {{base-service}}/api/batch-job-info
