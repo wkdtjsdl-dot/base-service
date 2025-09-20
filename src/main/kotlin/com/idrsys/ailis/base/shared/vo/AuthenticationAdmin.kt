@@ -1,4 +1,4 @@
-package com.idrsys.ailis.base.application.dto
+package com.idrsys.ailis.base.shared.vo
 
 import com.idrsys.web.resolver.dto.JwtAuthenticationUser
 import io.jsonwebtoken.Claims

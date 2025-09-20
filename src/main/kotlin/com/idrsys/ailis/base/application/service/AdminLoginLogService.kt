@@ -6,6 +6,7 @@ import com.idrsys.ailis.base.domain.model.LoginLog
 import com.idrsys.ailis.base.domain.repository.LoginLogCustomRepository
 import com.idrsys.ailis.base.domain.vo.AuditVo
 import org.springframework.stereotype.Service
+import org.springframework.transaction.annotation.Transactional
 import java.time.LocalDateTime
 import java.time.ZonedDateTime
 
@@ -14,6 +15,7 @@ class AdminLoginLogService(
     private val loginLogRepository: LoginLogCustomRepository
 ) : AdminLoginLogUseCase {
 
+    @Transactional(readOnly = false)
     override suspend fun saveAdminLoginLog(command: AdminLoginLogCommand) {
         val loginLog = LoginLog(
             userId = command.adminId,

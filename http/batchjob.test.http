@@ -1,0 +1,98 @@
+### 관리자 Login 요청
+POST {{api-service}}/api/auth/adminLogin
+Content-Type: application/json
+Accept: application/json
+
+{
+  "adminId": "TEST001",
+  "passwd": "test1234"
+}
+
+> {%
+    client.global.set("accessToken", response.headers.valuesOf("Set-Cookie")
+        .find(function(cookie) { return (cookie.split(";")[0].split("=")[0] === "accessToken"); } ).split(";")[0].split("=")[1]
+    );
+    client.global.set("refreshToken", response.headers.valuesOf("Set-Cookie")
+        .find(cookie => cookie.split(";")[0].split("=")[0] === "refreshToken").split(";")[0].split("=")[1]
+    );
+    client.log("global 쿠키: accessToken="+client.global.get("accessToken") + "\n          refreshToken="+ client.global.get("refreshToken"));
+%}
+
+### BatchJobInfo 등록 API 테스트
+POST {{base-service}}/api/batch-job-info
+Content-Type: application/json
+Cookie: accessToken={{accessToken}}; refreshToken={{refreshToken}}
+
+{
+  "batchJobNm": "일일 정산 배치",
+  "bzDivCd": "SETTLEMENT",
+  "batchJobDesc": "매일 자정에 실행되는 일일 정산 처리 배치작업",
+  "jobId": "DAILY_SETTLEMENT_JOB",
+  "batchTypeCd": "SCHEDULED",
+  "runSche": "0 0 0 * * ?",
+  "chargeId": "admin",
+  "dupRunYn": "N"
+}
+###
+
+
+### BatchJobInfo 단건 조회 API 테스트
+GET {{base-service}}/api/batch-job-info/1
+Content-Type: application/json
+Cookie: accessToken={{accessToken}}; refreshToken={{refreshToken}}
+
+###
+
+### BatchJobInfo 전체 목록 조회 API 테스트
+
+GET {{base-service}}/api/batch-job-info
+Content-Type: application/json
+Cookie: accessToken={{accessToken}}; refreshToken={{refreshToken}}
+
+###
+
+### BatchJobInfo 배치유형별 조회 API 테스트
+
+GET {{base-service}}/api/batch-job-info/type/SCHEDULED
+Cookie: accessToken={{accessToken}}; refreshToken={{refreshToken}}
+
+###
+
+### BatchJobInfo 활성 배치작업 조회 API 테스트
+
+GET {{base-service}}/api/batch-job-info/active
+Cookie: accessToken={{accessToken}}; refreshToken={{refreshToken}}
+
+###
+
+### 다른 유형의 BatchJobInfo 등록 테스트
+
+POST {{base-service}}/api/batch-job-info
+Content-Type: application/json
+Cookie: accessToken={{accessToken}}; refreshToken={{refreshToken}}
+
+{
+  "batchJobNm": "데이터 백업 배치",
+  "bzDivCd": "BACKUP",
+  "batchJobDesc": "주간 데이터 백업 처리",
+  "jobId": "WEEKLY_BACKUP_JOB",
+  "batchTypeCd": "MANUAL",
+  "runSche": "0 0 2 ? * SUN",
+  "chargeId": "system",
+  "dupRunYn": "Y"
+}
+
+###
+
+### 최소 필수 정보만으로 BatchJobInfo 등록 테스트
+
+POST {{base-service}}/api/batch-job-info
+Content-Type: application/json
+Cookie: accessToken={{accessToken}}; refreshToken={{refreshToken}}
+
+{
+  "batchJobNm": "테스트 배치",
+  "batchTypeCd": "TEST"
+}
+
+###

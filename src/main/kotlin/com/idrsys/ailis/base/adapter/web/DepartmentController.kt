@@ -1,8 +1,8 @@
 package com.idrsys.ailis.base.adapter.web
 
-import com.idrsys.ailis.base.application.dto.AuthenticationAdmin
 import com.idrsys.ailis.base.application.dto.request.DepartmentUpdateCommand
 import com.idrsys.ailis.base.application.dto.response.DepartmentDetailResponse
+import com.idrsys.ailis.base.shared.vo.AuthenticationAdmin
 import com.idrsys.ailis.base.application.dto.response.DepartmentResponse
 import com.idrsys.ailis.base.application.usecase.DepartmentUseCase
 import kotlinx.coroutines.flow.Flow
@@ -14,6 +14,8 @@ import io.swagger.v3.oas.annotations.Operation
 import io.swagger.v3.oas.annotations.Parameter
 import io.swagger.v3.oas.annotations.tags.Tag
 import org.springframework.http.HttpStatus
+import org.springframework.web.bind.annotation.RequestBody
+import org.springframework.web.bind.annotation.ResponseStatus
 
 @RestController
 @RequestMapping("/api/departments")

@@ -1,21 +1,27 @@
 package com.idrsys.ailis.base.application.service
 
+import com.idrsys.ailis.base.application.dto.request.ResourceCreateCommand
 import com.idrsys.ailis.base.application.dto.response.ResourceAuthorityResponse
+import com.idrsys.ailis.base.application.usecase.ResourceCreateUseCase
 import com.idrsys.ailis.base.application.usecase.ResourceQueryUseCase
 import com.idrsys.ailis.base.domain.enums.ResourceMethodEnum
-import com.idrsys.ailis.base.domain.repository.ResourceCustomRepository
+import com.idrsys.ailis.base.domain.model.Resource
+import com.idrsys.ailis.base.domain.repository.ResourceRepository
+import com.idrsys.ailis.base.shared.mapper.ResourceMapper
+import com.idrsys.ailis.base.shared.vo.AuthenticationAdmin
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
-import org.springframework.http.HttpMethod
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
+import java.time.ZonedDateTime
 
 @Service
+@Transactional(readOnly = true)
 class ResourceService(
-    private val resourceRepository: ResourceCustomRepository
-) : ResourceQueryUseCase {
+    private val resourceRepository: ResourceRepository,
+    private val resourceMapper: ResourceMapper,
+) : ResourceQueryUseCase, ResourceCreateUseCase {
 
-    @Transactional(readOnly = true)
     override fun getResourceAuthorities(resourceType: String): Flow<ResourceAuthorityResponse> {
         return resourceRepository.findResourceAuthoritiesWithConditions(resourceType)
             .map { resource ->
@@ -23,19 +29,14 @@ class ResourceService(
                     resourceUrl = resource.path,
                     method = resource.method?.let { ResourceMethodEnum.valueOf(it.uppercase()) },
                     depth = resource.depth,
-                    authorities = parseAuthorities(resource.authCd)
+                    authorities = resource.authCd.split(",").map { it.trim() }.toSet()
                 )
             }
     }
 
-    private fun parseAuthorities(authCd: String): Set<String> {
-        return if (authCd.isBlank()) {
-            emptySet()
-        } else {
-            authCd.split(",")
-                .map { it.trim() }
-                .filter { it.isNotEmpty() }
-                .toSet()
-        }
+    @Transactional(readOnly = false)
+    override suspend fun createResource(command: ResourceCreateCommand, authUser: AuthenticationAdmin): Resource {
+        val resource = resourceMapper.toDomain(command, authUser.adminId, ZonedDateTime.now())
+        return resourceRepository.save(resource)
     }
 }

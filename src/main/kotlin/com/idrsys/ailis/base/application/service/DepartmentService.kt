@@ -77,13 +77,11 @@ class DepartmentService(
             creater = creator,
             createDtime = now,
             updater = creator,
-            updateDtime = now
+            updateDtime = now,
+            isNew = true,
         )
 
-        newDepartment.isNew = true
-
         return departmentRepository.save(newDepartment)
-
     }
 
     override suspend fun updateDepartment(departmentId: String, command: DepartmentUpdateCommand, updater: String): Department {

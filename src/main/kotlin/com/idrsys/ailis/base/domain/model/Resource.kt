@@ -1,9 +1,8 @@
 package com.idrsys.ailis.base.domain.model
 
-import com.idrsys.ailis.base.domain.vo.AuditVo
+import com.idrsys.ailis.base.infrastructure.config.UuidGeneratedId
 import org.springframework.data.annotation.Id
 import org.springframework.data.relational.core.mapping.Column
-import org.springframework.data.relational.core.mapping.Embedded
 import org.springframework.data.relational.core.mapping.Table
 import java.time.ZonedDateTime
 
@@ -17,8 +16,8 @@ class Resource(
     selector: String?,
     method: String?,
     authCd: String,
-    useYn: String,
-    delYn: String,
+    useYn: String = "Y",
+    delYn: String = "N",
     creater: String,
     createDtime: ZonedDateTime,
     updater: String,
@@ -26,7 +25,7 @@ class Resource(
 ) {
     @Id
     @Column("resource_id")
-    val id: Long? = resourceId
+    val resourceId: Long? = resourceId
 
     @Column("resource_nm")
     var resourceNm: String = resourceNm

@@ -3,6 +3,7 @@ package com.idrsys.ailis.base.domain.model
 import com.idrsys.ailis.base.application.dto.request.DepartmentUpdateCommand
 import org.springframework.data.annotation.Id
 import org.springframework.data.annotation.Transient
+import org.springframework.data.domain.Persistable
 import org.springframework.data.relational.core.mapping.Column
 import org.springframework.data.relational.core.mapping.Table
 import java.time.LocalDate
@@ -33,8 +34,9 @@ class Department(
     creater: String,
     createDtime: ZonedDateTime,
     updater: String,
-    updateDtime: ZonedDateTime
-) {
+    updateDtime: ZonedDateTime,
+    isNew: Boolean = false
+) : Persistable<String> {
     @Id
     @Column("dept_cd")
     val deptCd: String = deptCd
@@ -132,7 +134,11 @@ class Department(
         private set
 
     @Transient
-    var isNew: Boolean = false
+    private val _isNew: Boolean = isNew
+
+    override fun getId(): String = deptCd
+
+    override fun isNew(): Boolean = isNew
 
     fun update(command: DepartmentUpdateCommand, updater: String) {
         this.upDeptCd = command.upDeptCd

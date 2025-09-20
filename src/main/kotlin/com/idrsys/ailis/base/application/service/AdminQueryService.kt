@@ -6,6 +6,7 @@ import com.idrsys.ailis.base.application.usecase.AdminQueryUseCase
 import com.idrsys.ailis.base.domain.repository.RoleAuthMappingCustomRepository
 import com.idrsys.ailis.base.domain.repository.UserCustomRepository
 import org.springframework.stereotype.Service
+import org.springframework.transaction.annotation.Transactional
 
 @Service
 class AdminQueryService(
@@ -13,6 +14,7 @@ class AdminQueryService(
     private val roleAuthMappingRepository: RoleAuthMappingCustomRepository
 ) : AdminQueryUseCase {
 
+    @Transactional(readOnly = true)
     override suspend fun getAdminAuthInfo(username: String): UserDetailsResponse {
         val user = userRepository.findById(username)
             ?: throw RuntimeException("User not found: $username")
@@ -34,6 +36,7 @@ class AdminQueryService(
         )
     }
 
+    @Transactional(readOnly = true)
     override suspend fun getAdminInfo(adminId: String): AdminInfoResponse {
         val user = userRepository.findById(adminId)
             ?: throw RuntimeException("Admin not found: $adminId")
