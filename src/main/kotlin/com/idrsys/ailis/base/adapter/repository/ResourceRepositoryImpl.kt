@@ -1,35 +1,32 @@
 package com.idrsys.ailis.base.adapter.repository
 
 import com.idrsys.ailis.base.domain.model.Resource
-import com.idrsys.ailis.base.domain.repository.ResourceCustomRepository
-import com.idrsys.ailis.base.domain.vo.AuditVo
+import com.idrsys.ailis.base.domain.repository.ResourceRepository
 import com.idrsys.ailis.base.generated.jooq.tables.CsyResource.CSY_RESOURCE
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.asFlow
 import kotlinx.coroutines.reactive.asFlow
 import org.jooq.DSLContext
 import org.jooq.impl.DSL
-import org.jooq.impl.DSL.orderBy
-import org.jooq.impl.DSL.param
-import org.springframework.data.r2dbc.core.R2dbcEntityTemplate
-import org.springframework.data.repository.Repository
+import org.springframework.data.repository.kotlin.CoroutineCrudRepository
 import org.springframework.r2dbc.core.DatabaseClient
+import org.springframework.stereotype.Repository
 import java.time.OffsetDateTime
-import java.time.ZonedDateTime
 
-@org.springframework.stereotype.Repository
-interface ResourceRepository : Repository<Resource, Long>, ResourceCustomRepository {
-    suspend fun save(resource: Resource): Resource
+@Repository
+interface ResourceDataRepository : CoroutineCrudRepository<Resource, Long> {
+    fun findByResourceTypeCd(resourceType: String): Flow<Resource>
 
-    suspend fun findById(resourceId: Long): Resource?
+    fun findByPathLike(path: String): Flow<Resource>
 }
 
+@Repository
 class ResourceRepositoryImpl(
     private val dslContext: DSLContext,
-    private val databaseClient: DatabaseClient
-) : ResourceCustomRepository {
+    private val databaseClient: DatabaseClient,
+    private val resourceDataRepository: ResourceDataRepository
+) : ResourceRepository {
 
-    override fun findResourceAuthoritiesWithConditions(resourceType: String): Flow<Resource> {
+    override fun findResourceAuthoritiesWithConditions(resourceTypeCd: String): Flow<Resource> {
         val query = dslContext
             .select(
                 CSY_RESOURCE.RESOURCE_ID,
@@ -49,7 +46,7 @@ class ResourceRepositoryImpl(
             )
             .from(CSY_RESOURCE)
             .where(
-                CSY_RESOURCE.RESOURCE_TYPE_CD.eq(DSL.param("resourceTypeCd", resourceType))
+                CSY_RESOURCE.RESOURCE_TYPE_CD.eq(DSL.param("resourceTypeCd", resourceTypeCd))
                     .and(CSY_RESOURCE.DEL_YN.eq(DSL.param("delYn", "N")))
             )
             .orderBy(
@@ -64,7 +61,7 @@ class ResourceRepositoryImpl(
 //            .bind("delYn", "N")
 
         return databaseClient.sql(query.sql)
-            .bind("resourceTypeCd", resourceType)
+            .bind("resourceTypeCd", resourceTypeCd)
             .bind("delYn", "N")
             .fetch()
             .all()
@@ -89,4 +86,14 @@ class ResourceRepositoryImpl(
 //            .all()
             .asFlow()
     }
+
+    override suspend fun findById(resourceId: Long): Resource? = resourceDataRepository.findById(resourceId)
+
+    override suspend fun existsById(resourceId: Long): Boolean = resourceDataRepository.existsById(resourceId)
+
+    override fun findByResourceTypeCd(resourceTypeCd: String): Flow<Resource> = resourceDataRepository.findByResourceTypeCd(resourceTypeCd)
+
+    override fun findByPathLike(path: String): Flow<Resource> = resourceDataRepository.findByPathLike(path)
+
+    override suspend fun save(resource: Resource): Resource = resourceDataRepository.save(resource)
 }

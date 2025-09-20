@@ -1,6 +1,6 @@
 package com.idrsys.ailis.base.adapter.web
 
-import com.idrsys.ailis.base.application.dto.AuthenticationAdmin
+import com.idrsys.ailis.base.shared.vo.AuthenticationAdmin
 import com.idrsys.ailis.base.application.dto.request.UserRegisterCommand
 import com.idrsys.ailis.base.application.dto.request.UserSearchCommand
 import com.idrsys.ailis.base.application.usecase.UserUseCase
@@ -31,7 +31,7 @@ import org.springframework.web.bind.annotation.RestController
 class UserController(
     private val userUseCase: UserUseCase
 ) {
-    
+
     @GetMapping
     @Operation(summary = "userPage", description = "사용자 목록 조회")
     @Parameter(name = "q", description = "사용자 목록 조회 조건", `in` = ParameterIn.QUERY, schema = Schema(type = "string"))

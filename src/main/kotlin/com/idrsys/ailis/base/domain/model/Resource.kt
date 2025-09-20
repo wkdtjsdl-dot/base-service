@@ -1,11 +1,15 @@
 package com.idrsys.ailis.base.domain.model
 
 import com.idrsys.ailis.base.domain.vo.AuditVo
+import com.idrsys.ailis.base.infrastructure.config.UuidGeneratedId
 import org.springframework.data.annotation.Id
+import org.springframework.data.annotation.Transient
+import org.springframework.data.domain.Persistable
 import org.springframework.data.relational.core.mapping.Column
 import org.springframework.data.relational.core.mapping.Embedded
 import org.springframework.data.relational.core.mapping.Table
 import java.time.ZonedDateTime
+import java.util.*
 
 @Table("base_scm.csy_resource")
 class Resource(
@@ -25,6 +29,7 @@ class Resource(
     updateDtime: ZonedDateTime
 ) {
     @Id
+    @UuidGeneratedId(idFieldName = "id")
     @Column("resource_id")
     val id: Long? = resourceId
 

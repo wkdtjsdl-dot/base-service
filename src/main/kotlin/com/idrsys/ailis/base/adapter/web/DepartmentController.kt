@@ -1,6 +1,6 @@
 package com.idrsys.ailis.base.adapter.web
 
-import com.idrsys.ailis.base.application.dto.AuthenticationAdmin
+import com.idrsys.ailis.base.shared.vo.AuthenticationAdmin
 import com.idrsys.ailis.base.application.dto.response.DepartmentResponse
 import com.idrsys.ailis.base.application.usecase.DepartmentUseCase
 import kotlinx.coroutines.flow.Flow
