@@ -50,7 +50,7 @@ class DepartmentService(
         }
 
         val now = ZonedDateTime.now()
-        
+
         val newDepartment = Department(
             deptCd = command.deptCd,
             upDeptCd = command.upDeptCd,
@@ -75,12 +75,10 @@ class DepartmentService(
             creater = creator,
             createDtime = now,
             updater = creator,
-            updateDtime = now
+            updateDtime = now,
+            isNew = true,
         )
 
-        newDepartment.isNew = true
-
         return departmentRepository.save(newDepartment)
-
     }
 }

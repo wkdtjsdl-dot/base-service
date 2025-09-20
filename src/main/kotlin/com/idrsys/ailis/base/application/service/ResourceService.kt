@@ -16,12 +16,12 @@ import org.springframework.transaction.annotation.Transactional
 import java.time.ZonedDateTime
 
 @Service
+@Transactional(readOnly = true)
 class ResourceService(
     private val resourceRepository: ResourceRepository,
     private val resourceMapper: ResourceMapper,
 ) : ResourceQueryUseCase, ResourceCreateUseCase {
 
-    @Transactional(readOnly = true)
     override fun getResourceAuthorities(resourceType: String): Flow<ResourceAuthorityResponse> {
         return resourceRepository.findResourceAuthoritiesWithConditions(resourceType)
             .map { resource ->
@@ -34,8 +34,9 @@ class ResourceService(
             }
     }
 
+    @Transactional(readOnly = false)
     override suspend fun createResource(command: ResourceCreateCommand, authUser: AuthenticationAdmin): Resource {
-        resourceMapper.toDomain(command, authUser.adminId, ZonedDateTime.now())
-        return resourceRepository.save(command.toDomain(authUser.adminId, ZonedDateTime.now()))
+        val resource = resourceMapper.toDomain(command, authUser.adminId, ZonedDateTime.now())
+        return resourceRepository.save(resource)
     }
 }
