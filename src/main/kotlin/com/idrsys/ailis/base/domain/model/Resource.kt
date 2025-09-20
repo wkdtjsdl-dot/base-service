@@ -24,7 +24,6 @@ class Resource(
     updateDtime: ZonedDateTime
 ) {
     @Id
-    @UuidGeneratedId(idFieldName = "id")
     @Column("resource_id")
     val resourceId: Long? = resourceId
 
