@@ -5,7 +5,7 @@ import org.springframework.data.annotation.Id
 import org.springframework.data.relational.core.mapping.Column
 import org.springframework.data.relational.core.mapping.Embedded
 import org.springframework.data.relational.core.mapping.Table
-import java.time.ZonedDateTime
+import java.time.LocalDateTime
 
 @Table("base_scm.csy_role_auth_mpg")
 data class RoleAuthMapping(
@@ -29,11 +29,11 @@ data class RoleAuthMapping(
     val creater: String,
 
     @Column("create_dtime")
-    val createDtime: ZonedDateTime,
+    val createDtime: LocalDateTime,
 
     @Column("updater")
     val updater: String,
 
     @Column("update_dtime")
-    val updateDtime: ZonedDateTime
+    val updateDtime: LocalDateTime
 )

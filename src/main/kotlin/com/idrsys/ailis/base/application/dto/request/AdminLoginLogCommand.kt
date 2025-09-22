@@ -1,7 +1,7 @@
 package com.idrsys.ailis.base.application.dto.request
 
 import com.idrsys.data.vo.YNEnum
-import java.time.ZonedDateTime
+import java.time.LocalDateTime
 
 data class AdminLoginLogCommand(
 //    val adminId: String,
@@ -9,8 +9,8 @@ data class AdminLoginLogCommand(
 //    val userNm: String?,
 //    val accessIpAddr: String?,
 //    val macAddr: String?,
-//    val loginDtime: ZonedDateTime?
+//    val loginDtime: LocalDateTime?
     val adminId: String,
     val accessIp: String,
-    val loginDtm: ZonedDateTime
+    val loginDtm: LocalDateTime
 )

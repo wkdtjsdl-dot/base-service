@@ -6,7 +6,6 @@ import org.springframework.data.relational.core.mapping.Column
 import org.springframework.data.relational.core.mapping.Embedded
 import org.springframework.data.relational.core.mapping.Table
 import java.time.LocalDateTime
-import java.time.ZonedDateTime
 
 @Table("base_scm.csy_login_log")
 data class LoginLog(
@@ -30,21 +29,21 @@ data class LoginLog(
     val macAddr: String?,
 
     @Column("login_dtime")
-    val loginDtime: ZonedDateTime,
+    val loginDtime: LocalDateTime,
 
     @Column("logout_dtime")
-    val logoutDtime: ZonedDateTime?,
+    val logoutDtime: LocalDateTime?,
 
     @Column("creater")
     val creater: String,
 
     @Column("create_dtime")
-    val createDtime: ZonedDateTime,
+    val createDtime: LocalDateTime,
 
     @Column("updater")
     val updater: String,
 
     @Column("update_dtime")
-    val updateDtime: ZonedDateTime
+    val updateDtime: LocalDateTime
 
 )

@@ -8,7 +8,6 @@ import com.idrsys.ailis.base.domain.vo.AuditVo
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import java.time.LocalDateTime
-import java.time.ZonedDateTime
 
 @Service
 class AdminLoginLogService(
@@ -26,9 +25,9 @@ class AdminLoginLogService(
             loginDtime = command.loginDtm,
             logoutDtime = null,
             creater = command.adminId,
-            createDtime = ZonedDateTime.now(),
+            createDtime = LocalDateTime.now(),
             updater = command.adminId,
-            updateDtime = ZonedDateTime.now()
+            updateDtime = LocalDateTime.now()
         )
 
         loginLogRepository.save(loginLog)

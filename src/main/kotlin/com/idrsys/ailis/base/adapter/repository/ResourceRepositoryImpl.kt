@@ -10,7 +10,7 @@ import org.jooq.impl.DSL
 import org.springframework.data.repository.kotlin.CoroutineCrudRepository
 import org.springframework.r2dbc.core.DatabaseClient
 import org.springframework.stereotype.Repository
-import java.time.OffsetDateTime
+import java.time.LocalDateTime
 
 @Repository
 interface ResourceDataRepository : CoroutineCrudRepository<Resource, Long> {
@@ -78,9 +78,9 @@ class ResourceRepositoryImpl(
                     useYn = row["use_yn"] as String,
                     delYn = row["del_yn"] as String,
                     creater = row["creater"] as String,
-                    createDtime = (row["create_dtime"] as OffsetDateTime).toZonedDateTime(),
+                    createDtime = row["create_dtime"] as LocalDateTime,
                     updater = row["updater"] as String,
-                    updateDtime = (row["update_dtime"] as OffsetDateTime).toZonedDateTime()
+                    updateDtime = row["update_dtime"] as LocalDateTime
                 )
             }
 //            .all()

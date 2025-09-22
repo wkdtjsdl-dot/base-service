@@ -13,7 +13,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
-import java.time.ZonedDateTime
+import java.time.LocalDateTime
 
 @Service
 @Transactional(readOnly = true)
@@ -36,7 +36,7 @@ class ResourceService(
 
     @Transactional(readOnly = false)
     override suspend fun createResource(command: ResourceCreateCommand, authUser: AuthenticationAdmin): Resource {
-        val resource = resourceMapper.toDomain(command, authUser.adminId, ZonedDateTime.now())
+        val resource = resourceMapper.toDomain(command, authUser.adminId, LocalDateTime.now())
         return resourceRepository.save(resource)
     }
 }

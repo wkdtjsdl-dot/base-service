@@ -13,7 +13,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
-import java.time.ZonedDateTime
+import java.time.LocalDateTime
 
 @Service
 @Transactional(readOnly = true)
@@ -45,7 +45,7 @@ class BatchJobInfoService(
 
     @Transactional(readOnly = false)
     override suspend fun createBatchJobInfo(command: BatchJobInfoCreateCommand, authUser: AuthenticationAdmin): BatchJobInfo {
-        val batchJobInfo = batchJobInfoMapper.toDomain(command, authUser.adminId, ZonedDateTime.now())
+        val batchJobInfo = batchJobInfoMapper.toDomain(command, authUser.adminId, LocalDateTime.now())
         return batchJobInfoRepository.save(batchJobInfo).also {
             log.debug { "BatchJobInfo created: ${it.batchJobId}, ${it.batchJobNm}" }
         }
