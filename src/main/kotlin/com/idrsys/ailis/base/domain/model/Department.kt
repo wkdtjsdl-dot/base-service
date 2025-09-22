@@ -7,6 +7,7 @@ import org.springframework.data.domain.Persistable
 import org.springframework.data.relational.core.mapping.Column
 import org.springframework.data.relational.core.mapping.Table
 import java.time.LocalDate
+import java.time.LocalDateTime
 import java.time.ZonedDateTime
 
 @Table("base_scm.cco_dept")
@@ -32,10 +33,9 @@ class Department(
     useYn: String,
     delYn: String,
     creater: String,
-    createDtime: ZonedDateTime,
+    createDtime: LocalDateTime,
     updater: String,
-    updateDtime: ZonedDateTime,
-    isNew: Boolean = false
+    updateDtime: LocalDateTime
 ) : Persistable<String> {
     @Id
     @Column("dept_cd")
@@ -122,7 +122,7 @@ class Department(
         private set
 
     @Column("create_dtime")
-    var createDtime: ZonedDateTime = createDtime
+    var createDtime: LocalDateTime = createDtime
         private set
 
     @Column("updater")
@@ -130,15 +130,19 @@ class Department(
         private set
 
     @Column("update_dtime")
-    var updateDtime: ZonedDateTime = updateDtime
+    var updateDtime: LocalDateTime = updateDtime
         private set
 
     @Transient
-    private val _isNew: Boolean = isNew
+    private var _isNew: Boolean = false
+
+    fun setAsNew() {
+        this._isNew = true
+    }
 
     override fun getId(): String = deptCd
 
-    override fun isNew(): Boolean = isNew
+    override fun isNew(): Boolean = _isNew
 
     fun update(command: DepartmentUpdateCommand, updater: String) {
         this.upDeptCd = command.upDeptCd
@@ -160,6 +164,12 @@ class Department(
         this.addr2 = command.addr2
         this.useYn = command.useYn
         this.updater = updater
-        this.updateDtime = ZonedDateTime.now()
+        this.updateDtime = LocalDateTime.now()
+    }
+
+    fun delete(updater: String) {
+        this.delYn = "Y"
+        this.updater = updater
+        this.updateDtime = LocalDateTime.now()
     }
 }
