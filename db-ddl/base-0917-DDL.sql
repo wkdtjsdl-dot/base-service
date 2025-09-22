@@ -559,9 +559,9 @@ CREATE TABLE base_scm.csy_resource (
                                        use_yn           CHAR(1)            NOT NULL DEFAULT 'Y',
                                        del_yn           CHAR(1)            NOT NULL DEFAULT 'N',
                                        creater          VARCHAR(50)        NOT NULL,
-                                       create_dtime     TIMESTAMPTZ        NOT NULL,
+                                       create_dtime     TIMESTAMP        NOT NULL,
                                        updater          VARCHAR(50)        NOT NULL,
-                                       update_dtime     TIMESTAMPTZ        NOT NULL
+                                       update_dtime     TIMESTAMP        NOT NULL
 );
 
 -- 리소스 테이블 컬럼 설명
@@ -594,9 +594,9 @@ CREATE TABLE base_scm.csy_role_auth_mpg (
                                             role_type_cd      VARCHAR(50)   NOT NULL,
                                             auth_cd_lst       VARCHAR(1000) NULL,
                                             creater           VARCHAR(50)   NOT NULL,
-                                            create_dtime      TIMESTAMPTZ   NOT NULL,
+                                            create_dtime      TIMESTAMP   NOT NULL,
                                             updater           VARCHAR(50)   NOT NULL,
-                                            update_dtime      TIMESTAMPTZ   NOT NULL
+                                            update_dtime      TIMESTAMP   NOT NULL
 );
 
 -- 역할별권한코드맵핑 테이블 컬럼 설명
@@ -639,9 +639,9 @@ CREATE TABLE base_scm.cco_dept (
                                    use_yn           CHAR(1)      NOT NULL DEFAULT 'Y',
                                    del_yn           CHAR(1)      NOT NULL DEFAULT 'N',
                                    creater          VARCHAR(50)  NOT NULL,
-                                   create_dtime     TIMESTAMPTZ  NOT NULL,
+                                   create_dtime     TIMESTAMP  NOT NULL,
                                    updater          VARCHAR(50)  NOT NULL,
-                                   update_dtime     TIMESTAMPTZ  NOT NULL
+                                   update_dtime     TIMESTAMP  NOT NULL
 );
 
 -- 부서 테이블 컬럼 설명
@@ -699,10 +699,10 @@ CREATE TABLE base_scm.cco_user (
                                    empl_div_cd      VARCHAR(50)        NOT NULL,
                                    user_stat        VARCHAR(50)        NOT NULL,
                                    pswd             VARCHAR(100)       NULL,
-                                   pswd_chng_dt     TIMESTAMPTZ        NULL,
+                                   pswd_chng_dt     TIMESTAMP        NULL,
                                    pswd_intl_yn     CHAR(1)            NOT NULL,
                                    login_fail_num   INTEGER            NOT NULL,
-                                   last_login_dtime TIMESTAMPTZ        NULL,
+                                   last_login_dtime TIMESTAMP        NULL,
                                    ecny_dt          DATE               NOT NULL,
                                    lcny_dt          DATE               NULL,
                                    basic_role_cd    VARCHAR(50)        NULL,
@@ -711,9 +711,9 @@ CREATE TABLE base_scm.cco_user (
                                    use_yn           CHAR(1)            NOT NULL DEFAULT 'Y',
                                    del_yn           CHAR(1)            NOT NULL DEFAULT 'N',
                                    creater          VARCHAR(50)        NOT NULL,
-                                   create_dtime     TIMESTAMPTZ        NOT NULL,
+                                   create_dtime     TIMESTAMP        NOT NULL,
                                    updater          VARCHAR(50)        NOT NULL,
-                                   update_dtime     TIMESTAMPTZ        NOT NULL
+                                   update_dtime     TIMESTAMP        NOT NULL
 );
 
 -- 사용자 테이블 컬럼 설명
@@ -769,12 +769,12 @@ CREATE TABLE base_scm.csy_login_log (
                                         user_nm        VARCHAR(100) NULL,
                                         access_ip_addr VARCHAR(50)  NULL,
                                         mac_addr       VARCHAR(50)  NULL,
-                                        login_dtime    TIMESTAMPTZ  NULL,
-                                        logout_dtime   TIMESTAMPTZ  NULL,
+                                        login_dtime    TIMESTAMP  NULL,
+                                        logout_dtime   TIMESTAMP  NULL,
                                         creater        VARCHAR(50)  NOT NULL,
-                                        create_dtime   TIMESTAMPTZ  NOT NULL,
+                                        create_dtime   TIMESTAMP  NOT NULL,
                                         updater        VARCHAR(50)  NOT NULL,
-                                        update_dtime   TIMESTAMPTZ  NOT NULL
+                                        update_dtime   TIMESTAMP  NOT NULL
 );
 
 -- 로그인로그 테이블 컬럼 설명
