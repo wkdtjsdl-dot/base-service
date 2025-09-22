@@ -2,11 +2,11 @@ package com.idrsys.ailis.base.domain.model
 
 import org.springframework.data.annotation.Id
 import org.springframework.data.annotation.Transient
+import org.springframework.data.domain.Persistable
 import org.springframework.data.relational.core.mapping.Column
 import org.springframework.data.relational.core.mapping.Table
 import java.time.LocalDate
 import java.time.LocalDateTime
-import java.time.ZonedDateTime
 
 @Table("base_scm.cco_user")
 class User(
@@ -39,10 +39,10 @@ class User(
     useYn: Char,
     delYn: Char,
     creater: String,
-    createDtime: ZonedDateTime,
+    createDtime: LocalDateTime,
     updater: String,
-    updateDtime: ZonedDateTime
-) {
+    updateDtime: LocalDateTime
+) : Persistable<String> {
     @Id
     @Column("user_id")
     val userId: String = userId
@@ -160,7 +160,7 @@ class User(
         private set
 
     @Column("create_dtime")
-    var createDtime: ZonedDateTime = createDtime
+    var createDtime: LocalDateTime = createDtime
         private set
 
     @Column("updater")
@@ -168,9 +168,18 @@ class User(
         private set
 
     @Column("update_dtime")
-    var updateDtime: ZonedDateTime = updateDtime
+    var updateDtime: LocalDateTime = updateDtime
         private set
 
     @Transient
-    var isNew: Boolean = false
+    private var _isNew: Boolean = isNew
+    
+    override fun getId(): String = userId
+
+    override fun isNew(): Boolean = _isNew
+
+    fun setNew() {
+        this._isNew = true
+    }
+
 }

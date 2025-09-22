@@ -12,4 +12,5 @@ interface DepartmentUseCase {
     suspend fun registerDepartment(command: DepartmentRegisterCommand, creator: String): Department
     suspend fun updateDepartment(departmentId: String, command: DepartmentUpdateCommand, updater: String): Department
     suspend fun findDepartmentById(departmentId: String): DepartmentDetailResponse
+    suspend fun deleteDepartment(departmentId: String, updater: String)
 }

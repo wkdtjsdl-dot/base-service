@@ -12,6 +12,7 @@ import kotlinx.coroutines.flow.asFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.toList
 import org.springframework.stereotype.Service
+import java.time.LocalDateTime
 import java.time.ZonedDateTime
 
 @Service
@@ -51,7 +52,7 @@ class DepartmentService(
             throw IllegalArgumentException("이미 존재하는 부서 ID입니다: ${command.deptCd}")
         }
 
-        val now = ZonedDateTime.now()
+        val now = LocalDateTime.now()
         
         val newDepartment = Department(
             deptCd = command.deptCd,
@@ -77,9 +78,8 @@ class DepartmentService(
             creater = creator,
             createDtime = now,
             updater = creator,
-            updateDtime = now,
-            isNew = true,
-        )
+            updateDtime = now
+        ).apply { setAsNew() }
 
         return departmentRepository.save(newDepartment)
     }
@@ -118,5 +118,14 @@ class DepartmentService(
             addr2 = department.addr2,
             useYn = department.useYn
         )
+    }
+
+    override suspend fun deleteDepartment(departmentId: String, updater: String) {
+        val department = departmentRepository.findById(departmentId)
+            ?: throw NoSuchElementException("부서를 찾을 수 없습니다: $departmentId")
+
+        department.delete(updater)
+
+        departmentRepository.save(department)
     }
 }
