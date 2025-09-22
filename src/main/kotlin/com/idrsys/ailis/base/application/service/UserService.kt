@@ -5,13 +5,13 @@ import com.idrsys.ailis.base.application.dto.request.UserSearchParam
 import com.idrsys.ailis.base.application.usecase.UserUseCase
 import com.idrsys.ailis.base.domain.model.User
 import com.idrsys.ailis.base.domain.repository.UserCustomRepository
-import java.time.ZonedDateTime
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.buffer
 import org.springframework.data.domain.Pageable
 import org.springframework.security.crypto.password.PasswordEncoder
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
+import java.time.LocalDateTime
 
 @Service
 @Transactional(readOnly = true)
@@ -31,7 +31,7 @@ class UserService(
             throw IllegalArgumentException("이미 존재하는 사용자 ID입니다: ${command.userId}")
         }
 
-        val now = ZonedDateTime.now()
+        val now = LocalDateTime.now()
 
         val newUser = User(
             userId = command.userId,
@@ -66,9 +66,7 @@ class UserService(
             createDtime = now,
             updater = creator,
             updateDtime = now
-        )
-
-        newUser.isNew = true
+        ).apply { setNew() }
 
         return userRepository.save(newUser)
     }

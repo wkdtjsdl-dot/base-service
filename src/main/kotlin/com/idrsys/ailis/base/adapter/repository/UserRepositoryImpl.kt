@@ -15,6 +15,7 @@ import org.springframework.data.repository.kotlin.CoroutineCrudRepository
 import org.springframework.r2dbc.core.DatabaseClient
 import org.springframework.stereotype.Repository
 import java.time.LocalDate
+import java.time.LocalDateTime
 import java.time.OffsetDateTime
 
 @Repository
@@ -29,11 +30,7 @@ class UserRepositoryImpl(
 ) : UserCustomRepository {
 
     override suspend fun save(user: User): User {
-        return if (user.isNew) {
-            r2dbcEntityTemplate.insert(user).awaitSingle()
-        } else {
-            r2dbcEntityTemplate.update(user).awaitSingle()
-        }
+        return userDataRepository.save(user)
     }
 
     override suspend fun findById(userId: String): User? {
@@ -212,9 +209,9 @@ class UserRepositoryImpl(
                     useYn = (row["use_yn"] as String).first(),
                     delYn = (row["del_yn"] as String).first(),
                     creater = row["creater"] as String,
-                    createDtime = (row["create_dtime"] as OffsetDateTime).toZonedDateTime(),
+                    createDtime = (row["create_dtime"] as LocalDateTime),
                     updater = row["updater"] as String,
-                    updateDtime = (row["update_dtime"] as OffsetDateTime).toZonedDateTime()
+                    updateDtime = (row["update_dtime"] as LocalDateTime)
                 )
             }
             .asFlow()

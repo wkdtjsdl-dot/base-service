@@ -7,9 +7,6 @@ import kotlinx.coroutines.flow.Flow
 import org.springframework.data.domain.Pageable
 
 interface UserUseCase {
-
     suspend fun getUserList(searchParam: UserSearchParam, pageable: Pageable): Flow<User>
-
     suspend fun registerUser(command: UserRegisterCommand, creator: String): User
-
 }
