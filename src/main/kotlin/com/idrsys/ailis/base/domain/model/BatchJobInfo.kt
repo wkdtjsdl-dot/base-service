@@ -4,7 +4,7 @@ import com.idrsys.ailis.base.infrastructure.config.UuidGeneratedId
 import org.springframework.data.annotation.Id
 import org.springframework.data.relational.core.mapping.Column
 import org.springframework.data.relational.core.mapping.Table
-import java.time.ZonedDateTime
+import java.time.LocalDateTime
 
 @Table("base_scm.csy_batch_job_info")
 class BatchJobInfo(
@@ -20,9 +20,9 @@ class BatchJobInfo(
     useYn: String = "Y",
     delYn: String = "N",
     creater: String,
-    createDtime: ZonedDateTime,
+    createDtime: LocalDateTime,
     updater: String,
-    updateDtime: ZonedDateTime
+    updateDtime: LocalDateTime
 ) {
     @Id
     @UuidGeneratedId(idFieldName = "batchJobId")
@@ -74,7 +74,7 @@ class BatchJobInfo(
         private set
 
     @Column("create_dtime")
-    var createDtime: ZonedDateTime = createDtime
+    var createDtime: LocalDateTime = createDtime
         private set
 
     @Column("updater")
@@ -82,6 +82,6 @@ class BatchJobInfo(
         private set
 
     @Column("update_dtime")
-    var updateDtime: ZonedDateTime = updateDtime
+    var updateDtime: LocalDateTime = updateDtime
         private set
 }

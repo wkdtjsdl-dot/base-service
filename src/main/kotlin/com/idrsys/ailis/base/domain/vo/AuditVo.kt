@@ -1,17 +1,17 @@
 package com.idrsys.ailis.base.domain.vo
 
-import java.time.ZonedDateTime
+import java.time.LocalDateTime
 
 data class AuditVo(
     val creater: String,
-    val createDtime: ZonedDateTime,
+    val createDtime: LocalDateTime,
     val updater: String,
-    val updateDtime: ZonedDateTime
+    val updateDtime: LocalDateTime
 ) {
 
     companion object {
         fun create(worker: String): AuditVo {
-            val now = ZonedDateTime.now()
+            val now = LocalDateTime.now()
             return AuditVo(
                 creater = worker,
                 createDtime = now,
@@ -26,7 +26,7 @@ data class AuditVo(
 
         return copy(
             updater = updater,
-            updateDtime = ZonedDateTime.now()
+            updateDtime = LocalDateTime.now()
         )
     }
 }

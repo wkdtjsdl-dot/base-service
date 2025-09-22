@@ -1,6 +1,6 @@
 package com.idrsys.ailis.base.application.dto.response
 
-import java.time.ZonedDateTime
+import java.time.LocalDateTime
 
 data class BatchJobInfoResponse(
     val batchJobId: Long?,
@@ -15,7 +15,7 @@ data class BatchJobInfoResponse(
     val useYn: String,
     val delYn: String,
     val creater: String,
-    val createDtime: ZonedDateTime,
+    val createDtime: LocalDateTime,
     val updater: String,
-    val updateDtime: ZonedDateTime
+    val updateDtime: LocalDateTime
 )

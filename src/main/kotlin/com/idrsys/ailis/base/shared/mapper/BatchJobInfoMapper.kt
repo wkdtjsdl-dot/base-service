@@ -6,7 +6,7 @@ import com.idrsys.ailis.base.domain.model.BatchJobInfo
 import org.mapstruct.Mapper
 import org.mapstruct.Mapping
 import org.mapstruct.Mappings
-import java.time.ZonedDateTime
+import java.time.LocalDateTime
 
 @Mapper(componentModel = "spring")
 interface BatchJobInfoMapper {
@@ -19,7 +19,7 @@ interface BatchJobInfoMapper {
         Mapping(target = "useYn", constant = "Y"),
         Mapping(target = "delYn", constant = "N")
     )
-    fun toDomain(command: BatchJobInfoCreateCommand, creater: String, crDtime: ZonedDateTime): BatchJobInfo
+    fun toDomain(command: BatchJobInfoCreateCommand, creater: String, crDtime: LocalDateTime): BatchJobInfo
 
     fun toResponse(batchJobInfo: BatchJobInfo): BatchJobInfoResponse
 }

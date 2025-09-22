@@ -5,7 +5,7 @@ import com.idrsys.ailis.base.domain.model.Resource
 import org.mapstruct.Mapper
 import org.mapstruct.Mapping
 import org.mapstruct.Mappings
-import java.time.ZonedDateTime
+import java.time.LocalDateTime
 
 @Mapper(componentModel = "spring")
 interface ResourceMapper {
@@ -18,5 +18,5 @@ interface ResourceMapper {
         Mapping(target = "useYn", constant = "Y"),
         Mapping(target = "delYn", constant = "N"),
     )
-    fun toDomain(command: ResourceCreateCommand, creater: String, crDtime: ZonedDateTime): Resource
+    fun toDomain(command: ResourceCreateCommand, creater: String, crDtime: LocalDateTime): Resource
 }
