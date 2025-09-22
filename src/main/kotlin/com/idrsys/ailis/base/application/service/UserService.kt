@@ -2,6 +2,7 @@ package com.idrsys.ailis.base.application.service
 
 import com.idrsys.ailis.base.application.dto.request.UserRegisterCommand
 import com.idrsys.ailis.base.application.dto.request.UserSearchParam
+import com.idrsys.ailis.base.application.dto.response.UserResponse
 import com.idrsys.ailis.base.application.usecase.UserUseCase
 import com.idrsys.ailis.base.domain.model.User
 import com.idrsys.ailis.base.domain.repository.UserCustomRepository
@@ -20,7 +21,7 @@ class UserService(
     private val passwordEncoder: PasswordEncoder
 ) : UserUseCase {
 
-    override suspend fun getUserList(searchParam: UserSearchParam, pageable: Pageable): Flow<User> {
+    override suspend fun getUserList(searchParam: UserSearchParam, pageable: Pageable): Flow<UserResponse> {
         return userRepository.findAll(searchParam, pageable)
             .buffer(pageable.pageSize)
     }

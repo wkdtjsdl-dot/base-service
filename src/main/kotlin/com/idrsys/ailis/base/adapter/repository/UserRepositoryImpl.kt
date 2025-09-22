@@ -1,6 +1,7 @@
 package com.idrsys.ailis.base.adapter.repository
 
 import com.idrsys.ailis.base.application.dto.request.UserSearchParam
+import com.idrsys.ailis.base.application.dto.response.UserResponse
 import com.idrsys.ailis.base.domain.model.User
 import com.idrsys.ailis.base.domain.repository.UserCustomRepository
 import com.idrsys.ailis.base.generated.jooq.tables.CcoUser.CCO_USER
@@ -16,7 +17,6 @@ import org.springframework.r2dbc.core.DatabaseClient
 import org.springframework.stereotype.Repository
 import java.time.LocalDate
 import java.time.LocalDateTime
-import java.time.OffsetDateTime
 
 @Repository
 interface UserDataRepository : CoroutineCrudRepository<User, String>
@@ -81,7 +81,7 @@ class UserRepositoryImpl(
         ).awaitSingle()
     }
 
-    override fun findAll(searchParam: UserSearchParam, pageable: Pageable): Flow<User> {
+    override fun findAll(searchParam: UserSearchParam, pageable: Pageable): Flow<UserResponse> {
         // 기본 조건 설정
         var conditions = CCO_USER.DEL_YN.eq(DSL.param("delYn", "N"))
 
@@ -179,7 +179,7 @@ class UserRepositoryImpl(
             .fetch()
             .all()
             .map { row ->
-                User(
+                UserResponse(
                     userId = row["user_id"] as String,
                     userNm = row["user_nm"] as String,
                     deptCd = row["dept_cd"] as String?,
@@ -193,25 +193,15 @@ class UserRepositoryImpl(
                     bzMoblPhno = row["bz_mobl_phno"] as String?,
                     moblPhno = row["mobl_phno"] as String?,
                     offcTelNo = row["offc_tel_no"] as String?,
-                    offcExtnTelNo = row["offc_extn_tel_no"] as String?,
                     emplDivCd = row["empl_div_cd"] as String,
                     userStat = row["user_stat"] as String,
-                    pswd = row["pswd"] as String?,
-                    pswdChngDt = (row["pswd_chng_dt"] as OffsetDateTime?)?.toLocalDateTime(),
-                    pswdIntlYn = (row["pswd_intl_yn"] as String).first(),
-                    loginFailNum = row["login_fail_num"] as Int,
-                    lastLoginDtime = (row["last_login_dtime"] as OffsetDateTime?)?.toLocalDateTime(),
+                    lastLoginDtime = (row["last_login_dtime"] as LocalDateTime),
                     ecnyDt = row["ecny_dt"] as LocalDate,
                     lcnyDt = row["lcny_dt"] as LocalDate?,
                     basicRoleCd = row["basic_role_cd"] as String,
                     addRoleLst = row["add_role_lst"] as String?,
                     remark = row["remark"] as String?,
-                    useYn = (row["use_yn"] as String).first(),
-                    delYn = (row["del_yn"] as String).first(),
-                    creater = row["creater"] as String,
-                    createDtime = (row["create_dtime"] as LocalDateTime),
-                    updater = row["updater"] as String,
-                    updateDtime = (row["update_dtime"] as LocalDateTime)
+                    useYn = (row["use_yn"] as String).first()
                 )
             }
             .asFlow()

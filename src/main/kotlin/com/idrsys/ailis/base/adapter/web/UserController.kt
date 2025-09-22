@@ -2,6 +2,7 @@ package com.idrsys.ailis.base.adapter.web
 
 import com.idrsys.ailis.base.application.dto.request.UserRegisterCommand
 import com.idrsys.ailis.base.application.dto.request.UserSearchParam
+import com.idrsys.ailis.base.application.dto.response.UserResponse
 import com.idrsys.ailis.base.application.usecase.UserUseCase
 import com.idrsys.ailis.base.domain.model.User
 import com.idrsys.ailis.base.shared.vo.AuthenticationAdmin
@@ -37,7 +38,7 @@ class UserController(
         @RequestParam(defaultValue = "0") @Parameter(hidden = true) page: Int,
         @RequestParam(defaultValue = "10") @Parameter(hidden = true) size: Int,
         @RequestParam(required = false) @Parameter(hidden = true) sort: String?
-    ): Flow<User> {
+    ): Flow<UserResponse> {
         val pageable = createPageable(page, size, sort)
         return userUseCase.getUserList(searchParam, pageable)
     }
