@@ -36,7 +36,7 @@ class UuidIdGeneratorCallback<T : Any> : BeforeSaveCallback<T> {
                 idField.isAccessible = true
 
                 if (idField.get(entity) == null) {
-                    val newId = UUID.randomUUID().mostSignificantBits and Long.MAX_VALUE
+                    val newId = UUID.randomUUID().toString()
                     idField.set(entity, newId)
                     
                     // @Column 애노테이션에서 실제 DB 컬럼명 추출
