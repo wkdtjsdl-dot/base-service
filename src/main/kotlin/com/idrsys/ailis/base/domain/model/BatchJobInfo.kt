@@ -25,7 +25,6 @@ class BatchJobInfo(
     updateDtime: LocalDateTime
 ) {
     @Id
-    @UuidGeneratedId(idFieldName = "batchJobId")
     @Column("batch_job_id")
     val batchJobId: Long? = batchJobId
 
