@@ -5,24 +5,19 @@ import com.idrsys.ailis.base.domain.repository.DepartmentCustomRepository
 import com.idrsys.ailis.base.generated.jooq.tables.CcoDept.CCO_DEPT
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.reactive.asFlow
-import kotlinx.coroutines.reactive.awaitSingle
 import org.jooq.DSLContext
 import org.jooq.impl.DSL
-import org.springframework.data.r2dbc.core.R2dbcEntityTemplate
-import org.springframework.data.r2dbc.core.update
 import org.springframework.data.repository.kotlin.CoroutineCrudRepository
 import org.springframework.r2dbc.core.DatabaseClient
 import org.springframework.stereotype.Repository
 import java.time.LocalDate
-import java.time.OffsetDateTime
-import java.time.ZonedDateTime
+import java.time.LocalDateTime
 
 @Repository
 interface DepartmentDataRepository : CoroutineCrudRepository<Department, String>
 
 @Repository
 class DepartmentRepositoryImpl(
-    private val r2dbcEntityTemplate: R2dbcEntityTemplate,
     private val departmentDataRepository: DepartmentDataRepository,
     private val dslContext: DSLContext,
     private val databaseClient: DatabaseClient
@@ -86,20 +81,16 @@ class DepartmentRepositoryImpl(
                     useYn = row["use_yn"] as String,
                     delYn = row["del_yn"] as String,
                     creater = row["creater"] as String,
-                    createDtime = (row["create_dtime"] as OffsetDateTime).toZonedDateTime(),
+                    createDtime = row["create_dtime"] as LocalDateTime,
                     updater = row["updater"] as String,
-                    updateDtime = (row["update_dtime"] as OffsetDateTime).toZonedDateTime()
+                    updateDtime = row["update_dtime"] as LocalDateTime
                 )
             }
             .asFlow()
     }
 
     override suspend fun save(department: Department): Department {
-        return if (department.isNew) {
-            r2dbcEntityTemplate.insert(department).awaitSingle()
-        } else {
-            r2dbcEntityTemplate.update(department).awaitSingle()
-        }
+        return departmentDataRepository.save(department)
     }
 
     override suspend fun findById(deptCd: String): Department? {

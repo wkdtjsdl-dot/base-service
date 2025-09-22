@@ -19,7 +19,7 @@ import org.springframework.web.bind.annotation.ResponseStatus
 
 @RestController
 @RequestMapping("/api/departments")
-@Tag(name = "DeparetmentController", description = "부서 Controller" )
+@Tag(name = "DepartmentController", description = "부서 Controller" )
 class DepartmentController(
     private val departmentUseCase: DepartmentUseCase
 ) {
@@ -58,5 +58,15 @@ class DepartmentController(
         @JwtAuthorization @Parameter(hidden = true) auth: AuthenticationAdmin
     ): Department {
         return departmentUseCase.updateDepartment(departmentId, command, auth.adminId)
+    }
+
+    @DeleteMapping("/{departmentId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    @Operation(summary = "deleteDepartment", description = "부서 삭제")
+    suspend fun deleteDepartment(
+        @PathVariable departmentId: String,
+        @JwtAuthorization @Parameter(hidden = true) auth: AuthenticationAdmin
+    ) {
+        departmentUseCase.deleteDepartment(departmentId, auth.adminId)
     }
 }

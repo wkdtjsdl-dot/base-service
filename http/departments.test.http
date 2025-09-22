@@ -28,13 +28,13 @@ Accept: application/json
 Cookie: accessToken={{accessToken}}; refreshToken={{refreshToken}}
 
 {
-  "deptCd": "99994",
+  "deptCd": "99995",
   "upDeptCd": "3300",
   "deptNm": "새로운 개발팀5",
   "deptLvl": 2,
   "sortOrder": 9,
   "deptTypeCd": "DEV",
-  "deptOpenDt": "2025-09-16"
+  "deptOpenDt": "2025-09-22"
 }
 
 
@@ -47,7 +47,7 @@ Accept: application/json
 
 
 ### 부서 상세 조회
-GET {{base-service}}/api/departments/99994
+GET {{base-service}}/api/departments/99995
 Content-Type: application/json
 Accept: application/json
 
@@ -55,15 +55,15 @@ Accept: application/json
 
 
 ### 부서 정보 수정
-PUT {{base-service}}/api/departments/99994
+PUT {{base-service}}/api/departments/99995
 Content-Type: application/json
 Accept: application/json
 Cookie: accessToken={{accessToken}}; refreshToken={{refreshToken}}
 
 {
   "upDeptCd": "80008990",
-  "deptNm": "인사팀 (수정)",
-  "deptAbbrNm": "인사(수정)",
+  "deptNm": "인사팀 (수정2)",
+  "deptAbbrNm": "인사(수정2)",
   "deptEngNm": "Human Resources Team (Modified)",
   "deptEngAbbrNm": "HR (Mod)",
   "deptLvl": 3,
@@ -71,7 +71,7 @@ Cookie: accessToken={{accessToken}}; refreshToken={{refreshToken}}
   "deptheadId": "USER002",
   "deptTypeCd": "MGMT",
   "locDivCd": "SE",
-  "deptOpenDt": "2025-09-19",
+  "deptOpenDt": "2025-09-22",
   "deptCloseDt": null,
   "telNo": "02-1234-5672",
   "faxNo": null,
@@ -80,3 +80,9 @@ Cookie: accessToken={{accessToken}}; refreshToken={{refreshToken}}
   "addr2": null,
   "useYn": "Y"
 }
+
+### 부서 삭제
+DELETE {{base-service}}/api/departments/99994
+Content-Type: application/json
+Accept: application/json
+Cookie: accessToken={{accessToken}}; refreshToken={{refreshToken}}
