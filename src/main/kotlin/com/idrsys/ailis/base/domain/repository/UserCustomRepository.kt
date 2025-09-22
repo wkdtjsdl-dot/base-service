@@ -1,6 +1,6 @@
 package com.idrsys.ailis.base.domain.repository
 
-import com.idrsys.ailis.base.application.dto.request.UserSearchCommand
+import com.idrsys.ailis.base.application.dto.request.UserSearchParam
 import com.idrsys.ailis.base.domain.model.User
 import kotlinx.coroutines.flow.Flow
 import org.springframework.data.domain.Pageable
@@ -23,5 +23,5 @@ interface UserCustomRepository {
 
     suspend fun existsByEmailAddr(emailAddr: String): Boolean
 
-    fun findAll(command: UserSearchCommand, pageable: Pageable): Flow<User>
+    fun findAll(searchParam: UserSearchParam, pageable: Pageable): Flow<User>
 }

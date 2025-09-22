@@ -2,7 +2,7 @@ package com.idrsys.ailis.base.adapter.web
 
 import com.idrsys.ailis.base.shared.vo.AuthenticationAdmin
 import com.idrsys.ailis.base.application.dto.request.UserRegisterCommand
-import com.idrsys.ailis.base.application.dto.request.UserSearchCommand
+import com.idrsys.ailis.base.application.dto.request.UserSearchParam
 import com.idrsys.ailis.base.application.usecase.UserUseCase
 import com.idrsys.ailis.base.domain.model.User
 import com.idrsys.web.annotation.JwtAuthorization
@@ -39,13 +39,13 @@ class UserController(
     @Parameter(name = "size", description = "페이징 사이즈", `in` = ParameterIn.QUERY, schema = Schema(type = "integer"))
     @Parameter(name = "sort", description = "정렬 (예: userNm,asc)", `in` = ParameterIn.QUERY, schema = Schema(type = "string"))
     suspend fun getUserList(
-        @SearchDtoParam @Parameter(hidden = true) command: UserSearchCommand,
+        @SearchDtoParam @Parameter(hidden = true) searchParam: UserSearchParam,
         @RequestParam(defaultValue = "0") @Parameter(hidden = true) page: Int,
         @RequestParam(defaultValue = "10") @Parameter(hidden = true) size: Int,
         @RequestParam(required = false) @Parameter(hidden = true) sort: String?
     ): Flow<User> {
         val pageable = createPageable(page, size, sort)
-        return userUseCase.getUserList(command, pageable)
+        return userUseCase.getUserList(searchParam, pageable)
     }
 
     @PostMapping

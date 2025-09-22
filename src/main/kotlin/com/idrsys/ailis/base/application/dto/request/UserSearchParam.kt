@@ -1,6 +1,6 @@
 package com.idrsys.ailis.base.application.dto.request
 
-data class UserSearchCommand(
+data class UserSearchParam(
     val keyword: String? = null,
     val searchType: SearchType = SearchType.ALL,
     val useYn: Char? = 'Y'

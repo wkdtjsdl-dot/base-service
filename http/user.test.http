@@ -5,7 +5,7 @@ Content-Type: application/json
 ### 사용자 목록 조회 (기본)
 GET {{base-service}}/api/users
 Content-Type: application/json
-
+        
 ### 사용자 목록 조회 (페이징)
 GET {{base-service}}/api/users?page=1&size=20
 Content-Type: application/json
@@ -38,9 +38,6 @@ Cookie: accessToken={{accessToken}}; refreshToken={{refreshToken}}
 {
   "userId": "testuser001",
   "userNm": "테스트사용자001",
-  "emplDivCd": "FULL",
-  "ecnyDt": "2024-01-15",
-  "basicRoleCd": "USER",
   "deptCd": null,
   "empNo": null,
   "langTypeCd": null,
@@ -53,7 +50,12 @@ Cookie: accessToken={{accessToken}}; refreshToken={{refreshToken}}
   "moblPhno": null,
   "offcTelNo": null,
   "offcExtnTelNo": null,
+  "emplDivCd": "ED_RE",
+  "userStat": "ES_CW",
+  "pswd": "test1234",
+  "ecnyDt": "2024-01-15",
   "lcnyDt": null,
+  "basicRoleCd": "USER",
   "addRoleLst": null,
   "remark": null
 }
@@ -65,24 +67,26 @@ Content-Type: application/json
 {
   "userId": "testuser002",
   "userNm": "김철수",
-  "emplDivCd": "FULL",
-  "ecnyDt": "2024-01-15",
-  "basicRoleCd": "ROLE_COMM_ADMIN",
   "deptCd": "80032467",
-  "empNo": "E20240001",
+  "empNo": "A20240001",
   "langTypeCd": "KO",
-  "natnCd": "KR",
+  "natnCd": "KOR",
   "userEngNm": "Kim Cheol Su",
-  "ofpoCd": "HQ",
-  "jbpoCd": "DEV",
+  "ofpoCd": "OP_SVP",
+  "jbpoCd": "JP_DH",
   "emailAddr": "kim.cheolsu@company.com",
   "bzMoblPhno": "010-1234-5678",
   "moblPhno": "010-9876-5432",
   "offcTelNo": "02-1234-5678",
   "offcExtnTelNo": "1234",
-  "lcnyDt": "2029-01-14",
-  "addRoleLst": "ADMIN,MANAGER",
-  "remark": "개발팀 신입 사원"
+  "emplDivCd": "ED_RE",
+  "userStat": "ES_CW",
+  "pswd": "test1234!",
+  "ecnyDt": "2024-01-15",
+  "lcnyDt": null,
+  "basicRoleCd": "SLSO_MGMT",
+  "addRoleLst": null,
+  "remark": "부서장"
 }
 
 ### 사용자 등록 (관리자 권한)
@@ -92,17 +96,24 @@ Content-Type: application/json
 {
   "userId": "admin001",
   "userNm": "관리자",
-  "emplDivCd": "FULL",
-  "ecnyDt": "2024-01-01",
-  "basicRoleCd": "ROLE_AILIS_SUPER",
   "deptCd": "80032467",
   "empNo": "A20240001",
   "langTypeCd": "KO",
-  "natnCd": "KR",
+  "natnCd": "KOR",
   "userEngNm": "Administrator",
+  "ofpoCd": "OP_SVP",
+  "jbpoCd": "JP_DH",
   "emailAddr": "admin@company.com",
+  "bzMoblPhno": "010-8888-9999",
   "moblPhno": "010-0000-0001",
+  "offcTelNo": "02-669-9998",
+  "offcExtnTelNo": "9998",
+  "emplDivCd": "ED_RE",
+  "userStat": "ES_CW",
+  "pswd": "test1234!",
+  "ecnyDt": "2024-01-01",
   "lcnyDt": null,
+  "basicRoleCd": "SLSO_MGMT",
   "addRoleLst": null,
   "remark": "시스템 관리자"
 }
@@ -114,9 +125,6 @@ Content-Type: application/json
 {
   "userId": "testuser001",
   "userNm": "중복사용자",
-  "emplDivCd": "FULL",
-  "ecnyDt": "2024-01-15",
-  "basicRoleCd": "USER",
   "deptCd": null,
   "empNo": null,
   "langTypeCd": null,
@@ -129,7 +137,12 @@ Content-Type: application/json
   "moblPhno": null,
   "offcTelNo": null,
   "offcExtnTelNo": null,
+  "emplDivCd": "ED_RE",
+  "userStat": null,
+  "pswd": null,
+  "ecnyDt": "2024-01-15",
   "lcnyDt": null,
+  "basicRoleCd": "USER",
   "addRoleLst": null,
   "remark": null
 }
@@ -141,9 +154,6 @@ Content-Type: application/json
 {
   "userId": "",
   "userNm": "",
-  "emplDivCd": "",
-  "ecnyDt": "invalid-date",
-  "basicRoleCd": "",
   "deptCd": null,
   "empNo": null,
   "langTypeCd": null,
@@ -156,7 +166,12 @@ Content-Type: application/json
   "moblPhno": null,
   "offcTelNo": null,
   "offcExtnTelNo": null,
+  "emplDivCd": "",
+  "userStat": null,
+  "pswd": null,
+  "ecnyDt": "invalid-date",
   "lcnyDt": null,
+  "basicRoleCd": "",
   "addRoleLst": null,
   "remark": null
 }

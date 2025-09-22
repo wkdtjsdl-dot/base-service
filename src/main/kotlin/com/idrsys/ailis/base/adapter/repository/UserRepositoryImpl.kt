@@ -1,6 +1,6 @@
 package com.idrsys.ailis.base.adapter.repository
 
-import com.idrsys.ailis.base.application.dto.request.UserSearchCommand
+import com.idrsys.ailis.base.application.dto.request.UserSearchParam
 import com.idrsys.ailis.base.domain.model.User
 import com.idrsys.ailis.base.domain.repository.UserCustomRepository
 import com.idrsys.ailis.base.generated.jooq.tables.CcoUser.CCO_USER
@@ -84,25 +84,25 @@ class UserRepositoryImpl(
         ).awaitSingle()
     }
 
-    override fun findAll(command: UserSearchCommand, pageable: Pageable): Flow<User> {
+    override fun findAll(searchParam: UserSearchParam, pageable: Pageable): Flow<User> {
         // 기본 조건 설정
         var conditions = CCO_USER.DEL_YN.eq(DSL.param("delYn", "N"))
 
         // useYn 조건 추가
-        command.useYn?.let { useYn ->
+        searchParam.useYn?.let { useYn ->
             conditions = conditions.and(CCO_USER.USE_YN.eq(DSL.param("useYn", useYn.toString())))
         }
 
         // 검색 키워드 조건 추가
-        command.keyword?.let { keyword ->
-            val searchCondition = when (command.searchType) {
-                UserSearchCommand.SearchType.USER_NAME ->
+        searchParam.keyword?.let { keyword ->
+            val searchCondition = when (searchParam.searchType) {
+                UserSearchParam.SearchType.USER_NAME ->
                     CCO_USER.USER_NM.like(DSL.param("userNmKeyword", "%$keyword%"))
-                UserSearchCommand.SearchType.EMAIL ->
+                UserSearchParam.SearchType.EMAIL ->
                     CCO_USER.EMAIL_ADDR.like(DSL.param("emailKeyword", "%$keyword%"))
-                UserSearchCommand.SearchType.DEPT_CODE ->
+                UserSearchParam.SearchType.DEPT_CODE ->
                     CCO_USER.DEPT_CD.eq(DSL.param("deptCdKeyword", keyword))
-                UserSearchCommand.SearchType.ALL ->
+                UserSearchParam.SearchType.ALL ->
                     CCO_USER.USER_NM.like(DSL.param("allUserNmKeyword", "%$keyword%"))
                         .or(CCO_USER.EMAIL_ADDR.like(DSL.param("allEmailKeyword", "%$keyword%")))
                         .or(CCO_USER.DEPT_CD.like(DSL.param("allDeptCdKeyword", "%$keyword%")))
@@ -155,19 +155,19 @@ class UserRepositoryImpl(
             .bind("delYn", "N")
 
         // 파라미터 바인딩
-        command.useYn?.let { useYn ->
+        searchParam.useYn?.let { useYn ->
             bindQuery = bindQuery.bind("useYn", useYn.toString())
         }
 
-        command.keyword?.let { keyword ->
-            when (command.searchType) {
-                UserSearchCommand.SearchType.USER_NAME ->
+        searchParam.keyword?.let { keyword ->
+            when (searchParam.searchType) {
+                UserSearchParam.SearchType.USER_NAME ->
                     bindQuery = bindQuery.bind("userNmKeyword", "%$keyword%")
-                UserSearchCommand.SearchType.EMAIL ->
+                UserSearchParam.SearchType.EMAIL ->
                     bindQuery = bindQuery.bind("emailKeyword", "%$keyword%")
-                UserSearchCommand.SearchType.DEPT_CODE ->
+                UserSearchParam.SearchType.DEPT_CODE ->
                     bindQuery = bindQuery.bind("deptCdKeyword", keyword)
-                UserSearchCommand.SearchType.ALL -> {
+                UserSearchParam.SearchType.ALL -> {
                     bindQuery = bindQuery
                         .bind("allUserNmKeyword", "%$keyword%")
                         .bind("allEmailKeyword", "%$keyword%")

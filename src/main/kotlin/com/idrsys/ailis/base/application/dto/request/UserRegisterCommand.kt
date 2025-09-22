@@ -18,6 +18,7 @@ data class UserRegisterCommand(
     val offcTelNo: String?,
     val offcExtnTelNo: String?,
     val emplDivCd: String,
+    val userStat: String,
     val pswd: String,
     val ecnyDt: LocalDate,
     val lcnyDt: LocalDate?,

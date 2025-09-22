@@ -1,7 +1,7 @@
 package com.idrsys.ailis.base.application.service
 
 import com.idrsys.ailis.base.application.dto.request.UserRegisterCommand
-import com.idrsys.ailis.base.application.dto.request.UserSearchCommand
+import com.idrsys.ailis.base.application.dto.request.UserSearchParam
 import com.idrsys.ailis.base.application.usecase.UserUseCase
 import com.idrsys.ailis.base.domain.model.User
 import com.idrsys.ailis.base.domain.repository.UserCustomRepository
@@ -11,19 +11,21 @@ import kotlinx.coroutines.flow.buffer
 import org.springframework.data.domain.Pageable
 import org.springframework.security.crypto.password.PasswordEncoder
 import org.springframework.stereotype.Service
-import java.time.LocalDateTime
+import org.springframework.transaction.annotation.Transactional
 
 @Service
+@Transactional(readOnly = true)
 class UserService(
     private val userRepository: UserCustomRepository,
     private val passwordEncoder: PasswordEncoder
 ) : UserUseCase {
 
-    override suspend fun getUserList(command: UserSearchCommand, pageable: Pageable): Flow<User> {
-        return userRepository.findAll(command, pageable)
+    override suspend fun getUserList(searchParam: UserSearchParam, pageable: Pageable): Flow<User> {
+        return userRepository.findAll(searchParam, pageable)
             .buffer(pageable.pageSize)
     }
 
+    @Transactional(readOnly = false)
     override suspend fun registerUser(command: UserRegisterCommand, creator: String): User {
         if (userRepository.existsById(command.userId)) {
             throw IllegalArgumentException("이미 존재하는 사용자 ID입니다: ${command.userId}")
@@ -47,10 +49,10 @@ class UserService(
             offcTelNo = command.offcTelNo,
             offcExtnTelNo = command.offcExtnTelNo,
             emplDivCd = command.emplDivCd,
-            userStat = "ACTIVE",
+            userStat = command.userStat,
             pswd = passwordEncoder.encode(command.pswd),
-            pswdChngDt = now.toLocalDateTime(),
-            pswdIntlYn = 'Y',
+            pswdChngDt = null,
+            pswdIntlYn = 'N',
             loginFailNum = 0,
             lastLoginDtime = null,
             ecnyDt = command.ecnyDt,
