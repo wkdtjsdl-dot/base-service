@@ -1,6 +1,6 @@
 -- 메뉴테이블
 CREATE TABLE base_scm.csy_menu (
-    menu_id      BIGINT       NOT NULL,
+    menu_id      BIGSERIAL    NOT NULL,
     menu_nm      VARCHAR(200) NOT NULL,
     site_cd      VARCHAR(50)  NULL,
     up_menu_id   BIGINT       NULL,
@@ -123,7 +123,7 @@ COMMENT ON COLUMN base_scm.csy_cate_code.update_dtime IS '수정일시';
 
 -- 회사
 CREATE TABLE base_scm.cco_company (
-    comp_cd              VARCHAR(50)   NOT NULL PRIMARY KEY,
+    comp_cd              BIGSERIAL     NOT NULL PRIMARY KEY,
     comp_nm              VARCHAR(50)   NOT NULL,
     rprs_nm              VARCHAR(50)   NULL,
     comp_div_cd          VARCHAR(50)   NULL,
@@ -170,7 +170,7 @@ COMMENT ON COLUMN base_scm.cco_company.update_dtime IS '수정일시';
 
 -- 기준공휴일
 CREATE TABLE base_scm.csy_holy_stnd (
-    holy_id      BIGINT       NOT NULL PRIMARY KEY,
+    holy_id      BIGSERIAL    NOT NULL PRIMARY KEY,
     holy_nm      VARCHAR(100) NOT NULL,
     holy_dt      DATE         NOT NULL,
     solar_yn     CHAR(1)      NULL,
@@ -195,7 +195,7 @@ COMMENT ON COLUMN base_scm.csy_holy_stnd.update_dtime IS '수정일시';
 
 -- 연도별공휴일
 CREATE TABLE base_scm.csy_holy_year (
-    holy_id      BIGINT       NOT NULL PRIMARY KEY,
+    holy_id      BIGSERIAL    NOT NULL PRIMARY KEY,
     holy_nm      VARCHAR(100) NOT NULL,
     holy_dt      DATE         NOT NULL,
     apply_year   VARCHAR(4)   NOT NULL,
@@ -222,7 +222,7 @@ COMMENT ON COLUMN base_scm.csy_holy_year.update_dtime IS '수정일시';
 
 -- 사용자알림
 CREATE TABLE base_scm.cco_user_ntcn (
-    user_ntcn_id BIGINT        NOT NULL PRIMARY KEY,
+    user_ntcn_id BIGSERIAL     NOT NULL PRIMARY KEY,
     user_id      VARCHAR(100)  NOT NULL,
     ntcn_type    VARCHAR(50)   NOT NULL,
     ntcn_title   VARCHAR(200)  NOT NULL,
@@ -283,7 +283,7 @@ COMMENT ON COLUMN base_scm.cco_bz_stnd_cd.update_dtime IS '수정일시';
 
 -- 업무기준데이터
 CREATE TABLE base_scm.cco_bz_val (
-    bz_val_id    INT           NOT NULL PRIMARY KEY,
+    bz_val_id    VARCHAR(50)   NOT NULL PRIMARY KEY,
     cate_cd      VARCHAR(50)   NOT NULL,
     item_val01   VARCHAR(500)  NULL,
     item_val02   VARCHAR(500)  NULL,
@@ -327,7 +327,7 @@ COMMENT ON COLUMN base_scm.cco_bz_val.update_dtime IS '수정일시';
 
 -- 공지
 CREATE TABLE base_scm.cco_noti (
-    noti_id                  BIGINT        NOT NULL PRIMARY KEY,
+    noti_id                  BIGSERIAL     NOT NULL PRIMARY KEY,
     noti_type_cd             VARCHAR(50)   NOT NULL,
     noti_title               VARCHAR(200)  NOT NULL,
     noti_cont                VARCHAR(4000) NOT NULL,
@@ -367,7 +367,7 @@ COMMENT ON COLUMN base_scm.cco_noti.update_dtime IS '수정일시';
 
 -- SMS이메일템플릿관리
 CREATE TABLE base_scm.csy_sms_email_tmpl_mgmt (
-    tmpl_id      BIGINT       NOT NULL PRIMARY KEY,
+    tmpl_id      BIGSERIAL    NOT NULL PRIMARY KEY,
     tmpl_div_cd  VARCHAR(50)  NULL,
     tmpl_title   VARCHAR(200) NULL,
     tmpl_cont    TEXT         NULL,
@@ -395,7 +395,7 @@ COMMENT ON COLUMN base_scm.csy_sms_email_tmpl_mgmt.update_dtime IS '수정일시
 
 -- 배치작업정보
 CREATE TABLE base_scm.csy_batch_job_info (
-    batch_job_id   BIGINT        NOT NULL PRIMARY KEY,
+    batch_job_id   BIGSERIAL     NOT NULL PRIMARY KEY,
     batch_job_nm   VARCHAR(200)  NOT NULL,
     bz_div_cd      VARCHAR(50)   NULL,
     batch_job_desc VARCHAR(1000) NULL,
@@ -432,7 +432,7 @@ COMMENT ON COLUMN base_scm.csy_batch_job_info.update_dtime IS '수정일시';
 
 -- 배치실행결과
 CREATE TABLE base_scm.csy_batch_run_rslt (
-    batch_job_run_id BIGINT      NOT NULL PRIMARY KEY,
+    batch_job_run_id BIGSERIAL   NOT NULL PRIMARY KEY,
     batch_job_id     BIGINT      NOT NULL,
     batch_stat_cd    VARCHAR(50) NOT NULL,
     start_dtime      TIMESTAMP   NULL,
@@ -460,7 +460,7 @@ COMMENT ON COLUMN base_scm.csy_batch_run_rslt.update_dtime IS '수정일시';
 
 -- 권한그룹별자원접근제어
 CREATE TABLE base_scm.csy_auth_resource_access (
-    auth_resource_access_id BIGINT PRIMARY KEY, -- 권한리소스접근아이디
+    auth_resource_access_id BIGSERIAL PRIMARY KEY, -- 권한리소스접근아이디
     auth_cd                 VARCHAR(50),        -- 권한코드
     resource_id             BIGINT NOT NULL,    -- 리소스아이디
     access_yn               CHAR(1) NOT NULL,   -- 접근여부
@@ -483,7 +483,7 @@ COMMENT ON COLUMN base_scm.csy_auth_resource_access.update_dtime IS '수정일�
 
 -- 첨부파일
 CREATE TABLE base_scm.csy_atch_file (
-    atch_file_id   BIGINT PRIMARY KEY,  -- 첨부파일아이디
+    atch_file_id   VARCHAR(50) PRIMARY KEY,  -- 첨부파일아이디
     atch_grup_no   INT NOT NULL,        -- 첨부그룹번호
     file_type_cd   VARCHAR(50) NOT NULL, -- 파일유형코드
     file_path      VARCHAR(200),        -- 파일경로
@@ -517,7 +517,7 @@ COMMENT ON COLUMN base_scm.csy_atch_file.update_dtime IS '수정일시';
 
 -- 활동로그
 CREATE TABLE base_scm.csy_action_log (
-    action_log_id   BIGINT PRIMARY KEY, -- 활동로그아이디
+    action_log_id   BIGSERIAL PRIMARY KEY, -- 활동로그아이디
     menu_id         BIGINT,             -- 메뉴아이디
     program_id      BIGINT,             -- 프로그램아이디
     program_path    VARCHAR(500),       -- 프로그램경로
