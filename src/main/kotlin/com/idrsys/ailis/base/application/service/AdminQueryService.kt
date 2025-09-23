@@ -4,8 +4,8 @@ import com.idrsys.ailis.base.application.dto.response.AdminInfoResponse
 import com.idrsys.ailis.base.application.dto.response.UserDetailsResponse
 import com.idrsys.ailis.base.application.usecase.AdminQueryUseCase
 import com.idrsys.common.kor2dbc.vo.YNEnum
-import com.idrsys.ailis.base.domain.repository.RoleAuthMappingCustomRepository
-import com.idrsys.ailis.base.domain.repository.UserCustomRepository
+import com.idrsys.ailis.base.application.required.repository.RoleAuthMappingCustomRepository
+import com.idrsys.ailis.base.application.required.repository.UserCustomRepository
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 

@@ -38,10 +38,10 @@ Accept: application/json
 Cookie: accessToken={{accessToken}}; refreshToken={{refreshToken}}
 
 {
-  "resourceNm": "Test Resource",
-  "resourceTypeCd": "PAGE",
-  "path": "/test/pages",
+  "resourceNm": "업무기준코드 데이터 조회",
+  "resourceTypeCd": "API",
+  "path": "/api/bz-vals",
   "depth": 2,
   "method": "GET",
-  "authCd": "TEST_AUTH"
+  "authCd": "SYS_MGMT"
 }

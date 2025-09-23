@@ -2,7 +2,7 @@ package com.idrsys.ailis.base.adapter.repository
 
 import com.idrsys.ailis.base.application.dto.request.BatchJobInfoSearchParam
 import com.idrsys.ailis.base.domain.model.BatchJobInfo
-import com.idrsys.ailis.base.application.required.BatchJobInfoRepository
+import com.idrsys.ailis.base.application.required.repository.BatchJobInfoRepository
 import com.idrsys.common.kor2dbc.vo.YNEnum
 import com.idrsys.ailis.base.generated.jooq.Tables.CSY_BATCH_JOB_INFO
 import kotlinx.coroutines.flow.Flow
@@ -19,7 +19,6 @@ import org.springframework.r2dbc.core.DatabaseClient
 import org.springframework.r2dbc.core.awaitSingle
 import org.springframework.stereotype.Repository
 import java.time.LocalDateTime
-import java.time.OffsetDateTime
 
 @Repository
 interface BatchJobInfoDataRepository : CoroutineCrudRepository<BatchJobInfo, Long> {

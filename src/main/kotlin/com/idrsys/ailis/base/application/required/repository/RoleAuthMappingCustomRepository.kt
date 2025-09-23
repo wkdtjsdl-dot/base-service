@@ -1,4 +1,4 @@
-package com.idrsys.ailis.base.domain.repository
+package com.idrsys.ailis.base.application.required.repository
 
 import com.idrsys.ailis.base.domain.model.RoleAuthMapping
 import kotlinx.coroutines.flow.Flow

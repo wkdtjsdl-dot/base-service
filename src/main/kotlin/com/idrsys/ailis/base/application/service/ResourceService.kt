@@ -6,7 +6,7 @@ import com.idrsys.ailis.base.application.usecase.ResourceCreateUseCase
 import com.idrsys.ailis.base.application.usecase.ResourceQueryUseCase
 import com.idrsys.ailis.base.domain.enums.ResourceMethodEnum
 import com.idrsys.ailis.base.domain.model.Resource
-import com.idrsys.ailis.base.domain.repository.ResourceRepository
+import com.idrsys.ailis.base.application.required.repository.ResourceRepository
 import com.idrsys.ailis.base.shared.mapper.ResourceMapper
 import com.idrsys.ailis.base.shared.vo.AuthenticationAdmin
 import kotlinx.coroutines.flow.Flow

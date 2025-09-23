@@ -1,8 +1,7 @@
-package com.idrsys.ailis.base.application.required
+package com.idrsys.ailis.base.application.required.repository
 
 import com.idrsys.ailis.base.application.dto.request.BatchJobInfoSearchParam
 import com.idrsys.ailis.base.domain.model.BatchJobInfo
-import kotlinx.coroutines.flow.Flow
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 

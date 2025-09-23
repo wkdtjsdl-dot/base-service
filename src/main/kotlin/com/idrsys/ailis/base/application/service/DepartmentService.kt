@@ -7,7 +7,7 @@ import com.idrsys.ailis.base.application.dto.response.DepartmentResponse
 import com.idrsys.ailis.base.application.usecase.DepartmentUseCase
 import com.idrsys.ailis.base.domain.model.Department
 import com.idrsys.common.kor2dbc.vo.YNEnum
-import com.idrsys.ailis.base.domain.repository.DepartmentCustomRepository
+import com.idrsys.ailis.base.application.required.repository.DepartmentCustomRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.asFlow
 import kotlinx.coroutines.flow.map
@@ -53,7 +53,7 @@ class DepartmentService(
         }
 
         val now = LocalDateTime.now()
-        
+
         val newDepartment = Department(
             deptCd = command.deptCd,
             upDeptCd = command.upDeptCd,

@@ -1,0 +1,26 @@
+package com.idrsys.ailis.base.application.usecase
+
+import com.idrsys.ailis.base.application.dto.request.BzValCreateCommand
+import com.idrsys.ailis.base.application.dto.request.BzValSearchParam
+import com.idrsys.ailis.base.application.dto.request.BzValUpdateCommand
+import com.idrsys.ailis.base.application.dto.response.BzValResponse
+import com.idrsys.ailis.base.domain.model.BzVal
+import kotlinx.coroutines.flow.Flow
+import org.springframework.data.domain.Pageable
+
+interface BzValUseCase {
+
+    suspend fun getBzValList(searchParam: BzValSearchParam, pageable: Pageable): Flow<BzValResponse>
+
+    suspend fun getBzValById(bzValId: String): BzVal?
+
+    suspend fun createBzVal(command: BzValCreateCommand, creator: String): BzVal
+
+    suspend fun updateBzVal(bzValId: String, command: BzValUpdateCommand, updater: String): BzVal
+
+    suspend fun deleteBzVal(bzValId: String, updater: String): Boolean
+
+    suspend fun countBzVal(searchParam: BzValSearchParam): Long
+
+    fun getBzValByCateCd(cateCd: String): Flow<BzVal>
+}

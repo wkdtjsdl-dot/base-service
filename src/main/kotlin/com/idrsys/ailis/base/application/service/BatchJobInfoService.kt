@@ -6,12 +6,10 @@ import com.idrsys.ailis.base.application.dto.response.BatchJobInfoResponse
 import com.idrsys.ailis.base.application.usecase.BatchJobInfoCreateUseCase
 import com.idrsys.ailis.base.application.usecase.BatchJobInfoQueryUseCase
 import com.idrsys.ailis.base.domain.model.BatchJobInfo
-import com.idrsys.ailis.base.application.required.BatchJobInfoRepository
+import com.idrsys.ailis.base.application.required.repository.BatchJobInfoRepository
 import com.idrsys.ailis.base.shared.mapper.BatchJobInfoMapper
 import com.idrsys.ailis.base.shared.vo.AuthenticationAdmin
 import io.github.oshai.kotlinlogging.KotlinLogging
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.map
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
