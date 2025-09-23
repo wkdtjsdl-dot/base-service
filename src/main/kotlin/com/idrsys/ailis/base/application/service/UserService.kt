@@ -5,6 +5,7 @@ import com.idrsys.ailis.base.application.dto.request.UserSearchParam
 import com.idrsys.ailis.base.application.dto.response.UserResponse
 import com.idrsys.ailis.base.application.usecase.UserUseCase
 import com.idrsys.ailis.base.domain.model.User
+import com.idrsys.ailis.base.domain.enums.YNEnum
 import com.idrsys.ailis.base.domain.repository.UserCustomRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.buffer
@@ -62,8 +63,7 @@ class UserService(
             addRoleLst = command.addRoleLst,
             remark = command.remark,
             loginPossYn = 'Y',
-            useYn = 'Y',
-            delYn = 'N',
+            useYn = YNEnum.Y,
             creator = creator,
             createDtime = now,
             updater = creator,

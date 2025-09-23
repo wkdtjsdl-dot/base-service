@@ -3,6 +3,7 @@ package com.idrsys.ailis.base.application.service
 import com.idrsys.ailis.base.application.dto.response.AdminInfoResponse
 import com.idrsys.ailis.base.application.dto.response.UserDetailsResponse
 import com.idrsys.ailis.base.application.usecase.AdminQueryUseCase
+import com.idrsys.ailis.base.domain.enums.YNEnum
 import com.idrsys.ailis.base.domain.repository.RoleAuthMappingCustomRepository
 import com.idrsys.ailis.base.domain.repository.UserCustomRepository
 import org.springframework.stereotype.Service
@@ -32,7 +33,7 @@ class AdminQueryService(
             accountStateCd = user.userStat,
             roleCodes = roleCodes,
             authorities = authorities,
-            enabled = user.useYn == 'Y' && user.delYn == 'N'
+            enabled = user.useYn == YNEnum.Y
         )
     }
 

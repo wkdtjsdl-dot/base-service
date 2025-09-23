@@ -1,6 +1,7 @@
 package com.idrsys.ailis.base.adapter.repository
 
 import com.idrsys.ailis.base.domain.model.Department
+import com.idrsys.ailis.base.domain.enums.YNEnum
 import com.idrsys.ailis.base.domain.repository.DepartmentCustomRepository
 import com.idrsys.ailis.base.generated.jooq.tables.CcoDept.CCO_DEPT
 import kotlinx.coroutines.flow.Flow
@@ -45,17 +46,16 @@ class DepartmentRepositoryImpl(
                 CCO_DEPT.ADDR1,
                 CCO_DEPT.ADDR2,
                 CCO_DEPT.USE_YN,
-                CCO_DEPT.DEL_YN,
                 CCO_DEPT.CREATOR,
                 CCO_DEPT.CREATE_DTIME,
                 CCO_DEPT.UPDATER,
                 CCO_DEPT.UPDATE_DTIME
             )
             .from(CCO_DEPT)
-            .where(CCO_DEPT.DEL_YN.eq(DSL.param("delYn", "N")))
+            .where(CCO_DEPT.USE_YN.eq(DSL.param("useYn", YNEnum.Y.name)))
 
         return databaseClient.sql(query.sql)
-            .bind("delYn", "N")
+            .bind("useYn", YNEnum.Y.name)
             .fetch()
             .all()
             .map { row ->
@@ -78,8 +78,7 @@ class DepartmentRepositoryImpl(
                     zipcd = row["zipcd"] as String?,
                     addr1 = row["addr1"] as String?,
                     addr2 = row["addr2"] as String?,
-                    useYn = row["use_yn"] as String,
-                    delYn = row["del_yn"] as String,
+                    useYn = YNEnum.valueOf(row["use_yn"] as String),
                     creator = row["creator"] as String,
                     createDtime = row["create_dtime"] as LocalDateTime,
                     updater = row["updater"] as String,

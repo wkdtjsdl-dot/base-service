@@ -2,6 +2,7 @@ package com.idrsys.ailis.base.shared.mapper
 
 import com.idrsys.ailis.base.application.dto.request.ResourceCreateCommand
 import com.idrsys.ailis.base.domain.model.Resource
+import com.idrsys.ailis.base.domain.enums.YNEnum
 import org.mapstruct.Mapper
 import org.mapstruct.Mapping
 import org.mapstruct.Mappings
@@ -16,7 +17,6 @@ interface ResourceMapper {
         Mapping(target = "updater", source = "creator"),
         Mapping(target = "updateDtime", source = "crDtime"),
         Mapping(target = "useYn", constant = "Y"),
-        Mapping(target = "delYn", constant = "N"),
     )
     fun toDomain(command: ResourceCreateCommand, creator: String, crDtime: LocalDateTime): Resource
 }
