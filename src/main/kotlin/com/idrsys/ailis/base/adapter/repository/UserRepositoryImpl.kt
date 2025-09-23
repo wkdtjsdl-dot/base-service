@@ -126,7 +126,7 @@ class UserRepositoryImpl(
                 CCO_USER.EMPL_DIV_CD,
                 CCO_USER.USER_STAT,
                 CCO_USER.PSWD,
-                CCO_USER.PSWD_CHNG_DT,
+                CCO_USER.PSWD_CHNG_DTIME,
                 CCO_USER.PSWD_INTL_YN,
                 CCO_USER.LOGIN_FAIL_NUM,
                 CCO_USER.LAST_LOGIN_DTIME,
@@ -135,6 +135,7 @@ class UserRepositoryImpl(
                 CCO_USER.BASIC_ROLE_CD,
                 CCO_USER.ADD_ROLE_LST,
                 CCO_USER.REMARK,
+                CCO_USER.LOGIN_POSS_YN,
                 CCO_USER.USE_YN,
                 CCO_USER.DEL_YN,
                 CCO_USER.CREATOR,
@@ -201,6 +202,7 @@ class UserRepositoryImpl(
                     basicRoleCd = row["basic_role_cd"] as String,
                     addRoleLst = row["add_role_lst"] as String?,
                     remark = row["remark"] as String?,
+                    loginPossYn = (row["login_poss_yn"] as String).first(),
                     useYn = (row["use_yn"] as String).first()
                 )
             }
