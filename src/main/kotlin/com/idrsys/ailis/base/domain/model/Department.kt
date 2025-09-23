@@ -1,6 +1,7 @@
 package com.idrsys.ailis.base.domain.model
 
 import com.idrsys.ailis.base.application.dto.request.DepartmentUpdateCommand
+import com.idrsys.common.kor2dbc.vo.YNEnum
 import org.springframework.data.annotation.Id
 import org.springframework.data.annotation.Transient
 import org.springframework.data.domain.Persistable
@@ -29,8 +30,7 @@ class Department(
     zipcd: String?,
     addr1: String?,
     addr2: String?,
-    useYn: String,
-    delYn: String,
+    useYn: YNEnum,
     creator: String,
     createDtime: LocalDateTime,
     updater: String,
@@ -109,11 +109,7 @@ class Department(
         private set
 
     @Column("use_yn")
-    var useYn: String = useYn
-        private set
-
-    @Column("del_yn")
-    var delYn: String = delYn
+    var useYn: YNEnum = useYn
         private set
 
     @Column("creator")
@@ -167,7 +163,7 @@ class Department(
     }
 
     fun delete(updater: String) {
-        this.delYn = "Y"
+        this.useYn = YNEnum.N
         this.updater = updater
         this.updateDtime = LocalDateTime.now()
     }

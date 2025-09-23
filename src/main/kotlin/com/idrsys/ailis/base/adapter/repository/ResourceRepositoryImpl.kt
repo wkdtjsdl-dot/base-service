@@ -1,6 +1,7 @@
 package com.idrsys.ailis.base.adapter.repository
 
 import com.idrsys.ailis.base.domain.model.Resource
+import com.idrsys.common.kor2dbc.vo.YNEnum
 import com.idrsys.ailis.base.domain.repository.ResourceRepository
 import com.idrsys.ailis.base.generated.jooq.tables.CsyResource.CSY_RESOURCE
 import kotlinx.coroutines.flow.Flow
@@ -38,7 +39,6 @@ class ResourceRepositoryImpl(
                 CSY_RESOURCE.METHOD,
                 CSY_RESOURCE.AUTH_CD,
                 CSY_RESOURCE.USE_YN,
-                CSY_RESOURCE.DEL_YN,
                 CSY_RESOURCE.CREATOR,
                 CSY_RESOURCE.CREATE_DTIME,
                 CSY_RESOURCE.UPDATER,
@@ -47,7 +47,7 @@ class ResourceRepositoryImpl(
             .from(CSY_RESOURCE)
             .where(
                 CSY_RESOURCE.RESOURCE_TYPE_CD.eq(DSL.param("resourceTypeCd", resourceTypeCd))
-                    .and(CSY_RESOURCE.DEL_YN.eq(DSL.param("delYn", "N")))
+                    .and(CSY_RESOURCE.USE_YN.eq(DSL.param("useYn", YNEnum.Y.name)))
             )
             .orderBy(
                 CSY_RESOURCE.DEPTH.desc(),
@@ -62,7 +62,7 @@ class ResourceRepositoryImpl(
 
         return databaseClient.sql(query.sql)
             .bind("resourceTypeCd", resourceTypeCd)
-            .bind("delYn", "N")
+            .bind("useYn", YNEnum.Y.name)
             .fetch()
             .all()
             .map { row ->
@@ -75,8 +75,7 @@ class ResourceRepositoryImpl(
                     selector = row["selector"] as String?,
                     method = row["method"] as String?,
                     authCd = row["auth_cd"] as String,
-                    useYn = row["use_yn"] as String,
-                    delYn = row["del_yn"] as String,
+                    useYn = YNEnum.valueOf(row["use_yn"] as String),
                     creator = row["creator"] as String,
                     createDtime = row["create_dtime"] as LocalDateTime,
                     updater = row["updater"] as String,

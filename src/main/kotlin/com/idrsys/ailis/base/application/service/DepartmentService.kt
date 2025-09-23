@@ -6,6 +6,7 @@ import com.idrsys.ailis.base.application.dto.response.DepartmentDetailResponse
 import com.idrsys.ailis.base.application.dto.response.DepartmentResponse
 import com.idrsys.ailis.base.application.usecase.DepartmentUseCase
 import com.idrsys.ailis.base.domain.model.Department
+import com.idrsys.common.kor2dbc.vo.YNEnum
 import com.idrsys.ailis.base.domain.repository.DepartmentCustomRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.asFlow
@@ -72,8 +73,7 @@ class DepartmentService(
             zipcd = null,
             addr1 = null,
             addr2 = null,
-            useYn = "Y",
-            delYn = "N",
+            useYn = YNEnum.Y,
             creator = creator,
             createDtime = now,
             updater = creator,

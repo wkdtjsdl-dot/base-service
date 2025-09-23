@@ -1,5 +1,6 @@
 package com.idrsys.ailis.base.domain.model
 
+import com.idrsys.common.kor2dbc.vo.YNEnum
 import org.springframework.data.annotation.Id
 import org.springframework.data.relational.core.mapping.Column
 import org.springframework.data.relational.core.mapping.Table
@@ -15,8 +16,7 @@ class Resource(
     selector: String?,
     method: String?,
     authCd: String,
-    useYn: String = "Y",
-    delYn: String = "N",
+    useYn: YNEnum = YNEnum.Y,
     creator: String,
     createDtime: LocalDateTime,
     updater: String,
@@ -55,11 +55,7 @@ class Resource(
         private set
 
     @Column("use_yn")
-    var useYn: String = useYn
-        private set
-
-    @Column("del_yn")
-    var delYn: String = delYn
+    var useYn: YNEnum = useYn
         private set
 
     @Column("creator")
@@ -77,4 +73,10 @@ class Resource(
     @Column("update_dtime")
     var updateDtime: LocalDateTime = updateDtime
         private set
+
+    fun delete(updater: String) {
+        this.useYn = YNEnum.N
+        this.updater = updater
+        this.updateDtime = LocalDateTime.now()
+    }
 }
