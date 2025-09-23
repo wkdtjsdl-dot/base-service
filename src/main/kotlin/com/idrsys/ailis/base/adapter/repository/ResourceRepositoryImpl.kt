@@ -1,7 +1,7 @@
 package com.idrsys.ailis.base.adapter.repository
 
 import com.idrsys.ailis.base.domain.model.Resource
-import com.idrsys.ailis.base.domain.enums.YNEnum
+import com.idrsys.common.kor2dbc.vo.YNEnum
 import com.idrsys.ailis.base.domain.repository.ResourceRepository
 import com.idrsys.ailis.base.generated.jooq.tables.CsyResource.CSY_RESOURCE
 import kotlinx.coroutines.flow.Flow

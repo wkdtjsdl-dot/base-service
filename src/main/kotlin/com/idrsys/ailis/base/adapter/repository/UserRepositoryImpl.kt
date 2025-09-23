@@ -3,7 +3,7 @@ package com.idrsys.ailis.base.adapter.repository
 import com.idrsys.ailis.base.application.dto.request.UserSearchParam
 import com.idrsys.ailis.base.application.dto.response.UserResponse
 import com.idrsys.ailis.base.domain.model.User
-import com.idrsys.ailis.base.domain.enums.YNEnum
+import com.idrsys.common.kor2dbc.vo.YNEnum
 import com.idrsys.ailis.base.domain.repository.UserCustomRepository
 import com.idrsys.ailis.base.generated.jooq.tables.CcoUser.CCO_USER
 import kotlinx.coroutines.flow.Flow

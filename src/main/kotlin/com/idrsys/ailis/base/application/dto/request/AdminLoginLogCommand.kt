@@ -1,6 +1,5 @@
 package com.idrsys.ailis.base.application.dto.request
 
-import com.idrsys.data.vo.YNEnum
 import java.time.LocalDateTime
 
 data class AdminLoginLogCommand(

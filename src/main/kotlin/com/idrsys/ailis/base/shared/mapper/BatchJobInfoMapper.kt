@@ -3,7 +3,7 @@ package com.idrsys.ailis.base.shared.mapper
 import com.idrsys.ailis.base.application.dto.request.BatchJobInfoCreateCommand
 import com.idrsys.ailis.base.application.dto.response.BatchJobInfoResponse
 import com.idrsys.ailis.base.domain.model.BatchJobInfo
-import com.idrsys.ailis.base.domain.enums.YNEnum
+import com.idrsys.common.kor2dbc.vo.YNEnum
 import org.mapstruct.Mapper
 import org.mapstruct.Mapping
 import org.mapstruct.Mappings

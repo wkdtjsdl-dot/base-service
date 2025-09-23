@@ -3,7 +3,7 @@ package com.idrsys.ailis.base.adapter.repository
 import com.idrsys.ailis.base.application.dto.request.BatchJobInfoSearchParam
 import com.idrsys.ailis.base.domain.model.BatchJobInfo
 import com.idrsys.ailis.base.application.required.BatchJobInfoRepository
-import com.idrsys.ailis.base.domain.enums.YNEnum
+import com.idrsys.common.kor2dbc.vo.YNEnum
 import com.idrsys.ailis.base.generated.jooq.Tables.CSY_BATCH_JOB_INFO
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.toList

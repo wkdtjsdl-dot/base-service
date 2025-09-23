@@ -1,6 +1,6 @@
 package com.idrsys.ailis.base.application.dto.response
 
-import com.idrsys.ailis.base.domain.enums.YNEnum
+import com.idrsys.common.kor2dbc.vo.YNEnum
 import java.time.LocalDate
 import java.time.LocalDateTime
 

@@ -1,6 +1,6 @@
 package com.idrsys.ailis.base.application.dto.request
 
-import com.idrsys.ailis.base.domain.enums.YNEnum
+import com.idrsys.common.kor2dbc.vo.YNEnum
 import java.time.LocalDate
 
 data class DepartmentUpdateCommand(
