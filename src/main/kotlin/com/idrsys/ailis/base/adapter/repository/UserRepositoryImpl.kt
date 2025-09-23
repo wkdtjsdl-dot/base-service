@@ -3,6 +3,7 @@ package com.idrsys.ailis.base.adapter.repository
 import com.idrsys.ailis.base.application.dto.request.UserSearchParam
 import com.idrsys.ailis.base.application.dto.response.UserResponse
 import com.idrsys.ailis.base.domain.model.User
+import com.idrsys.common.kor2dbc.vo.YNEnum
 import com.idrsys.ailis.base.domain.repository.UserCustomRepository
 import com.idrsys.ailis.base.generated.jooq.tables.CcoUser.CCO_USER
 import kotlinx.coroutines.flow.Flow
@@ -83,12 +84,7 @@ class UserRepositoryImpl(
 
     override fun findAll(searchParam: UserSearchParam, pageable: Pageable): Flow<UserResponse> {
         // 기본 조건 설정
-        var conditions = CCO_USER.DEL_YN.eq(DSL.param("delYn", "N"))
-
-        // useYn 조건 추가
-        searchParam.useYn?.let { useYn ->
-            conditions = conditions.and(CCO_USER.USE_YN.eq(DSL.param("useYn", useYn.toString())))
-        }
+        var conditions = CCO_USER.USE_YN.eq(DSL.param("useYn", (searchParam.useYn ?: YNEnum.Y).name))
 
         // 검색 키워드 조건 추가
         searchParam.keyword?.let { keyword ->
@@ -126,7 +122,7 @@ class UserRepositoryImpl(
                 CCO_USER.EMPL_DIV_CD,
                 CCO_USER.USER_STAT,
                 CCO_USER.PSWD,
-                CCO_USER.PSWD_CHNG_DT,
+                CCO_USER.PSWD_CHNG_DTIME,
                 CCO_USER.PSWD_INTL_YN,
                 CCO_USER.LOGIN_FAIL_NUM,
                 CCO_USER.LAST_LOGIN_DTIME,
@@ -135,9 +131,9 @@ class UserRepositoryImpl(
                 CCO_USER.BASIC_ROLE_CD,
                 CCO_USER.ADD_ROLE_LST,
                 CCO_USER.REMARK,
+                CCO_USER.LOGIN_POSS_YN,
                 CCO_USER.USE_YN,
-                CCO_USER.DEL_YN,
-                CCO_USER.CREATER,
+                CCO_USER.CREATOR,
                 CCO_USER.CREATE_DTIME,
                 CCO_USER.UPDATER,
                 CCO_USER.UPDATE_DTIME
@@ -149,12 +145,9 @@ class UserRepositoryImpl(
             .offset(DSL.param("pageOffset", pageable.offset.toInt()))
 
         var bindQuery = databaseClient.sql(query.sql)
-            .bind("delYn", "N")
 
         // 파라미터 바인딩
-        searchParam.useYn?.let { useYn ->
-            bindQuery = bindQuery.bind("useYn", useYn.toString())
-        }
+        bindQuery = bindQuery.bind("useYn", (searchParam.useYn ?: YNEnum.Y).name)
 
         searchParam.keyword?.let { keyword ->
             when (searchParam.searchType) {
@@ -201,9 +194,11 @@ class UserRepositoryImpl(
                     basicRoleCd = row["basic_role_cd"] as String,
                     addRoleLst = row["add_role_lst"] as String?,
                     remark = row["remark"] as String?,
-                    useYn = (row["use_yn"] as String).first()
+                    loginPossYn = (row["login_poss_yn"] as String).first(),
+                    useYn = YNEnum.valueOf(row["use_yn"] as String)
                 )
             }
             .asFlow()
     }
 }
+

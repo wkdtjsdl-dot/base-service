@@ -1,5 +1,5 @@
 INSERT INTO base_scm.csy_resource
-(resource_nm, resource_type_cd, path, depth, selector, method, auth_cd, creater, create_dtime, updater, update_dtime)
+(resource_nm, resource_type_cd, path, depth, selector, method, auth_cd, creator, create_dtime, updater, update_dtime)
 VALUES
 -- 사용자 관리 화면
 ('사용자 관리', 'MENU', '/system/user', 2, null, 'GET', 'USER_MNG_AUTH', 'admin', CURRENT_TIMESTAMP, 'admin', CURRENT_TIMESTAMP),

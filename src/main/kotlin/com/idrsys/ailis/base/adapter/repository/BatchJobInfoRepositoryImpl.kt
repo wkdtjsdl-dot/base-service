@@ -3,11 +3,11 @@ package com.idrsys.ailis.base.adapter.repository
 import com.idrsys.ailis.base.application.dto.request.BatchJobInfoSearchParam
 import com.idrsys.ailis.base.domain.model.BatchJobInfo
 import com.idrsys.ailis.base.application.required.BatchJobInfoRepository
+import com.idrsys.common.kor2dbc.vo.YNEnum
 import com.idrsys.ailis.base.generated.jooq.Tables.CSY_BATCH_JOB_INFO
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.reactive.asFlow
-import kotlinx.coroutines.reactive.awaitSingle
 import org.jooq.Condition
 import org.jooq.DSLContext
 import org.jooq.impl.DSL
@@ -18,6 +18,7 @@ import org.springframework.data.repository.kotlin.CoroutineCrudRepository
 import org.springframework.r2dbc.core.DatabaseClient
 import org.springframework.r2dbc.core.awaitSingle
 import org.springframework.stereotype.Repository
+import java.time.LocalDateTime
 import java.time.OffsetDateTime
 
 @Repository
@@ -53,8 +54,7 @@ class BatchJobInfoRepositoryImpl(
             .where(buildCondition(searchParam))
 
         var bindQuery = databaseClient.sql(countQuery.sql)
-            .bind("delYn", "N")
-            .bind("useYn", "Y")
+            .bind("useYn", YNEnum.Y.name)
 
         // 파라미터 바인딩
         searchParam.batchJobNm?.let { batchJobNm ->
@@ -88,8 +88,7 @@ class BatchJobInfoRepositoryImpl(
                 CSY_BATCH_JOB_INFO.CHARGE_ID,
                 CSY_BATCH_JOB_INFO.DUP_RUN_YN,
                 CSY_BATCH_JOB_INFO.USE_YN,
-                CSY_BATCH_JOB_INFO.DEL_YN,
-                CSY_BATCH_JOB_INFO.CREATER,
+                CSY_BATCH_JOB_INFO.CREATOR,
                 CSY_BATCH_JOB_INFO.CREATE_DTIME,
                 CSY_BATCH_JOB_INFO.UPDATER,
                 CSY_BATCH_JOB_INFO.UPDATE_DTIME
@@ -101,8 +100,7 @@ class BatchJobInfoRepositoryImpl(
             .offset(DSL.param("pageOffset", pageable.offset.toInt()))
 
         var bindQuery = databaseClient.sql(query.sql)
-            .bind("delYn", "N")
-            .bind("useYn", "Y")
+            .bind("useYn", YNEnum.Y.name)
 
         // 파라미터 바인딩
         searchParam.batchJobNm?.let { batchJobNm ->
@@ -133,12 +131,11 @@ class BatchJobInfoRepositoryImpl(
                     runSche = row["run_sche"] as String?,
                     chargeId = row["charge_id"] as String?,
                     dupRunYn = row["dup_run_yn"] as String,
-                    useYn = row["use_yn"] as String,
-                    delYn = row["del_yn"] as String,
-                    creater = row["creater"] as String,
-                    createDtime = (row["create_dtime"] as OffsetDateTime).toZonedDateTime(),
+                    useYn = YNEnum.valueOf(row["use_yn"] as String),
+                    creator = row["creator"] as String,
+                    createDtime = (row["create_dtime"] as LocalDateTime),
                     updater = row["updater"] as String,
-                    updateDtime = (row["update_dtime"] as OffsetDateTime).toZonedDateTime()
+                    updateDtime = (row["update_dtime"] as LocalDateTime)
                 )
             }
             .asFlow()
@@ -146,8 +143,7 @@ class BatchJobInfoRepositoryImpl(
 
     private fun buildCondition(searchParam: BatchJobInfoSearchParam): Condition {
         // 기본 조건 설정
-        var conditions = CSY_BATCH_JOB_INFO.DEL_YN.eq(DSL.param("delYn", "N"))
-            .and(CSY_BATCH_JOB_INFO.USE_YN.eq(DSL.param("useYn", "Y")))
+        var conditions = CSY_BATCH_JOB_INFO.USE_YN.eq(DSL.param("useYn", YNEnum.Y.name))
 
         // 검색 조건 추가
         searchParam.batchJobNm?.let { batchJobNm ->

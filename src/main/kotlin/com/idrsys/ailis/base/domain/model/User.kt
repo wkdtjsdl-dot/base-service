@@ -1,5 +1,6 @@
 package com.idrsys.ailis.base.domain.model
 
+import com.idrsys.common.kor2dbc.vo.YNEnum
 import org.springframework.data.annotation.Id
 import org.springframework.data.annotation.Transient
 import org.springframework.data.domain.Persistable
@@ -36,9 +37,9 @@ class User(
     basicRoleCd: String,
     addRoleLst: String?,
     remark: String?,
-    useYn: Char,
-    delYn: Char,
-    creater: String,
+    loginPossYn: Char,
+    useYn: YNEnum,
+    creator: String,
     createDtime: LocalDateTime,
     updater: String,
     updateDtime: LocalDateTime
@@ -146,17 +147,17 @@ class User(
     @Column("remark")
     var remark: String? = remark
         private set
-
+    
+    @Column("login_poss_yn")
+    var loginPossYn: Char = loginPossYn
+        private set
+    
     @Column("use_yn")
-    var useYn: Char = useYn
+    var useYn: YNEnum = useYn
         private set
 
-    @Column("del_yn")
-    var delYn: Char = delYn
-        private set
-
-    @Column("creater")
-    var creater: String = creater
+    @Column("creator")
+    var creator: String = creator
         private set
 
     @Column("create_dtime")
@@ -180,6 +181,12 @@ class User(
 
     fun setNew() {
         this._isNew = true
+    }
+
+    fun delete(updater: String) {
+        this.useYn = YNEnum.N
+        this.updater = updater
+        this.updateDtime = LocalDateTime.now()
     }
 
 }

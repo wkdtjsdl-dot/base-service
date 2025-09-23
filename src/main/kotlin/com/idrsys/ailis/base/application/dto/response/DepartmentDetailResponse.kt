@@ -1,5 +1,6 @@
 package com.idrsys.ailis.base.application.dto.response
 
+import com.idrsys.common.kor2dbc.vo.YNEnum
 import java.time.LocalDate
 
 data class DepartmentDetailResponse(
@@ -21,5 +22,5 @@ data class DepartmentDetailResponse(
     val zipcd: String?,
     val addr1: String?,
     val addr2: String?,
-    val useYn: String
+    val useYn: YNEnum
 )

@@ -1,5 +1,6 @@
 package com.idrsys.ailis.base.application.dto.response
 
+import com.idrsys.common.kor2dbc.vo.YNEnum
 import java.time.LocalDate
 import java.time.LocalDateTime
 
@@ -24,6 +25,7 @@ data class UserResponse(
     val lcnyDt: LocalDate?,
     val basicRoleCd: String,
     val addRoleLst: String?,
-    val useYn: Char,
-    val remark: String?
+    val remark: String?,
+    val loginPossYn: Char,
+    val useYn: YNEnum,
 )

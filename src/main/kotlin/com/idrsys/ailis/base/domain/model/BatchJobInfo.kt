@@ -1,6 +1,6 @@
 package com.idrsys.ailis.base.domain.model
 
-import com.idrsys.ailis.base.infrastructure.config.UuidGeneratedId
+import com.idrsys.common.kor2dbc.vo.YNEnum
 import org.springframework.data.annotation.Id
 import org.springframework.data.relational.core.mapping.Column
 import org.springframework.data.relational.core.mapping.Table
@@ -17,9 +17,8 @@ class BatchJobInfo(
     runSche: String?,
     chargeId: String?,
     dupRunYn: String = "Y",
-    useYn: String = "Y",
-    delYn: String = "N",
-    creater: String,
+    useYn: YNEnum = YNEnum.Y,
+    creator: String,
     createDtime: LocalDateTime,
     updater: String,
     updateDtime: LocalDateTime
@@ -61,15 +60,11 @@ class BatchJobInfo(
         private set
 
     @Column("use_yn")
-    var useYn: String = useYn
+    var useYn: YNEnum = useYn
         private set
 
-    @Column("del_yn")
-    var delYn: String = delYn
-        private set
-
-    @Column("creater")
-    var creater: String = creater
+    @Column("creator")
+    var creator: String = creator
         private set
 
     @Column("create_dtime")
@@ -83,4 +78,10 @@ class BatchJobInfo(
     @Column("update_dtime")
     var updateDtime: LocalDateTime = updateDtime
         private set
+
+    fun delete(updater: String) {
+        this.useYn = YNEnum.N
+        this.updater = updater
+        this.updateDtime = LocalDateTime.now()
+    }
 }

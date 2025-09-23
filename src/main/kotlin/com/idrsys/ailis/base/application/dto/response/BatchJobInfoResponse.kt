@@ -1,5 +1,6 @@
 package com.idrsys.ailis.base.application.dto.response
 
+import com.idrsys.common.kor2dbc.vo.YNEnum
 import java.time.LocalDateTime
 
 data class BatchJobInfoResponse(
@@ -12,9 +13,8 @@ data class BatchJobInfoResponse(
     val runSche: String?,
     val chargeId: String?,
     val dupRunYn: String,
-    val useYn: String,
-    val delYn: String,
-    val creater: String,
+    val useYn: YNEnum,
+    val creator: String,
     val createDtime: LocalDateTime,
     val updater: String,
     val updateDtime: LocalDateTime

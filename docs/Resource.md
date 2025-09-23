@@ -17,7 +17,7 @@
 | authCd         | String        | 권한코드                 |
 | useYn          | Char          | 사용여부                 |
 | delYn          | Char          | 삭제여부                 |
-| creater        | String        | 생성자                  |
+| creator        | String        | 생성자                  |
 | createDtime    | LocalDateTime | 생성일시                 |
 | updater        | String        | 수정자                  |
 | updateDtime    | LocalDateTime | 수정일시                 |

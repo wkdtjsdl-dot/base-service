@@ -1,7 +1,6 @@
 package com.idrsys.ailis.base.infrastructure.config
 
-import com.idrsys.ailis.base.domain.model.User
-import com.idrsys.common.kor2dbc.config.EnableCommOnMstSlvR2dbcDataSourceConfiguration
+import com.idrsys.common.kor2dbc.config.EnableCommOnMstSlvDataSource
 import com.idrsys.common.kor2dbc.datasource.CustomDatabaseProperties
 import com.idrsys.common.kor2dbc.datasource.DatabaseProperties
 import com.idrsys.common.kor2dbc.generator.UuidIdGeneratorCallback
@@ -9,18 +8,15 @@ import org.apache.poi.ss.formula.functions.T
 import org.springframework.boot.context.properties.ConfigurationProperties
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
-import org.springframework.data.r2dbc.mapping.event.BeforeConvertCallback
 import org.springframework.data.r2dbc.mapping.event.BeforeSaveCallback
 import org.springframework.data.r2dbc.repository.config.EnableR2dbcRepositories
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder
 import org.springframework.security.crypto.password.DelegatingPasswordEncoder
 import org.springframework.security.crypto.password.PasswordEncoder
-import reactor.core.publisher.Mono
-import java.util.*
 
 
 @Configuration
-@EnableCommOnMstSlvR2dbcDataSourceConfiguration
+@EnableCommOnMstSlvDataSource
 @EnableR2dbcRepositories(
     basePackages = ["com.idrsys.ailis.base.adapter.repository"],
     entityOperationsRef = "r2dbcEntityTemplate"

@@ -5,20 +5,20 @@
 
 ## 엔티티 속성
 
-| 속성명 | Kotlin 타입 | 설명 |
-|--------|-------------|------|
-| loginLogId | Long | 로그인로그아이디 (Primary Key) |
-| userId | String | 사용자아이디 |
-| deptNm | String? | 로그인한 사용자의 부서명 (nullable) |
-| userNm | String? | 로그인한 사용자명 (nullable) |
+| 속성명          | Kotlin 타입 | 설명 |
+|--------------|-------------|------|
+| loginLogId   | Long | 로그인로그아이디 (Primary Key) |
+| userId       | String | 사용자아이디 |
+| deptNm       | String? | 로그인한 사용자의 부서명 (nullable) |
+| userNm       | String? | 로그인한 사용자명 (nullable) |
 | accessIpAddr | String? | 접속자의 IP주소 (nullable) |
-| macAddr | String? | 접속자의 MAC 주소 (nullable) |
-| loginDtime | LocalDateTime? | 로그인일시 (nullable) |
-| logoutDtime | LocalDateTime? | 로그아웃일시 (nullable) |
-| creater | String | 생성자 |
-| createDtime | LocalDateTime | 생성일시 |
-| updater | String | 수정자 |
-| updateDtime | LocalDateTime | 수정일시 |
+| macAddr      | String? | 접속자의 MAC 주소 (nullable) |
+| loginDtime   | LocalDateTime? | 로그인일시 (nullable) |
+| logoutDtime  | LocalDateTime? | 로그아웃일시 (nullable) |
+| creator      | String | 생성자 |
+| createDtime  | LocalDateTime | 생성일시 |
+| updater      | String | 수정자 |
+| updateDtime  | LocalDateTime | 수정일시 |
 
 ## 특이사항
 - loginLogId는 시퀀스로 자동 생성됩니다.
