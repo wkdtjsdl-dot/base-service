@@ -1,5 +1,9 @@
 package com.idrsys.ailis.base.infrastructure.config
 
+import com.idrsys.common.kor2dbc.datasource.CustomDatabaseProperties
+import com.idrsys.common.kor2dbc.datasource.DatabaseProperties
+import com.idrsys.common.kor2dbc.datasource.R2dbcConnectionProperties
+import com.idrsys.common.kor2dbc.datasource.ReadWriteRoutingConnectionFactory
 import io.r2dbc.pool.ConnectionPool
 import io.r2dbc.pool.ConnectionPoolConfiguration
 import io.r2dbc.spi.ConnectionFactories
