@@ -10,8 +10,7 @@ CREATE TABLE base_scm.csy_menu (
     menu_type    VARCHAR(50)  NOT NULL,
     menu_icon    VARCHAR(100) NULL,
     resource_id  BIGINT       NULL,
-    use_yn       CHAR(1)      NOT NULL,
-    del_yn       CHAR(1)      NOT NULL DEFAULT 'N',
+    use_yn       CHAR(1)      NOT NULL DEFAULT 'Y',
     creator      VARCHAR(50)  NOT NULL,
     create_dtime TIMESTAMP    NOT NULL,
     updater      VARCHAR(50)  NOT NULL,
@@ -30,7 +29,6 @@ COMMENT ON COLUMN base_scm.csy_menu.menu_type IS '메뉴유형';
 COMMENT ON COLUMN base_scm.csy_menu.menu_icon IS '메뉴아이콘';
 COMMENT ON COLUMN base_scm.csy_menu.resource_id IS '리소스아이디';
 COMMENT ON COLUMN base_scm.csy_menu.use_yn IS '사용여부';
-COMMENT ON COLUMN base_scm.csy_menu.del_yn IS '삭제여부';
 COMMENT ON COLUMN base_scm.csy_menu.creator IS '생성자';
 COMMENT ON COLUMN base_scm.csy_menu.create_dtime IS '생성일시';
 COMMENT ON COLUMN base_scm.csy_menu.updater IS '수정자';
@@ -52,8 +50,7 @@ CREATE TABLE base_scm.csy_system_code (
     etc2         VARCHAR(200)  NULL,
     etc3         VARCHAR(200)  NULL,
     remark       VARCHAR(1000) NULL,
-    use_yn       CHAR(1)       NOT NULL,
-    del_yn       CHAR(1)       NOT NULL DEFAULT 'N',
+    use_yn       CHAR(1)       NOT NULL DEFAULT 'Y',
     creator      VARCHAR(50)   NOT NULL,
     create_dtime TIMESTAMP     NOT NULL,
     updater      VARCHAR(50)   NOT NULL,
@@ -74,7 +71,6 @@ COMMENT ON COLUMN base_scm.csy_system_code.etc2 IS '특수한경우사용2';
 COMMENT ON COLUMN base_scm.csy_system_code.etc3 IS '특수한경우사용3';
 COMMENT ON COLUMN base_scm.csy_system_code.remark IS '비고';
 COMMENT ON COLUMN base_scm.csy_system_code.use_yn IS '사용여부';
-COMMENT ON COLUMN base_scm.csy_system_code.del_yn IS '삭제여부';
 COMMENT ON COLUMN base_scm.csy_system_code.creator IS '생성자';
 COMMENT ON COLUMN base_scm.csy_system_code.create_dtime IS '생성일시';
 COMMENT ON COLUMN base_scm.csy_system_code.updater IS '수정자';
@@ -94,8 +90,7 @@ CREATE TABLE base_scm.csy_cate_code (
     etc2         VARCHAR(200)  NULL,
     etc3         VARCHAR(200)  NULL,
     remark       VARCHAR(1000) NULL,
-    use_yn       CHAR(1)       NOT NULL,
-    del_yn       CHAR(1)       NOT NULL DEFAULT 'N',
+    use_yn       CHAR(1)       NOT NULL DEFAULT 'Y',
     creator      VARCHAR(50)   NOT NULL,
     create_dtime TIMESTAMP     NOT NULL,
     updater      VARCHAR(50)   NOT NULL,
@@ -113,7 +108,6 @@ COMMENT ON COLUMN base_scm.csy_cate_code.etc2 IS '항목명02';
 COMMENT ON COLUMN base_scm.csy_cate_code.etc3 IS '항목명03';
 COMMENT ON COLUMN base_scm.csy_cate_code.remark IS '비고';
 COMMENT ON COLUMN base_scm.csy_cate_code.use_yn IS '사용여부';
-COMMENT ON COLUMN base_scm.csy_cate_code.del_yn IS '삭제여부';
 COMMENT ON COLUMN base_scm.csy_cate_code.creator IS '생성자';
 COMMENT ON COLUMN base_scm.csy_cate_code.create_dtime IS '생성일시';
 COMMENT ON COLUMN base_scm.csy_cate_code.updater IS '수정자';
@@ -137,8 +131,7 @@ CREATE TABLE base_scm.cco_company (
     addr2                VARCHAR(500)  NULL,
     bizrno               VARCHAR(50)   NULL,
     comp_logo_img_path   VARCHAR(500)  NULL,
-    use_yn               CHAR(1)       NOT NULL,
-    del_yn               CHAR(1)       NOT NULL DEFAULT 'N',
+    use_yn               CHAR(1)       NOT NULL DEFAULT 'Y',
     creator              VARCHAR(50)   NOT NULL,
     create_dtime         TIMESTAMP     NOT NULL,
     updater              VARCHAR(50)   NOT NULL,
@@ -161,7 +154,6 @@ COMMENT ON COLUMN base_scm.cco_company.addr2 IS '주소2';
 COMMENT ON COLUMN base_scm.cco_company.bizrno IS '사업자등록번호';
 COMMENT ON COLUMN base_scm.cco_company.comp_logo_img_path IS '회사로고이미지경로';
 COMMENT ON COLUMN base_scm.cco_company.use_yn IS '사용여부';
-COMMENT ON COLUMN base_scm.cco_company.del_yn IS '삭제여부';
 COMMENT ON COLUMN base_scm.cco_company.creator IS '생성자';
 COMMENT ON COLUMN base_scm.cco_company.create_dtime IS '생성일시';
 COMMENT ON COLUMN base_scm.cco_company.updater IS '수정자';
@@ -174,7 +166,7 @@ CREATE TABLE base_scm.csy_holy_stnd (
     holy_nm      VARCHAR(100) NOT NULL,
     holy_dt      DATE         NOT NULL,
     solar_yn     CHAR(1)      NULL,
-    del_yn       CHAR(1)      NOT NULL DEFAULT 'N',
+    use_yn       CHAR(1)      NOT NULL DEFAULT 'Y',
     creator      VARCHAR(50)  NOT NULL,
     create_dtime TIMESTAMP    NOT NULL,
     updater      VARCHAR(50)  NOT NULL,
@@ -186,7 +178,7 @@ COMMENT ON COLUMN base_scm.csy_holy_stnd.holy_id IS '공휴일아이디';
 COMMENT ON COLUMN base_scm.csy_holy_stnd.holy_nm IS '공휴일명';
 COMMENT ON COLUMN base_scm.csy_holy_stnd.holy_dt IS '공휴일일자';
 COMMENT ON COLUMN base_scm.csy_holy_stnd.solar_yn IS '양력여부';
-COMMENT ON COLUMN base_scm.csy_holy_stnd.del_yn IS '삭제여부';
+COMMENT ON COLUMN base_scm.csy_holy_stnd.use_yn IS '사용여부';
 COMMENT ON COLUMN base_scm.csy_holy_stnd.creator IS '생성자';
 COMMENT ON COLUMN base_scm.csy_holy_stnd.create_dtime IS '생성일시';
 COMMENT ON COLUMN base_scm.csy_holy_stnd.updater IS '수정자';
@@ -199,8 +191,7 @@ CREATE TABLE base_scm.csy_holy_year (
     holy_nm      VARCHAR(100) NOT NULL,
     holy_dt      DATE         NOT NULL,
     apply_year   VARCHAR(4)   NOT NULL,
-    use_yn       CHAR(1)      NOT NULL,
-    del_yn       CHAR(1)      NOT NULL DEFAULT 'N',
+    use_yn       CHAR(1)      NOT NULL DEFAULT 'Y',
     creator      VARCHAR(50)  NOT NULL,
     create_dtime TIMESTAMP    NOT NULL,
     updater      VARCHAR(50)  NOT NULL,
@@ -213,7 +204,6 @@ COMMENT ON COLUMN base_scm.csy_holy_year.holy_nm IS '공휴일명';
 COMMENT ON COLUMN base_scm.csy_holy_year.holy_dt IS '공휴일일자';
 COMMENT ON COLUMN base_scm.csy_holy_year.apply_year IS '적용연도';
 COMMENT ON COLUMN base_scm.csy_holy_year.use_yn IS '사용여부';
-COMMENT ON COLUMN base_scm.csy_holy_year.del_yn IS '삭제여부';
 COMMENT ON COLUMN base_scm.csy_holy_year.creator IS '생성자';
 COMMENT ON COLUMN base_scm.csy_holy_year.create_dtime IS '생성일시';
 COMMENT ON COLUMN base_scm.csy_holy_year.updater IS '수정자';
@@ -229,7 +219,7 @@ CREATE TABLE base_scm.cco_user_ntcn (
     ntcn_cont    VARCHAR(1000) NULL,
     link_type    VARCHAR(50)   NULL,
     read_yn      CHAR(1)       NOT NULL,
-    del_yn       CHAR(1)       NOT NULL DEFAULT 'N',
+    use_yn       CHAR(1)       NOT NULL DEFAULT 'Y',
     creator      VARCHAR(50)   NOT NULL,
     create_dtime TIMESTAMP     NOT NULL,
     updater      VARCHAR(50)   NOT NULL,
@@ -244,7 +234,7 @@ COMMENT ON COLUMN base_scm.cco_user_ntcn.ntcn_title IS '알림제목';
 COMMENT ON COLUMN base_scm.cco_user_ntcn.ntcn_cont IS '알림내용';
 COMMENT ON COLUMN base_scm.cco_user_ntcn.link_type IS '링크유형';
 COMMENT ON COLUMN base_scm.cco_user_ntcn.read_yn IS '조회여부';
-COMMENT ON COLUMN base_scm.cco_user_ntcn.del_yn IS '삭제여부';
+COMMENT ON COLUMN base_scm.cco_user_ntcn.use_yn IS '사용여부';
 COMMENT ON COLUMN base_scm.cco_user_ntcn.creator IS '생성자';
 COMMENT ON COLUMN base_scm.cco_user_ntcn.create_dtime IS '생성일시';
 COMMENT ON COLUMN base_scm.cco_user_ntcn.updater IS '수정자';
@@ -258,7 +248,6 @@ CREATE TABLE base_scm.cco_bz_stnd_cd (
     cate_desc    JSONB         NULL,
     conf_val     TEXT          NULL,
     use_yn       CHAR(1)       NOT NULL DEFAULT 'Y',
-    del_yn       CHAR(1)       NOT NULL DEFAULT 'N',
     creator      VARCHAR(50)   NOT NULL,
     create_dtime TIMESTAMP     NOT NULL,
     updater      VARCHAR(50)   NOT NULL,
@@ -273,7 +262,6 @@ COMMENT ON COLUMN base_scm.cco_bz_stnd_cd.bz_div_cd IS '업무구분코드';
 COMMENT ON COLUMN base_scm.cco_bz_stnd_cd.cate_desc IS '분류설명';
 COMMENT ON COLUMN base_scm.cco_bz_stnd_cd.conf_val IS '설정값(jason 타입으로 처리해야함)';
 COMMENT ON COLUMN base_scm.cco_bz_stnd_cd.use_yn IS '사용여부';
-COMMENT ON COLUMN base_scm.cco_bz_stnd_cd.del_yn IS '삭제여부';
 COMMENT ON COLUMN base_scm.cco_bz_stnd_cd.creator IS '생성자';
 COMMENT ON COLUMN base_scm.cco_bz_stnd_cd.create_dtime IS '생성일시';
 COMMENT ON COLUMN base_scm.cco_bz_stnd_cd.updater IS '수정자';
@@ -296,7 +284,6 @@ CREATE TABLE base_scm.cco_bz_val (
     item_val09   VARCHAR(500)  NULL,
     item_val10   VARCHAR(500)  NULL,
     use_yn       CHAR(1)       NOT NULL DEFAULT 'Y',
-    del_yn       CHAR(1)       NOT NULL DEFAULT 'N',
     creator      VARCHAR(50)   NOT NULL,
     create_dtime TIMESTAMP     NOT NULL,
     updater      VARCHAR(50)   NOT NULL,
@@ -317,7 +304,6 @@ COMMENT ON COLUMN base_scm.cco_bz_val.item_val08 IS '항목값(데이터)8';
 COMMENT ON COLUMN base_scm.cco_bz_val.item_val09 IS '항목값(데이터)9';
 COMMENT ON COLUMN base_scm.cco_bz_val.item_val10 IS '항목값(데이터)10';
 COMMENT ON COLUMN base_scm.cco_bz_val.use_yn IS '사용여부';
-COMMENT ON COLUMN base_scm.cco_bz_val.del_yn IS '삭제여부';
 COMMENT ON COLUMN base_scm.cco_bz_val.creator IS '생성자';
 COMMENT ON COLUMN base_scm.cco_bz_val.create_dtime IS '생성일시';
 COMMENT ON COLUMN base_scm.cco_bz_val.updater IS '수정자';
@@ -338,8 +324,7 @@ CREATE TABLE base_scm.cco_noti (
     read_cnt                 INT           NULL,
     rprs_img_file_grup_no    INT           NULL,
     noti_atch_file_grup_no   INT           NULL,
-    use_yn                   CHAR(1)       NOT NULL,
-    del_yn                   CHAR(1)       NOT NULL DEFAULT 'N',
+    use_yn                   CHAR(1)       NOT NULL DEFAULT 'Y',
     creator                  VARCHAR(50)   NOT NULL,
     create_dtime             TIMESTAMP     NOT NULL,
     updater                  VARCHAR(50)   NOT NULL,
@@ -359,7 +344,6 @@ COMMENT ON COLUMN base_scm.cco_noti.read_cnt IS '조회건수';
 COMMENT ON COLUMN base_scm.cco_noti.rprs_img_file_grup_no IS '대표이미지파일그룹번호';
 COMMENT ON COLUMN base_scm.cco_noti.noti_atch_file_grup_no IS '공지첨부파일그룹번호';
 COMMENT ON COLUMN base_scm.cco_noti.use_yn IS '사용여부';
-COMMENT ON COLUMN base_scm.cco_noti.del_yn IS '삭제여부';
 COMMENT ON COLUMN base_scm.cco_noti.creator IS '생성자';
 COMMENT ON COLUMN base_scm.cco_noti.create_dtime IS '생성일시';
 COMMENT ON COLUMN base_scm.cco_noti.updater IS '수정자';
@@ -371,8 +355,7 @@ CREATE TABLE base_scm.csy_sms_email_tmpl_mgmt (
     tmpl_div_cd  VARCHAR(50)  NULL,
     tmpl_title   VARCHAR(200) NULL,
     tmpl_cont    TEXT         NULL,
-    use_yn       CHAR(1)      NOT NULL,
-    del_yn       CHAR(1)      NOT NULL DEFAULT 'N',
+    use_yn       CHAR(1)      NOT NULL DEFAULT 'Y',
     creator      VARCHAR(50)  NOT NULL,
     create_dtime TIMESTAMP    NOT NULL,
     updater      VARCHAR(50)  NOT NULL,
@@ -385,7 +368,6 @@ COMMENT ON COLUMN base_scm.csy_sms_email_tmpl_mgmt.tmpl_div_cd IS '템플릿구�
 COMMENT ON COLUMN base_scm.csy_sms_email_tmpl_mgmt.tmpl_title IS '템플릿제목';
 COMMENT ON COLUMN base_scm.csy_sms_email_tmpl_mgmt.tmpl_cont IS '템플릿내용';
 COMMENT ON COLUMN base_scm.csy_sms_email_tmpl_mgmt.use_yn IS '사용여부';
-COMMENT ON COLUMN base_scm.csy_sms_email_tmpl_mgmt.del_yn IS '삭제여부';
 COMMENT ON COLUMN base_scm.csy_sms_email_tmpl_mgmt.creator IS '생성자';
 COMMENT ON COLUMN base_scm.csy_sms_email_tmpl_mgmt.create_dtime IS '생성일시';
 COMMENT ON COLUMN base_scm.csy_sms_email_tmpl_mgmt.updater IS '수정자';
@@ -405,7 +387,6 @@ CREATE TABLE base_scm.csy_batch_job_info (
     charge_id      VARCHAR(50)   NULL,
     dup_run_yn     CHAR(1)       NOT NULL DEFAULT 'Y',
     use_yn         CHAR(1)       NOT NULL DEFAULT 'Y',
-    del_yn         CHAR(1)       NOT NULL DEFAULT 'N',
     creator        VARCHAR(50)   NOT NULL,
     create_dtime   TIMESTAMP     NOT NULL,
     updater        VARCHAR(50)   NOT NULL,
@@ -423,7 +404,6 @@ COMMENT ON COLUMN base_scm.csy_batch_job_info.run_sche IS '실행스케줄';
 COMMENT ON COLUMN base_scm.csy_batch_job_info.charge_id IS '담당자아이디';
 COMMENT ON COLUMN base_scm.csy_batch_job_info.dup_run_yn IS '중복실행여부';
 COMMENT ON COLUMN base_scm.csy_batch_job_info.use_yn IS '사용여부';
-COMMENT ON COLUMN base_scm.csy_batch_job_info.del_yn IS '삭제여부';
 COMMENT ON COLUMN base_scm.csy_batch_job_info.creator IS '생성자';
 COMMENT ON COLUMN base_scm.csy_batch_job_info.create_dtime IS '생성일시';
 COMMENT ON COLUMN base_scm.csy_batch_job_info.updater IS '수정자';
@@ -492,7 +472,7 @@ CREATE TABLE base_scm.csy_atch_file (
     file_ext       VARCHAR(10) NOT NULL,  -- 파일확장자
     file_size      VARCHAR(500) NOT NULL, -- 파일크기
     mime_type_cd   VARCHAR(50) NOT NULL,  -- MIME유형코드
-    del_yn         CHAR(1) NOT NULL DEFAULT 'N', -- 삭제여부
+    use_yn         CHAR(1) NOT NULL DEFAULT 'Y', -- 사용여부
     creator        VARCHAR(50) NOT NULL, -- 생성자
     create_dtime   TIMESTAMP NOT NULL,   -- 생성일시
     updater        VARCHAR(50) NOT NULL, -- 수정자
@@ -509,7 +489,7 @@ COMMENT ON COLUMN base_scm.csy_atch_file.origin_file_nm IS '원래파일명';
 COMMENT ON COLUMN base_scm.csy_atch_file.file_ext IS '파일확장자';
 COMMENT ON COLUMN base_scm.csy_atch_file.file_size IS '파일크기';
 COMMENT ON COLUMN base_scm.csy_atch_file.mime_type_cd IS 'MIME유형코드';
-COMMENT ON COLUMN base_scm.csy_atch_file.del_yn IS '삭제여부';
+COMMENT ON COLUMN base_scm.csy_atch_file.use_yn IS '사용여부';
 COMMENT ON COLUMN base_scm.csy_atch_file.creator IS '생성자';
 COMMENT ON COLUMN base_scm.csy_atch_file.create_dtime IS '생성일시';
 COMMENT ON COLUMN base_scm.csy_atch_file.updater IS '수정자';
@@ -557,7 +537,6 @@ CREATE TABLE base_scm.csy_resource (
                                        method           VARCHAR(50)        NULL,
                                        auth_cd          VARCHAR(50)        NOT NULL,
                                        use_yn           CHAR(1)            NOT NULL DEFAULT 'Y',
-                                       del_yn           CHAR(1)            NOT NULL DEFAULT 'N',
                                        creator          VARCHAR(50)        NOT NULL,
                                        create_dtime     TIMESTAMP        NOT NULL,
                                        updater          VARCHAR(50)        NOT NULL,
@@ -575,7 +554,6 @@ COMMENT ON COLUMN base_scm.csy_resource.selector IS '선택자';
 COMMENT ON COLUMN base_scm.csy_resource.method IS '메소드';
 COMMENT ON COLUMN base_scm.csy_resource.auth_cd IS '권한코드';
 COMMENT ON COLUMN base_scm.csy_resource.use_yn IS '사용여부';
-COMMENT ON COLUMN base_scm.csy_resource.del_yn IS '삭제여부';
 COMMENT ON COLUMN base_scm.csy_resource.creator IS '생성자';
 COMMENT ON COLUMN base_scm.csy_resource.create_dtime IS '생성일시';
 COMMENT ON COLUMN base_scm.csy_resource.updater IS '수정자';
@@ -637,7 +615,6 @@ CREATE TABLE base_scm.cco_dept (
                                    addr1            VARCHAR(500) NULL,
                                    addr2            VARCHAR(500) NULL,
                                    use_yn           CHAR(1)      NOT NULL DEFAULT 'Y',
-                                   del_yn           CHAR(1)      NOT NULL DEFAULT 'N',
                                    creator          VARCHAR(50)  NOT NULL,
                                    create_dtime     TIMESTAMP  NOT NULL,
                                    updater          VARCHAR(50)  NOT NULL,
@@ -665,7 +642,6 @@ COMMENT ON COLUMN base_scm.cco_dept.zipcd IS '우편번호';
 COMMENT ON COLUMN base_scm.cco_dept.addr1 IS '주소1';
 COMMENT ON COLUMN base_scm.cco_dept.addr2 IS '주소2';
 COMMENT ON COLUMN base_scm.cco_dept.use_yn IS '사용여부';
-COMMENT ON COLUMN base_scm.cco_dept.del_yn IS '삭제여부';
 COMMENT ON COLUMN base_scm.cco_dept.creator IS '생성자';
 COMMENT ON COLUMN base_scm.cco_dept.create_dtime IS '생성일시';
 COMMENT ON COLUMN base_scm.cco_dept.updater IS '수정자';
@@ -710,7 +686,6 @@ CREATE TABLE base_scm.cco_user (
                                    remark           VARCHAR(2000)      NULL,
                                    login_poss_yn    CHAR(1)            NOT NULL DEFAULT 'Y',
                                    use_yn           CHAR(1)            NOT NULL DEFAULT 'Y',
-                                   del_yn           CHAR(1)            NOT NULL DEFAULT 'N',
                                    creator          VARCHAR(50)        NOT NULL,
                                    create_dtime     TIMESTAMP        NOT NULL,
                                    updater          VARCHAR(50)        NOT NULL,
@@ -736,7 +711,7 @@ COMMENT ON COLUMN base_scm.cco_user.offc_extn_tel_no IS '사무실내선번호';
 COMMENT ON COLUMN base_scm.cco_user.empl_div_cd IS '직원구분코드 : 정직원,계약직,외부직원';
 COMMENT ON COLUMN base_scm.cco_user.user_stat IS '사용자 상태 : 임시, 재직, 휴직, 퇴직';
 COMMENT ON COLUMN base_scm.cco_user.pswd IS '사용자의 비밀번호';
-COMMENT ON COLUMN base_scm.cco_user.pswd_chng_dt IS '비밀번호 변경한 일시';
+COMMENT ON COLUMN base_scm.cco_user.pswd_chng_dtime IS '비밀번호 변경한 일시';
 COMMENT ON COLUMN base_scm.cco_user.pswd_intl_yn IS '비밀번호의 초기화 여부 디폴트 ''N''';
 COMMENT ON COLUMN base_scm.cco_user.login_fail_num IS '로그인실패횟수';
 COMMENT ON COLUMN base_scm.cco_user.last_login_dtime IS '마지막로그인일시';
@@ -745,8 +720,8 @@ COMMENT ON COLUMN base_scm.cco_user.lcny_dt IS '퇴사일자';
 COMMENT ON COLUMN base_scm.cco_user.basic_role_cd IS '기본역할코드';
 COMMENT ON COLUMN base_scm.cco_user.add_role_lst IS '추가역할목록';
 COMMENT ON COLUMN base_scm.cco_user.remark IS '비고';
+COMMENT ON COLUMN base_scm.cco_user.login_poss_yn IS '로그인가능여부';
 COMMENT ON COLUMN base_scm.cco_user.use_yn IS '사용여부';
-COMMENT ON COLUMN base_scm.cco_user.del_yn IS '삭제여부';
 COMMENT ON COLUMN base_scm.cco_user.creator IS '생성자';
 COMMENT ON COLUMN base_scm.cco_user.create_dtime IS '생성일시';
 COMMENT ON COLUMN base_scm.cco_user.updater IS '수정자';
