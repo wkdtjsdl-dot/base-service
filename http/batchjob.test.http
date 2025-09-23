@@ -41,32 +41,26 @@ GET {{base-service}}/api/batch-job-info/1
 Content-Type: application/json
 Cookie: accessToken={{accessToken}}; refreshToken={{refreshToken}}
 
-###
 
 ### BatchJobInfo 전체 목록 조회 API 테스트
-
 GET {{base-service}}/api/batch-job-info
 Content-Type: application/json
 Cookie: accessToken={{accessToken}}; refreshToken={{refreshToken}}
 
-###
 
 ### BatchJobInfo 배치유형별 조회 API 테스트
-
 GET {{base-service}}/api/batch-job-info/type/SCHEDULED
+Content-Type: application/json
 Cookie: accessToken={{accessToken}}; refreshToken={{refreshToken}}
 
-###
 
 ### BatchJobInfo 활성 배치작업 조회 API 테스트
-
 GET {{base-service}}/api/batch-job-info/active
+Content-Type: application/json
 Cookie: accessToken={{accessToken}}; refreshToken={{refreshToken}}
 
-###
 
 ### 다른 유형의 BatchJobInfo 등록 테스트
-
 POST {{base-service}}/api/batch-job-info
 Content-Type: application/json
 Cookie: accessToken={{accessToken}}; refreshToken={{refreshToken}}
@@ -82,10 +76,8 @@ Cookie: accessToken={{accessToken}}; refreshToken={{refreshToken}}
   "dupRunYn": "Y"
 }
 
-###
 
 ### 최소 필수 정보만으로 BatchJobInfo 등록 테스트
-
 POST {{base-service}}/api/batch-job-info
 Content-Type: application/json
 Cookie: accessToken={{accessToken}}; refreshToken={{refreshToken}}
@@ -95,4 +87,8 @@ Cookie: accessToken={{accessToken}}; refreshToken={{refreshToken}}
   "batchTypeCd": "TEST"
 }
 
-###
+
+### BatchJobInfo 페이지 조회
+GET {{base-service}}/api/batch-job-info?q=bzDivCd%3DSETTLEMENT&page=0&size=20
+Content-Type: application/json
+Cookie: accessToken={{accessToken}}; refreshToken={{refreshToken}}

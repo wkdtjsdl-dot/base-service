@@ -1,6 +1,7 @@
 package com.idrsys.ailis.base.infrastructure.config
 
 import com.idrsys.reactive.resolver.JwtAuthorizationArgumentResolver
+import com.idrsys.reactive.resolver.SearchArgumentResolver
 import com.idrsys.web.jwt.JwtProvider
 import com.idrsys.web.jwt.JwtTokenProvider
 import org.springframework.beans.factory.annotation.Value
@@ -22,5 +23,6 @@ class ResolverConfiguration() : WebFluxConfigurer {
 
     override fun configureArgumentResolvers(configurer: ArgumentResolverConfigurer) {
         configurer.addCustomResolver(JwtAuthorizationArgumentResolver(jwtProvider()))
+        configurer.addCustomResolver(SearchArgumentResolver())
     }
 }
