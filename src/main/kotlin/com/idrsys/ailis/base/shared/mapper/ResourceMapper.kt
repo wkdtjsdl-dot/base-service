@@ -11,12 +11,12 @@ import java.time.LocalDateTime
 interface ResourceMapper {
 
     @Mappings(
-        Mapping(target = "creater", source = "creater"),
+        Mapping(target = "creator", source = "creator"),
         Mapping(target = "createDtime", source = "crDtime"),
-        Mapping(target = "updater", source = "creater"),
+        Mapping(target = "updater", source = "creator"),
         Mapping(target = "updateDtime", source = "crDtime"),
         Mapping(target = "useYn", constant = "Y"),
         Mapping(target = "delYn", constant = "N"),
     )
-    fun toDomain(command: ResourceCreateCommand, creater: String, crDtime: LocalDateTime): Resource
+    fun toDomain(command: ResourceCreateCommand, creator: String, crDtime: LocalDateTime): Resource
 }

@@ -4,7 +4,7 @@ INSERT INTO base_scm.cco_user (
     bz_mobl_phno, mobl_phno, offc_tel_no, offc_extn_tel_no,
     empl_div_cd, user_stat, pswd, pswd_intl_yn, login_fail_num,
     ecny_dt, basic_role_cd, use_yn, del_yn,
-    creater, create_dtime, updater, update_dtime
+    creator, create_dtime, updater, update_dtime
 ) VALUES (
              'TEST001', '홍길동', '80032467', 'EMP001', 'KR',
              'KR', 'Hong Gil Dong', 'P003', 'J002', 'test001@company.com',

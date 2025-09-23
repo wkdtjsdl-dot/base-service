@@ -61,9 +61,10 @@ class UserService(
             basicRoleCd = command.basicRoleCd,
             addRoleLst = command.addRoleLst,
             remark = command.remark,
+            loginPossYn = 'Y',
             useYn = 'Y',
             delYn = 'N',
-            creater = creator,
+            creator = creator,
             createDtime = now,
             updater = creator,
             updateDtime = now

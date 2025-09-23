@@ -14,7 +14,7 @@ data class BatchJobInfoResponse(
     val dupRunYn: String,
     val useYn: String,
     val delYn: String,
-    val creater: String,
+    val creator: String,
     val createDtime: LocalDateTime,
     val updater: String,
     val updateDtime: LocalDateTime

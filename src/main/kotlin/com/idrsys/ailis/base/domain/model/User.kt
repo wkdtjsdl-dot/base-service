@@ -36,9 +36,10 @@ class User(
     basicRoleCd: String,
     addRoleLst: String?,
     remark: String?,
+    loginPossYn: Char,
     useYn: Char,
     delYn: Char,
-    creater: String,
+    creator: String,
     createDtime: LocalDateTime,
     updater: String,
     updateDtime: LocalDateTime
@@ -146,7 +147,11 @@ class User(
     @Column("remark")
     var remark: String? = remark
         private set
-
+    
+    @Column("login_poss_yn")
+    var loginPossYn: Char = loginPossYn
+        private set
+    
     @Column("use_yn")
     var useYn: Char = useYn
         private set
@@ -155,8 +160,8 @@ class User(
     var delYn: Char = delYn
         private set
 
-    @Column("creater")
-    var creater: String = creater
+    @Column("creator")
+    var creator: String = creator
         private set
 
     @Column("create_dtime")

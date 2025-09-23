@@ -1,9 +1,7 @@
 package com.idrsys.ailis.base.domain.model
 
-import com.idrsys.ailis.base.domain.vo.AuditVo
 import org.springframework.data.annotation.Id
 import org.springframework.data.relational.core.mapping.Column
-import org.springframework.data.relational.core.mapping.Embedded
 import org.springframework.data.relational.core.mapping.Table
 import java.time.LocalDateTime
 
@@ -34,8 +32,8 @@ data class LoginLog(
     @Column("logout_dtime")
     val logoutDtime: LocalDateTime?,
 
-    @Column("creater")
-    val creater: String,
+    @Column("creator")
+    val creator: String,
 
     @Column("create_dtime")
     val createDtime: LocalDateTime,

@@ -4,7 +4,6 @@ import com.idrsys.ailis.base.application.dto.request.AdminLoginLogCommand
 import com.idrsys.ailis.base.application.usecase.AdminLoginLogUseCase
 import com.idrsys.ailis.base.domain.model.LoginLog
 import com.idrsys.ailis.base.domain.repository.LoginLogCustomRepository
-import com.idrsys.ailis.base.domain.vo.AuditVo
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import java.time.LocalDateTime
@@ -24,7 +23,7 @@ class AdminLoginLogService(
             macAddr = null,
             loginDtime = command.loginDtm,
             logoutDtime = null,
-            creater = command.adminId,
+            creator = command.adminId,
             createDtime = LocalDateTime.now(),
             updater = command.adminId,
             updateDtime = LocalDateTime.now()

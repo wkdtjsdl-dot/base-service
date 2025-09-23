@@ -1,6 +1,5 @@
 package com.idrsys.ailis.base.domain.model
 
-import com.idrsys.ailis.base.infrastructure.config.UuidGeneratedId
 import org.springframework.data.annotation.Id
 import org.springframework.data.relational.core.mapping.Column
 import org.springframework.data.relational.core.mapping.Table
@@ -19,7 +18,7 @@ class BatchJobInfo(
     dupRunYn: String = "Y",
     useYn: String = "Y",
     delYn: String = "N",
-    creater: String,
+    creator: String,
     createDtime: LocalDateTime,
     updater: String,
     updateDtime: LocalDateTime
@@ -68,8 +67,8 @@ class BatchJobInfo(
     var delYn: String = delYn
         private set
 
-    @Column("creater")
-    var creater: String = creater
+    @Column("creator")
+    var creator: String = creator
         private set
 
     @Column("create_dtime")

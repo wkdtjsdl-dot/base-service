@@ -12,14 +12,14 @@ import java.time.LocalDateTime
 interface BatchJobInfoMapper {
 
     @Mappings(
-        Mapping(target = "creater", source = "creater"),
+        Mapping(target = "creator", source = "creator"),
         Mapping(target = "createDtime", source = "crDtime"),
-        Mapping(target = "updater", source = "creater"),
+        Mapping(target = "updater", source = "creator"),
         Mapping(target = "updateDtime", source = "crDtime"),
         Mapping(target = "useYn", constant = "Y"),
         Mapping(target = "delYn", constant = "N")
     )
-    fun toDomain(command: BatchJobInfoCreateCommand, creater: String, crDtime: LocalDateTime): BatchJobInfo
+    fun toDomain(command: BatchJobInfoCreateCommand, creator: String, crDtime: LocalDateTime): BatchJobInfo
 
     fun toResponse(batchJobInfo: BatchJobInfo): BatchJobInfoResponse
 }

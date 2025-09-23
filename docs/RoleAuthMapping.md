@@ -5,17 +5,17 @@
 
 ## 엔티티 속성
 
-| 속성명 | Kotlin 타입 | 설명 |
-|--------|-------------|------|
+| 속성명           | Kotlin 타입 | 설명 |
+|---------------|-------------|------|
 | roleAuthMpgId | Long | 권한맵핑아이디 (Primary Key) |
-| roleCd | String | 권한그룹코드 |
-| roleDivCd | String? | 권한그룹구분코드 (nullable) |
-| roleTypeCd | String | 권한그룹유형코드 - 기본역할, 추가역할 |
-| authCdLst | String? | 권한코드목록 (nullable) |
-| creater | String | 생성자 |
-| createDtime | LocalDateTime | 생성일시 |
-| updater | String | 수정자 |
-| updateDtime | LocalDateTime | 수정일시 |
+| roleCd        | String | 권한그룹코드 |
+| roleDivCd     | String? | 권한그룹구분코드 (nullable) |
+| roleTypeCd    | String | 권한그룹유형코드 - 기본역할, 추가역할 |
+| authCdLst     | String? | 권한코드목록 (nullable) |
+| creator       | String | 생성자 |
+| createDtime   | LocalDateTime | 생성일시 |
+| updater       | String | 수정자 |
+| updateDtime   | LocalDateTime | 수정일시 |
 
 ## 특이사항
 - roleAuthMpgId는 시퀀스로 자동 생성됩니다.

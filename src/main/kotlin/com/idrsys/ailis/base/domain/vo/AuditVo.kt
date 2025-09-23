@@ -3,7 +3,7 @@ package com.idrsys.ailis.base.domain.vo
 import java.time.LocalDateTime
 
 data class AuditVo(
-    val creater: String,
+    val creator: String,
     val createDtime: LocalDateTime,
     val updater: String,
     val updateDtime: LocalDateTime
@@ -13,7 +13,7 @@ data class AuditVo(
         fun create(worker: String): AuditVo {
             val now = LocalDateTime.now()
             return AuditVo(
-                creater = worker,
+                creator = worker,
                 createDtime = now,
                 updater = worker,
                 updateDtime = now

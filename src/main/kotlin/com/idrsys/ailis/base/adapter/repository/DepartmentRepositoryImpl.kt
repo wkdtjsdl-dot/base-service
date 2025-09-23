@@ -46,7 +46,7 @@ class DepartmentRepositoryImpl(
                 CCO_DEPT.ADDR2,
                 CCO_DEPT.USE_YN,
                 CCO_DEPT.DEL_YN,
-                CCO_DEPT.CREATER,
+                CCO_DEPT.CREATOR,
                 CCO_DEPT.CREATE_DTIME,
                 CCO_DEPT.UPDATER,
                 CCO_DEPT.UPDATE_DTIME
@@ -80,7 +80,7 @@ class DepartmentRepositoryImpl(
                     addr2 = row["addr2"] as String?,
                     useYn = row["use_yn"] as String,
                     delYn = row["del_yn"] as String,
-                    creater = row["creater"] as String,
+                    creator = row["creator"] as String,
                     createDtime = row["create_dtime"] as LocalDateTime,
                     updater = row["updater"] as String,
                     updateDtime = row["update_dtime"] as LocalDateTime

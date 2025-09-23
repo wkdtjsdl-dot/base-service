@@ -13,7 +13,6 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.toList
 import org.springframework.stereotype.Service
 import java.time.LocalDateTime
-import java.time.ZonedDateTime
 
 @Service
 class DepartmentService(
@@ -75,7 +74,7 @@ class DepartmentService(
             addr2 = null,
             useYn = "Y",
             delYn = "N",
-            creater = creator,
+            creator = creator,
             createDtime = now,
             updater = creator,
             updateDtime = now

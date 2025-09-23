@@ -39,7 +39,7 @@ class ResourceRepositoryImpl(
                 CSY_RESOURCE.AUTH_CD,
                 CSY_RESOURCE.USE_YN,
                 CSY_RESOURCE.DEL_YN,
-                CSY_RESOURCE.CREATER,
+                CSY_RESOURCE.CREATOR,
                 CSY_RESOURCE.CREATE_DTIME,
                 CSY_RESOURCE.UPDATER,
                 CSY_RESOURCE.UPDATE_DTIME
@@ -77,7 +77,7 @@ class ResourceRepositoryImpl(
                     authCd = row["auth_cd"] as String,
                     useYn = row["use_yn"] as String,
                     delYn = row["del_yn"] as String,
-                    creater = row["creater"] as String,
+                    creator = row["creator"] as String,
                     createDtime = row["create_dtime"] as LocalDateTime,
                     updater = row["updater"] as String,
                     updateDtime = row["update_dtime"] as LocalDateTime

@@ -8,7 +8,6 @@ import org.springframework.data.relational.core.mapping.Column
 import org.springframework.data.relational.core.mapping.Table
 import java.time.LocalDate
 import java.time.LocalDateTime
-import java.time.ZonedDateTime
 
 @Table("base_scm.cco_dept")
 class Department(
@@ -32,7 +31,7 @@ class Department(
     addr2: String?,
     useYn: String,
     delYn: String,
-    creater: String,
+    creator: String,
     createDtime: LocalDateTime,
     updater: String,
     updateDtime: LocalDateTime
@@ -117,8 +116,8 @@ class Department(
     var delYn: String = delYn
         private set
 
-    @Column("creater")
-    var creater: String = creater
+    @Column("creator")
+    var creator: String = creator
         private set
 
     @Column("create_dtime")

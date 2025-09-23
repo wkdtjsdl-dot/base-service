@@ -7,7 +7,6 @@ import com.idrsys.ailis.base.generated.jooq.Tables.CSY_BATCH_JOB_INFO
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.reactive.asFlow
-import kotlinx.coroutines.reactive.awaitSingle
 import org.jooq.Condition
 import org.jooq.DSLContext
 import org.jooq.impl.DSL
@@ -89,7 +88,7 @@ class BatchJobInfoRepositoryImpl(
                 CSY_BATCH_JOB_INFO.DUP_RUN_YN,
                 CSY_BATCH_JOB_INFO.USE_YN,
                 CSY_BATCH_JOB_INFO.DEL_YN,
-                CSY_BATCH_JOB_INFO.CREATER,
+                CSY_BATCH_JOB_INFO.CREATOR,
                 CSY_BATCH_JOB_INFO.CREATE_DTIME,
                 CSY_BATCH_JOB_INFO.UPDATER,
                 CSY_BATCH_JOB_INFO.UPDATE_DTIME
@@ -135,7 +134,7 @@ class BatchJobInfoRepositoryImpl(
                     dupRunYn = row["dup_run_yn"] as String,
                     useYn = row["use_yn"] as String,
                     delYn = row["del_yn"] as String,
-                    creater = row["creater"] as String,
+                    creator = row["creator"] as String,
                     createDtime = (row["create_dtime"] as OffsetDateTime).toZonedDateTime(),
                     updater = row["updater"] as String,
                     updateDtime = (row["update_dtime"] as OffsetDateTime).toZonedDateTime()

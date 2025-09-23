@@ -5,32 +5,32 @@
 
 ## 엔티티 속성
 
-| 속성명 | Kotlin 타입 | 설명 |
-|--------|-------------|------|
-| deptCd | String | 부서코드 (Primary Key) |
-| upDeptCd | String | 현재 부서의 상위부서 연결을 위한 코드 |
-| deptNm | String | 부서명 |
-| deptAbbrNm | String? | 부서약어명 (nullable) |
-| deptEngNm | String? | 부서 영문명 (nullable) |
+| 속성명           | Kotlin 타입 | 설명 |
+|---------------|-------------|------|
+| deptCd        | String | 부서코드 (Primary Key) |
+| upDeptCd      | String | 현재 부서의 상위부서 연결을 위한 코드 |
+| deptNm        | String | 부서명 |
+| deptAbbrNm    | String? | 부서약어명 (nullable) |
+| deptEngNm     | String? | 부서 영문명 (nullable) |
 | deptEngAbbrNm | String? | 부서영문 약어명 (nullable) |
-| deptLvl | Int | 부서를 Tree로 표기하기 위한 부서 레벨 |
-| sortOrder | Int | 정렬순서 |
-| deptheadId | String? | 부서장의 사용자아이디 (nullable) |
-| deptTypeCd | String | 부서유형코드 - 검사/영업/외부 |
-| locDivCd | String? | 지역구분코드 (nullable) |
-| deptOpenDt | LocalDate | 부서개설일자 |
-| deptCloseDt | LocalDate? | 부서폐쇄일자 (nullable) |
-| telNo | String? | 전화번호 (nullable) |
-| faxNo | String? | 팩스번호 (nullable) |
-| zipcd | String? | 우편번호 (nullable) |
-| addr1 | String? | 주소1 (nullable) |
-| addr2 | String? | 주소2 (nullable) |
-| useYn | Char | 사용여부 |
-| delYn | Char | 삭제여부 |
-| creater | String | 생성자 |
-| createDtime | LocalDateTime | 생성일시 |
-| updater | String | 수정자 |
-| updateDtime | LocalDateTime | 수정일시 |
+| deptLvl       | Int | 부서를 Tree로 표기하기 위한 부서 레벨 |
+| sortOrder     | Int | 정렬순서 |
+| deptheadId    | String? | 부서장의 사용자아이디 (nullable) |
+| deptTypeCd    | String | 부서유형코드 - 검사/영업/외부 |
+| locDivCd      | String? | 지역구분코드 (nullable) |
+| deptOpenDt    | LocalDate | 부서개설일자 |
+| deptCloseDt   | LocalDate? | 부서폐쇄일자 (nullable) |
+| telNo         | String? | 전화번호 (nullable) |
+| faxNo         | String? | 팩스번호 (nullable) |
+| zipcd         | String? | 우편번호 (nullable) |
+| addr1         | String? | 주소1 (nullable) |
+| addr2         | String? | 주소2 (nullable) |
+| useYn         | Char | 사용여부 |
+| delYn         | Char | 삭제여부 |
+| creator       | String | 생성자 |
+| createDtime   | LocalDateTime | 생성일시 |
+| updater       | String | 수정자 |
+| updateDtime   | LocalDateTime | 수정일시 |
 
 ## 특이사항
 - deptCd는 부서를 식별하는 Primary Key입니다.

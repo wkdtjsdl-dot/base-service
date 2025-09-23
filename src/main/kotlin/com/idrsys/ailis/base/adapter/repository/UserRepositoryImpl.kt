@@ -137,7 +137,7 @@ class UserRepositoryImpl(
                 CCO_USER.REMARK,
                 CCO_USER.USE_YN,
                 CCO_USER.DEL_YN,
-                CCO_USER.CREATER,
+                CCO_USER.CREATOR,
                 CCO_USER.CREATE_DTIME,
                 CCO_USER.UPDATER,
                 CCO_USER.UPDATE_DTIME

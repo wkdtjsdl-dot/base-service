@@ -24,6 +24,7 @@ data class UserResponse(
     val lcnyDt: LocalDate?,
     val basicRoleCd: String,
     val addRoleLst: String?,
+    val remark: String?,
+    val loginPossYn: Char,
     val useYn: Char,
-    val remark: String?
 )

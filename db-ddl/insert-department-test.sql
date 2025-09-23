@@ -2,7 +2,7 @@ INSERT INTO base_scm.cco_dept (
     dept_cd, up_dept_cd, dept_nm, dept_abbr_nm, dept_eng_nm,
     dept_eng_abbr_nm, dept_lvl, sort_order, depthead_id, dept_type_cd,
     loc_div_cd, dept_open_dt, tel_no, use_yn, del_yn,
-    creater, create_dtime, updater, update_dtime
+    creator, create_dtime, updater, update_dtime
 ) VALUES
 -- 최상위 부서
 ('D001', 'D001', '경영지원본부', '경영지원', 'Management Support Division',
