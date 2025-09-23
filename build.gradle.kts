@@ -41,7 +41,7 @@ dependencies {
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-reactor")
     implementation("io.github.oshai:kotlin-logging-jvm:7.0.0")
     implementation("com.idrsys.comm-on:auto-config:3.2.6.3-idr")
-    implementation("com.idrsys.comm-on:data-lib:3.2.6.3-idr")
+    implementation("com.idrsys.comm-on:ko-r2dbc-lib:0.0.1")
     implementation("com.idrsys.comm-on:webmvc-lib:3.2.6.3-idr")
     implementation("com.idrsys.comm-on:kowebflux-lib:0.0.1")
     implementation("org.mapstruct:mapstruct:1.5.5.Final")
