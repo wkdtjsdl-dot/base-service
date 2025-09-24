@@ -89,6 +89,6 @@ Cookie: accessToken={{accessToken}}; refreshToken={{refreshToken}}
 
 
 ### BatchJobInfo 페이지 조회
-GET {{base-service}}/api/batch-job-info?q=bzDivCd%3DSETTLEMENT&page=0&size=20
+GET {{base-service}}/api/batch-job-info?q=bzDivCd%3DSETTLEMENT&page=1&size=10
 Content-Type: application/json
 Cookie: accessToken={{accessToken}}; refreshToken={{refreshToken}}
