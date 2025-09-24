@@ -129,7 +129,7 @@ class BatchJobInfoRepositoryImpl(
                     batchTypeCd = row["batch_type_cd"] as String,
                     runSche = row["run_sche"] as String?,
                     chargeId = row["charge_id"] as String?,
-                    dupRunYn = row["dup_run_yn"] as String,
+                    dupRunYn = YNEnum.valueOf(row["dup_run_yn"] as String),
                     useYn = YNEnum.valueOf(row["use_yn"] as String),
                     creator = row["creator"] as String,
                     createDtime = (row["create_dtime"] as LocalDateTime),

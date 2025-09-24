@@ -39,30 +39,13 @@ class BatchJobInfoController(
     @GetMapping
     suspend fun searchBatchJobInfosPaged(
         @SearchDtoParam @Parameter(hidden = true) param: BatchJobInfoSearchParam,
-        @RequestParam("page") page: Int,
-        @RequestParam("size") size: Int,
+        pageable: Pageable
     ): Page<BatchJobInfoResponse> {
-        val pageable = createPageable(page, size)
         return batchJobInfoQueryUseCase.searchBatchJobInfosPaged(param, pageable)
     }
 
     @GetMapping("/{id}")
     suspend fun getBatchJobInfo(@PathVariable id: Long): BatchJobInfoResponse? {
         return batchJobInfoQueryUseCase.getBatchJobInfo(id)
-    }
-
-    private fun createPageable(page: Int, size: Int, sort: String? = null): Pageable {
-        return if (sort != null) {
-            val sortParts = sort.split(",")
-            val property = sortParts[0]
-            val direction = if (sortParts.size > 1 && sortParts[1].lowercase() == "desc") {
-                Sort.Direction.DESC
-            } else {
-                Sort.Direction.ASC
-            }
-            PageRequest.of(page, size, Sort.by(direction, property))
-        } else {
-            PageRequest.of(page, size)
-        }
     }
 }

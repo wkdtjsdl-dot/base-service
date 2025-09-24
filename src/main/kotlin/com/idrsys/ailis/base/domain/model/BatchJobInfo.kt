@@ -16,7 +16,7 @@ class BatchJobInfo(
     batchTypeCd: String,
     runSche: String?,
     chargeId: String?,
-    dupRunYn: String = "Y",
+    dupRunYn: YNEnum = YNEnum.Y,
     useYn: YNEnum = YNEnum.Y,
     creator: String,
     createDtime: LocalDateTime,
@@ -56,7 +56,7 @@ class BatchJobInfo(
         private set
 
     @Column("dup_run_yn")
-    var dupRunYn: String = dupRunYn
+    var dupRunYn: YNEnum = dupRunYn
         private set
 
     @Column("use_yn")
