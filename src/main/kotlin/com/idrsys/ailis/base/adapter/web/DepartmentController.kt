@@ -8,6 +8,7 @@ import com.idrsys.ailis.base.application.usecase.DepartmentUseCase
 import kotlinx.coroutines.flow.Flow
 import org.springframework.web.bind.annotation.*
 import com.idrsys.ailis.base.application.dto.request.DepartmentRegisterCommand
+import com.idrsys.ailis.base.application.dto.response.DepartmentTreeNode
 import com.idrsys.ailis.base.domain.model.Department
 import com.idrsys.web.annotation.JwtAuthorization
 import io.swagger.v3.oas.annotations.Operation
@@ -27,8 +28,8 @@ class DepartmentController(
     @GetMapping
     @Operation(summary = "findAllDepartments", description = "부서 목록 조회")
     suspend fun findAllDepartments(
-    ): Flow<DepartmentResponse> {
-        return departmentUseCase.findAll()
+    ): List<DepartmentTreeNode> {
+        return departmentUseCase.findAllAsTree()
     }
 
     @GetMapping("/{departmentId}")

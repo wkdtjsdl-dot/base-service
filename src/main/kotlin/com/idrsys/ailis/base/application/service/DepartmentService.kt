@@ -4,6 +4,7 @@ import com.idrsys.ailis.base.application.dto.request.DepartmentRegisterCommand
 import com.idrsys.ailis.base.application.dto.request.DepartmentUpdateCommand
 import com.idrsys.ailis.base.application.dto.response.DepartmentDetailResponse
 import com.idrsys.ailis.base.application.dto.response.DepartmentResponse
+import com.idrsys.ailis.base.application.dto.response.DepartmentTreeNode
 import com.idrsys.ailis.base.application.usecase.DepartmentUseCase
 import com.idrsys.ailis.base.domain.model.Department
 import com.idrsys.common.kor2dbc.vo.YNEnum
@@ -42,11 +43,52 @@ class DepartmentService(
                 DepartmentResponse(
                     deptCd = department.deptCd,
                     deptNm = department.deptNm,
-                    upDeptCd = department.upDeptCd
+                    upDeptCd = department.upDeptCd,
+                    deptLvl = department.deptLvl,
+                    sortOrder = department.sortOrder
                 )
             }
     }
 
+    override suspend fun findAllAsTree(): List<DepartmentTreeNode> {
+        val departments = departmentRepository.findAll().toList()
+        val departmentsByParent = departments.groupBy { it.upDeptCd }
+
+        fun buildTree(parentId: String?): List<DepartmentTreeNode> {
+            val children = departmentsByParent[parentId] ?: return emptyList()
+            return children.map { dept ->
+                DepartmentTreeNode(
+                    key = dept.deptCd,
+                    label = dept.deptNm,
+                    data = DepartmentDetailResponse(
+                        deptCd = dept.deptCd,
+                        upDeptCd = dept.upDeptCd,
+                        deptNm = dept.deptNm,
+                        deptAbbrNm = dept.deptAbbrNm,
+                        deptEngNm = dept.deptEngNm,
+                        deptEngAbbrNm = dept.deptEngAbbrNm,
+                        deptLvl = dept.deptLvl,
+                        sortOrder = dept.sortOrder,
+                        deptheadId = dept.deptheadId,
+                        deptTypeCd = dept.deptTypeCd,
+                        locDivCd = dept.locDivCd,
+                        deptOpenDt = dept.deptOpenDt,
+                        deptCloseDt = dept.deptCloseDt,
+                        telNo = dept.telNo,
+                        faxNo = dept.faxNo,
+                        zipcd = dept.zipcd,
+                        addr1 = dept.addr1,
+                        addr2 = dept.addr2,
+                        useYn = dept.useYn
+                    ),
+                    children = buildTree(dept.deptCd)
+                )
+            }
+        }
+
+        return buildTree(null)
+    }
+    
     override suspend fun registerDepartment(command: DepartmentRegisterCommand, creator: String): Department {
         if (departmentRepository.existsById(command.deptCd)) {
             throw IllegalArgumentException("이미 존재하는 부서 ID입니다: ${command.deptCd}")
@@ -113,7 +155,7 @@ class DepartmentService(
             telNo = department.telNo,
             faxNo = department.faxNo,
             zipcd = department.zipcd,
-            addr1 = department.addr1,
+addr1 = department.addr1,
             addr2 = department.addr2,
             useYn = department.useYn
         )
