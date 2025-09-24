@@ -17,6 +17,7 @@ import kotlinx.coroutines.flow.Flow
 import org.springframework.data.domain.PageRequest
 import org.springframework.data.domain.Pageable
 import org.springframework.data.domain.Sort
+import org.springframework.data.web.PageableDefault
 import org.springframework.http.HttpStatus
 import org.springframework.web.bind.annotation.*
 
@@ -35,11 +36,8 @@ class UserController(
     @Parameter(name = "sort", description = "정렬 (예: userNm,asc)", `in` = ParameterIn.QUERY, schema = Schema(type = "string"))
     suspend fun getUserList(
         @SearchDtoParam @Parameter(hidden = true) searchParam: UserSearchParam,
-        @RequestParam(defaultValue = "0") @Parameter(hidden = true) page: Int,
-        @RequestParam(defaultValue = "10") @Parameter(hidden = true) size: Int,
-        @RequestParam(required = false) @Parameter(hidden = true) sort: String?
+        @PageableDefault(page = 0, size = 20) pageable: Pageable
     ): Flow<UserResponse> {
-        val pageable = createPageable(page, size, sort)
         return userUseCase.getUserList(searchParam, pageable)
     }
 
@@ -50,20 +48,5 @@ class UserController(
         @RequestBody command: UserRegisterCommand, @JwtAuthorization auth: AuthenticationAdmin
     ): User {
         return userUseCase.registerUser(command, auth.adminId)
-    }
-
-    private fun createPageable(page: Int, size: Int, sort: String?): Pageable {
-        return if (sort != null) {
-            val sortParts = sort.split(",")
-            val property = sortParts[0]
-            val direction = if (sortParts.size > 1 && sortParts[1].lowercase() == "desc") {
-                Sort.Direction.DESC
-            } else {
-                Sort.Direction.ASC
-            }
-            PageRequest.of(page, size, Sort.by(direction, property))
-        } else {
-            PageRequest.of(page, size)
-        }
     }
 }

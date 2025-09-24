@@ -19,6 +19,7 @@ import org.springframework.data.domain.Page
 import org.springframework.data.domain.PageRequest
 import org.springframework.data.domain.Pageable
 import org.springframework.data.domain.Sort
+import org.springframework.data.web.PageableDefault
 import org.springframework.http.HttpStatus
 import org.springframework.web.bind.annotation.*
 
@@ -50,7 +51,7 @@ class BatchJobInfoController(
     @Parameter(name = "sort", description = "정렬 (예: id,asc)", `in` = ParameterIn.QUERY, schema = Schema(type = "string"))
     suspend fun searchBatchJobInfosPaged(
         @SearchDtoParam @Parameter(hidden = true) param: BatchJobInfoSearchParam,
-        pageable: Pageable
+        @PageableDefault(page = 0, size = 20) pageable: Pageable
     ): Page<BatchJobInfoResponse> {
         return batchJobInfoQueryUseCase.searchBatchJobInfosPaged(param, pageable)
     }
