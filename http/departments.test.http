@@ -22,7 +22,7 @@ Accept: application/json
 
 
 ### 새 부서 생성
-POST {{base-service}}/api/departments
+POST {{api-service}}/api/base/departments
 Content-Type: application/json
 Accept: application/json
 Cookie: accessToken={{accessToken}}; refreshToken={{refreshToken}}
@@ -41,13 +41,13 @@ Cookie: accessToken={{accessToken}}; refreshToken={{refreshToken}}
 
 
 ### 부서 목록 전체 조회
-GET {{base-service}}/api/departments
+GET {{api-service}}/api/base/departments
 Content-Type: application/json
 Accept: application/json
 
 
 ### 부서 상세 조회
-GET {{base-service}}/api/departments/99995
+GET {{api-service}}/api/base/departments/99995
 Content-Type: application/json
 Accept: application/json
 
@@ -55,7 +55,7 @@ Accept: application/json
 
 
 ### 부서 정보 수정
-PUT {{base-service}}/api/departments/99995
+PUT {{api-service}}/api/base/departments/99995
 Content-Type: application/json
 Accept: application/json
 Cookie: accessToken={{accessToken}}; refreshToken={{refreshToken}}
@@ -82,7 +82,7 @@ Cookie: accessToken={{accessToken}}; refreshToken={{refreshToken}}
 }
 
 ### 부서 삭제
-DELETE {{base-service}}/api/departments/99994
+DELETE {{api-service}}/api/base/departments/99994
 Content-Type: application/json
 Accept: application/json
 Cookie: accessToken={{accessToken}}; refreshToken={{refreshToken}}

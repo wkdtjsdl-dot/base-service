@@ -20,43 +20,43 @@ Accept: application/json
 
 
 ### CcoBzVal 목록 조회 (전체)
-GET {{api-service}}/api/bz-vals?page=0&size=20
+GET {{api-service}}/api/base/bz-vals?page=0&size=20
 Content-Type: application/json
 Cookie: accessToken={{accessToken}}; refreshToken={{refreshToken}}
 
 
 ### CcoBzVal 목록 조회 (분류코드 검색)
-GET {{api-service}}/api/bz-vals?searchType=CATE_CD&keyword=LAB_TEST&page=0&size=20
+GET {{api-service}}/api/base/bz-vals?searchType=CATE_CD&keyword=LAB_TEST&page=0&size=20
 Content-Type: application/json
 Cookie: accessToken={{accessToken}}; refreshToken={{refreshToken}}
 
 
 ### CcoBzVal 목록 조회 (항목값 검색)
-GET {{api-service}}/api/bz-vals?searchType=ITEM_VAL&keyword=혈액&page=0&size=20
+GET {{api-service}}/api/base/bz-vals?searchType=ITEM_VAL&keyword=혈액&page=0&size=20
 Content-Type: application/json
 Cookie: accessToken={{accessToken}}; refreshToken={{refreshToken}}
 
 
 ### CcoBzVal 개수 조회
-GET {{api-service}}/api/bz-vals/count?useYn=Y&delYn=N
+GET {{api-service}}/api/base/bz-vals/count?useYn=Y&delYn=N
 Content-Type: application/json
 Cookie: accessToken={{accessToken}}; refreshToken={{refreshToken}}
 
 
 ### CcoBzVal 단건 조회
-GET {{api-service}}/api/bz-vals/TEST_BZ_001
+GET {{api-service}}/api/base/bz-vals/TEST_BZ_001
 Content-Type: application/json
 Cookie: accessToken={{accessToken}}; refreshToken={{refreshToken}}
 
 
 ### CcoBzVal 분류코드별 조회
-GET {{api-service}}/api/bz-vals/category/LAB_TEST_TYPE
+GET {{api-service}}/api/base/bz-vals/category/LAB_TEST_TYPE
 Content-Type: application/json
 Cookie: accessToken={{accessToken}}; refreshToken={{refreshToken}}
 
 
 ### CcoBzVal 등록
-POST {{api-service}}/api/bz-vals
+POST {{api-service}}/api/base/bz-vals
 Content-Type: application/json
 Cookie: accessToken={{accessToken}}; refreshToken={{refreshToken}}
 
@@ -76,7 +76,7 @@ Cookie: accessToken={{accessToken}}; refreshToken={{refreshToken}}
 
 
 ### CcoBzVal 수정
-PUT {{api-service}}/api/bz-vals/TEST_BZ_001
+PUT {{api-service}}/api/base/bz-vals/TEST_BZ_001
 Content-Type: application/json
 Cookie: accessToken={{accessToken}}; refreshToken={{refreshToken}}
 
@@ -96,13 +96,13 @@ Cookie: accessToken={{accessToken}}; refreshToken={{refreshToken}}
 
 
 ### CcoBzVal 삭제
-DELETE {{api-service}}/api/bz-vals/TEST_BZ_001
+DELETE {{api-service}}/api/base/bz-vals/TEST_BZ_001
 Content-Type: application/json
 Cookie: accessToken={{accessToken}}; refreshToken={{refreshToken}}
 
 
 ### CcoBzVal 등록 (추가 테스트 데이터)
-POST {{api-service}}/api/bz-vals
+POST {{api-service}}/api/base/bz-vals
 Content-Type: application/json
 Cookie: accessToken={{accessToken}}; refreshToken={{refreshToken}}
 
