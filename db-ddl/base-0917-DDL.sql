@@ -1,6 +1,6 @@
 -- 메뉴테이블
 CREATE TABLE base_scm.csy_menu (
-    menu_id      BIGSERIAL    NOT NULL,
+    menu_id      BIGSERIAL    NOT NULL PRIMARY KEY,
     menu_nm      VARCHAR(200) NOT NULL,
     site_cd      VARCHAR(50)  NULL,
     up_menu_id   BIGINT       NULL,
@@ -34,8 +34,6 @@ COMMENT ON COLUMN base_scm.csy_menu.create_dtime IS '생성일시';
 COMMENT ON COLUMN base_scm.csy_menu.updater IS '수정자';
 COMMENT ON COLUMN base_scm.csy_menu.update_dtime IS '수정일시';
 
-ALTER TABLE base_scm.csy_menu ADD PRIMARY KEY (menu_id);
-
 
 -- 시스템코드
 CREATE TABLE base_scm.csy_system_code (
@@ -57,7 +55,6 @@ CREATE TABLE base_scm.csy_system_code (
     update_dtime TIMESTAMP     NOT NULL
 );
 
--- 주석 추가
 COMMENT ON TABLE base_scm.csy_system_code IS '코드';
 COMMENT ON COLUMN base_scm.csy_system_code.cd IS '코드';
 COMMENT ON COLUMN base_scm.csy_system_code.cd_nm IS '코드명';
@@ -75,8 +72,6 @@ COMMENT ON COLUMN base_scm.csy_system_code.creator IS '생성자';
 COMMENT ON COLUMN base_scm.csy_system_code.create_dtime IS '생성일시';
 COMMENT ON COLUMN base_scm.csy_system_code.updater IS '수정자';
 COMMENT ON COLUMN base_scm.csy_system_code.update_dtime IS '수정일시';
-
-ALTER TABLE base_scm.csy_system_code ADD PRIMARY KEY (cd);
 
 
 -- 시스템분류코드
@@ -119,6 +114,7 @@ COMMENT ON COLUMN base_scm.csy_cate_code.update_dtime IS '수정일시';
 CREATE TABLE base_scm.cco_company (
     comp_cd              BIGSERIAL     NOT NULL PRIMARY KEY,
     comp_nm              VARCHAR(50)   NOT NULL,
+    eng_comp_nm          VARCHAR(100)  NULL,
     rprs_nm              VARCHAR(50)   NULL,
     comp_div_cd          VARCHAR(50)   NULL,
     comp_type_cd         VARCHAR(50)   NULL,
@@ -129,8 +125,11 @@ CREATE TABLE base_scm.cco_company (
     zipcd                VARCHAR(10)   NULL,
     addr1                VARCHAR(500)  NULL,
     addr2                VARCHAR(500)  NULL,
+    eng_addr1            VARCHAR(500)  NULL,
+    eng_addr2            VARCHAR(500)  NULL,
     bizrno               VARCHAR(50)   NULL,
     comp_logo_img_path   VARCHAR(500)  NULL,
+    hp_url               VARCHAR(500)  NULL,
     use_yn               CHAR(1)       NOT NULL DEFAULT 'Y',
     creator              VARCHAR(50)   NOT NULL,
     create_dtime         TIMESTAMP     NOT NULL,
@@ -141,6 +140,7 @@ CREATE TABLE base_scm.cco_company (
 COMMENT ON TABLE base_scm.cco_company IS '회사';
 COMMENT ON COLUMN base_scm.cco_company.comp_cd IS '회사코드';
 COMMENT ON COLUMN base_scm.cco_company.comp_nm IS '회사명';
+COMMENT ON COLUMN base_scm.cco_company.eng_comp_nm IS '회사영문명';
 COMMENT ON COLUMN base_scm.cco_company.rprs_nm IS '대표자명';
 COMMENT ON COLUMN base_scm.cco_company.comp_div_cd IS '회사구분코드';
 COMMENT ON COLUMN base_scm.cco_company.comp_type_cd IS '회사유형코드';
@@ -151,8 +151,11 @@ COMMENT ON COLUMN base_scm.cco_company.fax_no IS '팩스번호';
 COMMENT ON COLUMN base_scm.cco_company.zipcd IS '우편번호';
 COMMENT ON COLUMN base_scm.cco_company.addr1 IS '주소1';
 COMMENT ON COLUMN base_scm.cco_company.addr2 IS '주소2';
+COMMENT ON COLUMN base_scm.cco_company.eng_addr1 IS '영문주소1';
+COMMENT ON COLUMN base_scm.cco_company.eng_addr2 IS '영문주소2';
 COMMENT ON COLUMN base_scm.cco_company.bizrno IS '사업자등록번호';
 COMMENT ON COLUMN base_scm.cco_company.comp_logo_img_path IS '회사로고이미지경로';
+COMMENT ON COLUMN base_scm.cco_company.hp_url IS '홈페이지URL';
 COMMENT ON COLUMN base_scm.cco_company.use_yn IS '사용여부';
 COMMENT ON COLUMN base_scm.cco_company.creator IS '생성자';
 COMMENT ON COLUMN base_scm.cco_company.create_dtime IS '생성일시';
@@ -240,6 +243,7 @@ COMMENT ON COLUMN base_scm.cco_user_ntcn.create_dtime IS '생성일시';
 COMMENT ON COLUMN base_scm.cco_user_ntcn.updater IS '수정자';
 COMMENT ON COLUMN base_scm.cco_user_ntcn.update_dtime IS '수정일시';
 
+
 -- 업무기준분류코드
 CREATE TABLE base_scm.cco_bz_stnd_cd (
     cate_cd      VARCHAR(50)   NOT NULL PRIMARY KEY,
@@ -254,7 +258,6 @@ CREATE TABLE base_scm.cco_bz_stnd_cd (
     update_dtime TIMESTAMP     NOT NULL
 );
 
-
 COMMENT ON TABLE base_scm.cco_bz_stnd_cd IS '공통업무기준대분류코드';
 COMMENT ON COLUMN base_scm.cco_bz_stnd_cd.cate_cd IS '분류코드';
 COMMENT ON COLUMN base_scm.cco_bz_stnd_cd.cate_nm IS '분류명';
@@ -266,7 +269,6 @@ COMMENT ON COLUMN base_scm.cco_bz_stnd_cd.creator IS '생성자';
 COMMENT ON COLUMN base_scm.cco_bz_stnd_cd.create_dtime IS '생성일시';
 COMMENT ON COLUMN base_scm.cco_bz_stnd_cd.updater IS '수정자';
 COMMENT ON COLUMN base_scm.cco_bz_stnd_cd.update_dtime IS '수정일시';
-
 
 
 -- 업무기준데이터
@@ -310,7 +312,6 @@ COMMENT ON COLUMN base_scm.cco_bz_val.updater IS '수정자';
 COMMENT ON COLUMN base_scm.cco_bz_val.update_dtime IS '수정일시';
 
 
-
 -- 공지
 CREATE TABLE base_scm.cco_noti (
     noti_id                  BIGSERIAL     NOT NULL PRIMARY KEY,
@@ -349,6 +350,7 @@ COMMENT ON COLUMN base_scm.cco_noti.create_dtime IS '생성일시';
 COMMENT ON COLUMN base_scm.cco_noti.updater IS '수정자';
 COMMENT ON COLUMN base_scm.cco_noti.update_dtime IS '수정일시';
 
+
 -- SMS이메일템플릿관리
 CREATE TABLE base_scm.csy_sms_email_tmpl_mgmt (
     tmpl_id      BIGSERIAL    NOT NULL PRIMARY KEY,
@@ -372,7 +374,6 @@ COMMENT ON COLUMN base_scm.csy_sms_email_tmpl_mgmt.creator IS '생성자';
 COMMENT ON COLUMN base_scm.csy_sms_email_tmpl_mgmt.create_dtime IS '생성일시';
 COMMENT ON COLUMN base_scm.csy_sms_email_tmpl_mgmt.updater IS '수정자';
 COMMENT ON COLUMN base_scm.csy_sms_email_tmpl_mgmt.update_dtime IS '수정일시';
-
 
 
 -- 배치작업정보
@@ -438,6 +439,7 @@ COMMENT ON COLUMN base_scm.csy_batch_run_rslt.create_dtime IS '생성일시';
 COMMENT ON COLUMN base_scm.csy_batch_run_rslt.updater IS '수정자';
 COMMENT ON COLUMN base_scm.csy_batch_run_rslt.update_dtime IS '수정일시';
 
+
 -- 권한그룹별자원접근제어
 CREATE TABLE base_scm.csy_auth_resource_access (
     auth_resource_access_id BIGSERIAL PRIMARY KEY, -- 권한리소스접근아이디
@@ -495,6 +497,7 @@ COMMENT ON COLUMN base_scm.csy_atch_file.create_dtime IS '생성일시';
 COMMENT ON COLUMN base_scm.csy_atch_file.updater IS '수정자';
 COMMENT ON COLUMN base_scm.csy_atch_file.update_dtime IS '수정일시';
 
+
 -- 활동로그
 CREATE TABLE base_scm.csy_action_log (
     action_log_id   BIGSERIAL PRIMARY KEY, -- 활동로그아이디
@@ -528,7 +531,7 @@ COMMENT ON COLUMN base_scm.csy_action_log.create_dtime IS '생성일시';
 
 -- 리소스 테이블
 CREATE TABLE base_scm.csy_resource (
-                                       resource_id      BIGSERIAL          NOT NULL,
+                                       resource_id      BIGSERIAL          NOT NULL PRIMARY KEY,
                                        resource_nm      VARCHAR(100)       NOT NULL,
                                        resource_type_cd VARCHAR(50)        NOT NULL,
                                        path             VARCHAR(1000)      NOT NULL,
@@ -559,14 +562,10 @@ COMMENT ON COLUMN base_scm.csy_resource.create_dtime IS '생성일시';
 COMMENT ON COLUMN base_scm.csy_resource.updater IS '수정자';
 COMMENT ON COLUMN base_scm.csy_resource.update_dtime IS '수정일시';
 
--- 리소스 기본키
-ALTER TABLE base_scm.csy_resource
-    ADD CONSTRAINT PK_csy_resource
-        PRIMARY KEY (resource_id);
 
 -- 역할별권한코드맵핑 테이블
 CREATE TABLE base_scm.csy_role_auth_mpg (
-                                            role_auth_mpg_id  BIGSERIAL     NOT NULL,
+                                            role_auth_mpg_id  BIGSERIAL     NOT NULL PRIMARY KEY,
                                             role_cd           VARCHAR(50)   NOT NULL,
                                             role_div_cd       VARCHAR(50)   NULL,
                                             role_type_cd      VARCHAR(50)   NOT NULL,
@@ -589,14 +588,10 @@ COMMENT ON COLUMN base_scm.csy_role_auth_mpg.create_dtime IS '생성일시';
 COMMENT ON COLUMN base_scm.csy_role_auth_mpg.updater IS '수정자';
 COMMENT ON COLUMN base_scm.csy_role_auth_mpg.update_dtime IS '수정일시';
 
--- 역할별권한코드맵핑 기본키
-ALTER TABLE base_scm.csy_role_auth_mpg
-    ADD CONSTRAINT PK_csy_role_auth_mpg
-        PRIMARY KEY (role_auth_mpg_id);
 
 -- 부서 테이블
 CREATE TABLE base_scm.cco_dept (
-                                   dept_cd          VARCHAR(50)  NOT NULL,
+                                   dept_cd          VARCHAR(50)  NOT NULL PRIMARY KEY,
                                    up_dept_cd       VARCHAR(50)  NULL,
                                    dept_nm          VARCHAR(200) NOT NULL,
                                    dept_abbr_nm     VARCHAR(200) NULL,
@@ -621,7 +616,6 @@ CREATE TABLE base_scm.cco_dept (
                                    update_dtime     TIMESTAMP  NOT NULL
 );
 
--- 부서 테이블 컬럼 설명
 COMMENT ON TABLE base_scm.cco_dept IS '부서 마스터 테이블';
 COMMENT ON COLUMN base_scm.cco_dept.dept_cd IS '부서코드';
 COMMENT ON COLUMN base_scm.cco_dept.up_dept_cd IS '현재 부서의 상위부서 연결을 위한 코드';
@@ -647,18 +641,14 @@ COMMENT ON COLUMN base_scm.cco_dept.create_dtime IS '생성일시';
 COMMENT ON COLUMN base_scm.cco_dept.updater IS '수정자';
 COMMENT ON COLUMN base_scm.cco_dept.update_dtime IS '수정일시';
 
--- 부서 테이블 기본키
-ALTER TABLE base_scm.cco_dept
-    ADD CONSTRAINT PK_cco_dept
-        PRIMARY KEY (dept_cd);
-
 -- 부서 테이블 인덱스
 CREATE INDEX T_DEPT_IDX02 ON base_scm.cco_dept(dept_type_cd);
 CREATE INDEX T_DEPT_IDX01 ON base_scm.cco_dept(up_dept_cd);
 
+
 -- 사용자 테이블
 CREATE TABLE base_scm.cco_user (
-                                   user_id          VARCHAR(50)        NOT NULL,
+                                   user_id          VARCHAR(50)        NOT NULL PRIMARY KEY,
                                    user_nm          VARCHAR(100)       NOT NULL,
                                    dept_cd          VARCHAR(50)        NULL,
                                    emp_no           VARCHAR(50)        NULL,
@@ -674,6 +664,7 @@ CREATE TABLE base_scm.cco_user (
                                    offc_extn_tel_no VARCHAR(4)         NULL,
                                    empl_div_cd      VARCHAR(50)        NOT NULL,
                                    user_stat        VARCHAR(50)        NOT NULL,
+                                   login_poss_yn    CHAR(1)            NOT NULL DEFAULT 'Y',
                                    pswd             VARCHAR(100)       NULL,
                                    pswd_chng_dtime  TIMESTAMP        NULL,
                                    pswd_intl_yn     CHAR(1)            NOT NULL,
@@ -684,7 +675,6 @@ CREATE TABLE base_scm.cco_user (
                                    basic_role_cd    VARCHAR(50)        NULL,
                                    add_role_lst     VARCHAR(500)       NULL,
                                    remark           VARCHAR(2000)      NULL,
-                                   login_poss_yn    CHAR(1)            NOT NULL DEFAULT 'Y',
                                    use_yn           CHAR(1)            NOT NULL DEFAULT 'Y',
                                    creator          VARCHAR(50)        NOT NULL,
                                    create_dtime     TIMESTAMP        NOT NULL,
@@ -692,7 +682,6 @@ CREATE TABLE base_scm.cco_user (
                                    update_dtime     TIMESTAMP        NOT NULL
 );
 
--- 사용자 테이블 컬럼 설명
 COMMENT ON TABLE base_scm.cco_user IS '사용자 마스터 테이블';
 COMMENT ON COLUMN base_scm.cco_user.user_id IS '사용자아이디';
 COMMENT ON COLUMN base_scm.cco_user.user_nm IS '사용자명';
@@ -710,6 +699,7 @@ COMMENT ON COLUMN base_scm.cco_user.offc_tel_no IS '사무실전화번호';
 COMMENT ON COLUMN base_scm.cco_user.offc_extn_tel_no IS '사무실내선번호';
 COMMENT ON COLUMN base_scm.cco_user.empl_div_cd IS '직원구분코드 : 정직원,계약직,외부직원';
 COMMENT ON COLUMN base_scm.cco_user.user_stat IS '사용자 상태 : 임시, 재직, 휴직, 퇴직';
+COMMENT ON COLUMN base_scm.cco_user.login_poss_yn IS '로그인가능여부';
 COMMENT ON COLUMN base_scm.cco_user.pswd IS '사용자의 비밀번호';
 COMMENT ON COLUMN base_scm.cco_user.pswd_chng_dtime IS '비밀번호 변경한 일시';
 COMMENT ON COLUMN base_scm.cco_user.pswd_intl_yn IS '비밀번호의 초기화 여부 디폴트 ''N''';
@@ -720,26 +710,21 @@ COMMENT ON COLUMN base_scm.cco_user.lcny_dt IS '퇴사일자';
 COMMENT ON COLUMN base_scm.cco_user.basic_role_cd IS '기본역할코드';
 COMMENT ON COLUMN base_scm.cco_user.add_role_lst IS '추가역할목록';
 COMMENT ON COLUMN base_scm.cco_user.remark IS '비고';
-COMMENT ON COLUMN base_scm.cco_user.login_poss_yn IS '로그인가능여부';
 COMMENT ON COLUMN base_scm.cco_user.use_yn IS '사용여부';
 COMMENT ON COLUMN base_scm.cco_user.creator IS '생성자';
 COMMENT ON COLUMN base_scm.cco_user.create_dtime IS '생성일시';
 COMMENT ON COLUMN base_scm.cco_user.updater IS '수정자';
 COMMENT ON COLUMN base_scm.cco_user.update_dtime IS '수정일시';
 
--- 사용자 테이블 기본키
-ALTER TABLE base_scm.cco_user
-    ADD CONSTRAINT PK_cco_user
-        PRIMARY KEY (user_id);
-
 -- 사용자 테이블 인덱스
 CREATE INDEX T_USER_IDX01 ON base_scm.cco_user(email_addr);
 CREATE INDEX T_USER_IDX02 ON base_scm.cco_user(dept_cd);
 CREATE INDEX T_USER_IDX03 ON base_scm.cco_user(user_nm);
 
+
 -- 로그인로그 테이블
 CREATE TABLE base_scm.csy_login_log (
-                                        login_log_id   BIGSERIAL    NOT NULL,
+                                        login_log_id   BIGSERIAL    NOT NULL PRIMARY KEY,
                                         user_id        VARCHAR(50)  NOT NULL,
                                         dept_nm        VARCHAR(200) NULL,
                                         user_nm        VARCHAR(100) NULL,
@@ -753,7 +738,6 @@ CREATE TABLE base_scm.csy_login_log (
                                         update_dtime   TIMESTAMP  NOT NULL
 );
 
--- 로그인로그 테이블 컬럼 설명
 COMMENT ON TABLE base_scm.csy_login_log IS '사용자의 로그인 로그 이력 관리';
 COMMENT ON COLUMN base_scm.csy_login_log.login_log_id IS '로그인로그아이디';
 COMMENT ON COLUMN base_scm.csy_login_log.user_id IS '사용자아이디';
@@ -767,11 +751,6 @@ COMMENT ON COLUMN base_scm.csy_login_log.creator IS '생성자';
 COMMENT ON COLUMN base_scm.csy_login_log.create_dtime IS '생성일시';
 COMMENT ON COLUMN base_scm.csy_login_log.updater IS '수정자';
 COMMENT ON COLUMN base_scm.csy_login_log.update_dtime IS '수정일시';
-
--- 로그인로그 테이블 기본키
-ALTER TABLE base_scm.csy_login_log
-    ADD CONSTRAINT PK_T_LOGN_LOG
-        PRIMARY KEY (login_log_id);
 
 -- 외래키 제약조건
 ALTER TABLE base_scm.cco_user
