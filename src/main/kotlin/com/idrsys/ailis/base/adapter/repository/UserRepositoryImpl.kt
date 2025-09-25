@@ -51,11 +51,11 @@ class UserRepositoryImpl(
             .asFlow()
     }
 
-    override fun findByDeptCd(deptCd: String): Flow<User> {
+    override fun findByDeptCd(deptCd: String, pageable: Pageable): Flow<User> {
         return r2dbcEntityTemplate.select(User::class.java)
             .matching(org.springframework.data.relational.core.query.Query.query(
                 org.springframework.data.relational.core.query.Criteria.where("dept_cd").`is`(deptCd)
-            ))
+            ).with(pageable))
             .all()
             .asFlow()
     }

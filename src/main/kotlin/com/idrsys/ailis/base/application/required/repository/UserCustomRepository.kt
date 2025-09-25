@@ -16,7 +16,7 @@ interface UserCustomRepository {
 
     fun findByUserNm(userNm: String): Flow<User>
 
-    fun findByDeptCd(deptCd: String): Flow<User>
+    fun findByDeptCd(deptCd: String, pageable: Pageable): Flow<User>
 
     fun findByEmailAddr(emailAddr: String): Flow<User>
 

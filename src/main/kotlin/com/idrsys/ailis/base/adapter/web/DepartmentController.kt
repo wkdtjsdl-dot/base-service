@@ -18,6 +18,12 @@ import org.springframework.http.HttpStatus
 import org.springframework.web.bind.annotation.RequestBody
 import org.springframework.web.bind.annotation.ResponseStatus
 
+import com.idrsys.ailis.base.application.dto.response.UserResponse
+import kotlinx.coroutines.flow.toList
+
+import org.springframework.data.domain.Pageable
+import org.springframework.data.web.PageableDefault
+
 @RestController
 @RequestMapping("/api/departments")
 @Tag(name = "DepartmentController", description = "부서 Controller" )
@@ -38,6 +44,15 @@ class DepartmentController(
         @PathVariable departmentId: String
     ): DepartmentDetailResponse {
         return departmentUseCase.findDepartmentById(departmentId)
+    }
+
+    @GetMapping("/{departmentId}/users")
+    @Operation(summary = "findUsersByDepartmentId", description = "부서별 사용자 목록 조회")
+    suspend fun findUsersByDepartmentId(
+        @PathVariable departmentId: String,
+        @PageableDefault(page = 0, size = 15) pageable: Pageable
+    ): Flow<UserResponse> {
+        return departmentUseCase.getUsersByDepartment(departmentId, pageable)
     }
 
     @PostMapping

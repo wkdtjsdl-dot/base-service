@@ -5,10 +5,12 @@ import com.idrsys.ailis.base.application.dto.request.DepartmentUpdateCommand
 import com.idrsys.ailis.base.application.dto.response.DepartmentDetailResponse
 import com.idrsys.ailis.base.application.dto.response.DepartmentResponse
 import com.idrsys.ailis.base.application.dto.response.DepartmentTreeNode
+import com.idrsys.ailis.base.application.dto.response.UserResponse
 import com.idrsys.ailis.base.application.usecase.DepartmentUseCase
 import com.idrsys.ailis.base.domain.model.Department
 import com.idrsys.common.kor2dbc.vo.YNEnum
 import com.idrsys.ailis.base.application.required.repository.DepartmentCustomRepository
+import com.idrsys.ailis.base.application.required.repository.UserCustomRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.asFlow
 import kotlinx.coroutines.flow.map
@@ -16,9 +18,12 @@ import kotlinx.coroutines.flow.toList
 import org.springframework.stereotype.Service
 import java.time.LocalDateTime
 
+import org.springframework.data.domain.Pageable
+
 @Service
 class DepartmentService(
-    private val departmentRepository: DepartmentCustomRepository
+    private val departmentRepository: DepartmentCustomRepository,
+    private val userRepository: UserCustomRepository
 ) : DepartmentUseCase {
 
     override suspend fun findAll(): Flow<DepartmentResponse> {
@@ -168,5 +173,35 @@ addr1 = department.addr1,
         department.delete(updater)
 
         departmentRepository.save(department)
+    }
+
+    override suspend fun getUsersByDepartment(departmentId: String, pageable: Pageable): Flow<UserResponse> {
+        return userRepository.findByDeptCd(departmentId, pageable).map { user ->
+            UserResponse(
+                userId = user.userId,
+                userNm = user.userNm,
+                deptCd = user.deptCd,
+                empNo = user.empNo,
+                langTypeCd = user.langTypeCd,
+                natnCd = user.natnCd,
+                userEngNm = user.userEngNm,
+                ofpoCd = user.ofpoCd,
+                jbpoCd = user.jbpoCd,
+                emailAddr = user.emailAddr,
+                bzMoblPhno = user.bzMoblPhno,
+                moblPhno = user.moblPhno,
+                offcTelNo = user.offcTelNo,
+                emplDivCd = user.emplDivCd,
+                userStat = user.userStat,
+                lastLoginDtime = user.lastLoginDtime,
+                ecnyDt = user.ecnyDt,
+                lcnyDt = user.lcnyDt,
+                basicRoleCd = user.basicRoleCd,
+                addRoleLst = user.addRoleLst,
+                remark = user.remark,
+                loginPossYn = user.loginPossYn,
+                useYn = user.useYn
+            )
+        }
     }
 }
