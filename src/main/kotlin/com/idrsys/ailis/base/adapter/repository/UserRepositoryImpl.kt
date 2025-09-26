@@ -122,6 +122,75 @@ class UserRepositoryImpl(
         return PageImpl(content, pageable, total)
     }
 
+    override suspend fun findPageByDeptCdIn(deptCd: List<String>, pageable: Pageable): Page<User> {
+        val conditions = CCO_USER.DEPT_CD.`in`(deptCd)
+
+        val contentQuery = dslContext.selectFrom(CCO_USER)
+            .where(conditions)
+            .orderBy(CCO_USER.USER_ID.asc()) // 기본 정렬 추가
+            .limit(pageable.pageSize)
+            .offset(pageable.offset)
+
+        val countQuery = dslContext.selectCount()
+            .from(CCO_USER)
+            .where(conditions)
+
+        var contentStatement = databaseClient.sql(contentQuery.sql)
+        contentQuery.bindValues.forEachIndexed { index, value ->
+            contentStatement = contentStatement.bind(index, value!!)
+        }
+
+        val content = contentStatement.fetch()
+            .all()
+            .map { row -> User(
+                userId = row["user_id"] as String,
+                userNm = row["user_nm"] as String,
+                deptCd = row["dept_cd"] as String?,
+                empNo = row["emp_no"] as String?,
+                langTypeCd = row["lang_type_cd"] as String?,
+                natnCd = row["natn_cd"] as String?,
+                userEngNm = row["user_eng_nm"] as String?,
+                ofpoCd = row["ofpo_cd"] as String?,
+                jbpoCd = row["jbpo_cd"] as String?,
+                emailAddr = row["email_addr"] as String?,
+                bzMoblPhno = row["bz_mobl_phno"] as String?,
+                moblPhno = row["mobl_phno"] as String?,
+                offcTelNo = row["offc_tel_no"] as String?,
+                offcExtnTelNo = row["offc_extn_tel_no"] as String?,
+                emplDivCd = row["empl_div_cd"] as String,
+                userStat = row["user_stat"] as String,
+                pswd = row["pswd"] as String?,
+                pswdChngDtime = row["pswd_chng_dtime"] as LocalDateTime?,
+                pswdIntlYn = (row["pswd_intl_yn"] as String).first(),
+                loginFailNum = row["login_fail_num"] as Int? ?: 0,
+                lastLoginDtime = row["last_login_dtime"] as LocalDateTime?,
+                ecnyDt = row["ecny_dt"] as LocalDate,
+                lcnyDt = row["lcny_dt"] as LocalDate?,
+                basicRoleCd = row["basic_role_cd"] as String,
+                addRoleLst = row["add_role_lst"] as String?,
+                remark = row["remark"] as String?,
+                loginPossYn = (row["login_poss_yn"] as String).first(),
+                useYn = YNEnum.valueOf(row["use_yn"] as String),
+                creator = row["creator"] as String,
+                createDtime = row["create_dtime"] as LocalDateTime,
+                updater = row["updater"] as String,
+                updateDtime = row["update_dtime"] as LocalDateTime
+            ) }
+            .collectList()
+            .awaitSingle()
+
+        var countStatement = databaseClient.sql(countQuery.sql)
+        countQuery.bindValues.forEachIndexed { index, value ->
+            countStatement = countStatement.bind(index, value!!)
+        }
+
+        val total = countStatement.map { row -> row.get(0, Long::class.java) ?: 0L }
+            .one()
+            .awaitSingle()
+
+        return PageImpl(content, pageable, total)
+    }
+
     override fun findByEmailAddr(emailAddr: String): Flow<User> {
         return r2dbcEntityTemplate.select(User::class.java)
             .matching(org.springframework.data.relational.core.query.Query.query(

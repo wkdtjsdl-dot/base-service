@@ -1,34 +1,31 @@
 package com.idrsys.ailis.base.adapter.web
 
+
+import com.idrsys.ailis.base.application.dto.request.DepartmentRegisterCommand
 import com.idrsys.ailis.base.application.dto.request.DepartmentSearchParam
 import com.idrsys.ailis.base.application.dto.request.DepartmentUpdateCommand
 import com.idrsys.ailis.base.application.dto.response.DepartmentDetailResponse
-import com.idrsys.ailis.base.shared.vo.AuthenticationAdmin
-import com.idrsys.ailis.base.application.usecase.DepartmentUseCase
-import io.swagger.v3.oas.annotations.enums.ParameterIn
-import io.swagger.v3.oas.annotations.media.Schema
-import kotlinx.coroutines.flow.Flow
-import org.springframework.data.domain.Sort.Direction
-import org.springframework.data.web.SortDefault
-import org.springframework.web.bind.annotation.*
-import com.idrsys.ailis.base.application.dto.request.DepartmentRegisterCommand
 import com.idrsys.ailis.base.application.dto.response.DepartmentListResponse
 import com.idrsys.ailis.base.application.dto.response.DepartmentTreeResponse
+import com.idrsys.ailis.base.application.dto.response.UserResponse
+import com.idrsys.ailis.base.application.usecase.DepartmentUseCase
 import com.idrsys.ailis.base.domain.model.Department
+import com.idrsys.ailis.base.shared.vo.AuthenticationAdmin
 import com.idrsys.web.annotation.JwtAuthorization
+import com.idrsys.web.annotation.SearchDtoParam
 import io.swagger.v3.oas.annotations.Operation
 import io.swagger.v3.oas.annotations.Parameter
+import io.swagger.v3.oas.annotations.enums.ParameterIn
+import io.swagger.v3.oas.annotations.media.Schema
 import io.swagger.v3.oas.annotations.tags.Tag
-import org.springframework.http.HttpStatus
-import org.springframework.web.bind.annotation.RequestBody
-import org.springframework.web.bind.annotation.ResponseStatus
-
-import com.idrsys.ailis.base.application.dto.response.UserResponse
-import com.idrsys.web.annotation.SearchDtoParam
+import kotlinx.coroutines.flow.Flow
 import org.springframework.data.domain.Page
-
 import org.springframework.data.domain.Pageable
+import org.springframework.data.domain.Sort.Direction
 import org.springframework.data.web.PageableDefault
+import org.springframework.data.web.SortDefault
+import org.springframework.http.HttpStatus
+import org.springframework.web.bind.annotation.*
 
 @RestController
 @RequestMapping("/api/departments")
@@ -39,7 +36,7 @@ class DepartmentController(
 
     @GetMapping
     @Operation(summary = "findAllDepartmentsAsTree", description = "부서 트리 목록 조회")
-    @Parameter(name = "q", description = "부서 목록 조회 조건 (예: {\"deptNm\":\"팀\"})", `in` = ParameterIn.QUERY, schema = Schema(type = "string"))
+    @Parameter(name = "q", description = "부서 목록 조회 조건 (예: deptNm=팀)", `in` = ParameterIn.QUERY, schema = Schema(type = "string"))
     @Parameter(name = "sort", description = "정렬 (예: sortOrder,asc)", `in` = ParameterIn.QUERY, schema = Schema(type = "string"))
     suspend fun findAllDepartmentsAsTree(
         @SearchDtoParam @Parameter(hidden = true) param: DepartmentSearchParam,
@@ -50,7 +47,7 @@ class DepartmentController(
 
     @GetMapping("/search")
     @Operation(summary = "searchDepartmentsAsList", description = "부서 목록 리스트 조회")
-    @Parameter(name = "q", description = "부서 목록 조회 조건 (예: {\"deptNm\":\"팀\"})", `in` = ParameterIn.QUERY, schema = Schema(type = "string"))
+    @Parameter(name = "q", description = "부서 목록 조회 조건 (예: deptNm=팀)", `in` = ParameterIn.QUERY, schema = Schema(type = "string"))
     @Parameter(name = "sort", description = "정렬 (예: sortOrder,asc)", `in` = ParameterIn.QUERY, schema = Schema(type = "string"))
     fun searchDepartmentsAsList(
         @SearchDtoParam @Parameter(hidden = true) param: DepartmentSearchParam,
