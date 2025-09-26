@@ -28,7 +28,7 @@ class User(
     emplDivCd: String,
     userStat: String,
     pswd: String?,
-    pswdChngDt: LocalDateTime?,
+    pswdChngDtime: LocalDateTime?,
     pswdIntlYn: Char,
     loginFailNum: Int,
     lastLoginDtime: LocalDateTime?,
@@ -112,8 +112,8 @@ class User(
     var pswd: String? = pswd
         private set
 
-    @Column("pswd_chng_dt")
-    var pswdChngDt: LocalDateTime? = pswdChngDt
+    @Column("pswd_chng_dtime")
+    var pswdChngDtime: LocalDateTime? = pswdChngDtime
         private set
 
     @Column("pswd_intl_yn")

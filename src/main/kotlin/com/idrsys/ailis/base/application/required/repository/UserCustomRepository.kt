@@ -4,6 +4,7 @@ import com.idrsys.ailis.base.application.dto.request.UserSearchParam
 import com.idrsys.ailis.base.application.dto.response.UserResponse
 import com.idrsys.ailis.base.domain.model.User
 import kotlinx.coroutines.flow.Flow
+import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 
 interface UserCustomRepository {
@@ -16,7 +17,7 @@ interface UserCustomRepository {
 
     fun findByUserNm(userNm: String): Flow<User>
 
-    fun findByDeptCd(deptCd: String, pageable: Pageable): Flow<User>
+    suspend fun findPageByDeptCd(deptCd: String, pageable: Pageable): Page<User>
 
     fun findByEmailAddr(emailAddr: String): Flow<User>
 
