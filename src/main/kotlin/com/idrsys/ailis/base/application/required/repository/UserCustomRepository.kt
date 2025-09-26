@@ -19,8 +19,6 @@ interface UserCustomRepository {
 
     suspend fun findPageByDeptCd(deptCd: String, pageable: Pageable): Page<User>
 
-    suspend fun findPageByDeptCdIn(deptCd: List<String>, pageable: Pageable): Page<User>
-
     fun findByEmailAddr(emailAddr: String): Flow<User>
 
     suspend fun existsByUserId(userId: String): Boolean

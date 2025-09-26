@@ -3,12 +3,16 @@ package com.idrsys.ailis.base.application.service
 import com.idrsys.ailis.base.application.dto.request.DepartmentRegisterCommand
 import com.idrsys.ailis.base.application.dto.request.DepartmentSearchParam
 import com.idrsys.ailis.base.application.dto.request.DepartmentUpdateCommand
-import com.idrsys.ailis.base.application.dto.response.*
-import com.idrsys.ailis.base.application.required.repository.DepartmentCustomRepository
-import com.idrsys.ailis.base.application.required.repository.UserCustomRepository
+import com.idrsys.ailis.base.application.dto.response.DepartmentDetailResponse
+import com.idrsys.ailis.base.application.dto.response.DepartmentListResponse
+import com.idrsys.ailis.base.application.dto.response.DepartmentResponse
+import com.idrsys.ailis.base.application.dto.response.DepartmentTreeResponse
+import com.idrsys.ailis.base.application.dto.response.UserResponse
 import com.idrsys.ailis.base.application.usecase.DepartmentUseCase
 import com.idrsys.ailis.base.domain.model.Department
 import com.idrsys.common.kor2dbc.vo.YNEnum
+import com.idrsys.ailis.base.application.required.repository.DepartmentCustomRepository
+import com.idrsys.ailis.base.application.required.repository.UserCustomRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.asFlow
 import kotlinx.coroutines.flow.map
@@ -85,7 +89,7 @@ class DepartmentService(
             )
         }
     }
-
+    
     override suspend fun registerDepartment(command: DepartmentRegisterCommand, creator: String): Department {
         if (departmentRepository.existsById(command.deptCd)) {
             throw IllegalArgumentException("이미 존재하는 부서 ID입니다: ${command.deptCd}")
@@ -168,12 +172,7 @@ class DepartmentService(
     }
 
     override suspend fun getUsersByDepartment(departmentId: String, pageable: Pageable): Page<UserResponse> {
-        val descendantIds = departmentRepository.findDescendants(departmentId)
-            .map { it.deptCd }
-            .toList()
-
-        val userPage = userRepository.findPageByDeptCdIn(descendantIds, pageable)
-
+        val userPage = userRepository.findPageByDeptCd(departmentId, pageable)
         return userPage.map { user ->
             UserResponse(
                 userId = user.userId,
