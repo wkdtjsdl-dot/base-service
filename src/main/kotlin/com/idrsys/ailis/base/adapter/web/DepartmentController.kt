@@ -1,14 +1,20 @@
 package com.idrsys.ailis.base.adapter.web
 
+import com.idrsys.ailis.base.application.dto.request.DepartmentSearchParam
 import com.idrsys.ailis.base.application.dto.request.DepartmentUpdateCommand
 import com.idrsys.ailis.base.application.dto.response.DepartmentDetailResponse
 import com.idrsys.ailis.base.shared.vo.AuthenticationAdmin
-import com.idrsys.ailis.base.application.dto.response.DepartmentResponse
 import com.idrsys.ailis.base.application.usecase.DepartmentUseCase
+import com.idrsys.web.annotation.SearchDtoParam
+import io.swagger.v3.oas.annotations.enums.ParameterIn
+import io.swagger.v3.oas.annotations.media.Schema
 import kotlinx.coroutines.flow.Flow
+import org.springframework.data.domain.Sort
+import org.springframework.data.domain.Sort.Direction
+import org.springframework.data.web.SortDefault
 import org.springframework.web.bind.annotation.*
 import com.idrsys.ailis.base.application.dto.request.DepartmentRegisterCommand
-import com.idrsys.ailis.base.application.dto.response.DepartmentTreeNode
+import com.idrsys.ailis.base.application.dto.response.DepartmentTreeResponse
 import com.idrsys.ailis.base.domain.model.Department
 import com.idrsys.web.annotation.JwtAuthorization
 import io.swagger.v3.oas.annotations.Operation
@@ -19,7 +25,6 @@ import org.springframework.web.bind.annotation.RequestBody
 import org.springframework.web.bind.annotation.ResponseStatus
 
 import com.idrsys.ailis.base.application.dto.response.UserResponse
-import kotlinx.coroutines.flow.toList
 
 import org.springframework.data.domain.Pageable
 import org.springframework.data.web.PageableDefault
@@ -33,9 +38,13 @@ class DepartmentController(
 
     @GetMapping
     @Operation(summary = "findAllDepartments", description = "부서 목록 조회")
+    @Parameter(name = "q", description = "부서 목록 조회 조건 (예: {\"deptNm\":\"팀\"})", `in` = ParameterIn.QUERY, schema = Schema(type = "string"))
+    @Parameter(name = "sort", description = "정렬 (예: sortOrder,asc)", `in` = ParameterIn.QUERY, schema = Schema(type = "string"))
     suspend fun findAllDepartments(
-    ): List<DepartmentTreeNode> {
-        return departmentUseCase.findAllAsTree()
+        @SearchDtoParam @Parameter(hidden = true) param: DepartmentSearchParam,
+        @SortDefault(sort = ["deptLvl", "sortOrder"], direction = Direction.ASC) pageable: Pageable
+    ): List<DepartmentTreeResponse> {
+        return departmentUseCase.findAllAsTree(param, pageable.sort)
     }
 
     @GetMapping("/{departmentId}")

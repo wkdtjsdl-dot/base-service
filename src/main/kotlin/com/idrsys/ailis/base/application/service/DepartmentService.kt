@@ -1,10 +1,11 @@
 package com.idrsys.ailis.base.application.service
 
 import com.idrsys.ailis.base.application.dto.request.DepartmentRegisterCommand
+import com.idrsys.ailis.base.application.dto.request.DepartmentSearchParam
 import com.idrsys.ailis.base.application.dto.request.DepartmentUpdateCommand
 import com.idrsys.ailis.base.application.dto.response.DepartmentDetailResponse
 import com.idrsys.ailis.base.application.dto.response.DepartmentResponse
-import com.idrsys.ailis.base.application.dto.response.DepartmentTreeNode
+import com.idrsys.ailis.base.application.dto.response.DepartmentTreeResponse
 import com.idrsys.ailis.base.application.dto.response.UserResponse
 import com.idrsys.ailis.base.application.usecase.DepartmentUseCase
 import com.idrsys.ailis.base.domain.model.Department
@@ -15,10 +16,10 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.asFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.toList
+import org.springframework.data.domain.Pageable
+import org.springframework.data.domain.Sort
 import org.springframework.stereotype.Service
 import java.time.LocalDateTime
-
-import org.springframework.data.domain.Pageable
 
 @Service
 class DepartmentService(
@@ -55,37 +56,19 @@ class DepartmentService(
             }
     }
 
-    override suspend fun findAllAsTree(): List<DepartmentTreeNode> {
-        val departments = departmentRepository.findAll().toList()
+    override suspend fun findAllAsTree(param: DepartmentSearchParam, sort: Sort): List<DepartmentTreeResponse> {
+        val departments = departmentRepository.findForTree(param, sort).toList()
         val departmentsByParent = departments.groupBy { it.upDeptCd }
 
-        fun buildTree(parentId: String?): List<DepartmentTreeNode> {
+        fun buildTree(parentId: String?): List<DepartmentTreeResponse> {
             val children = departmentsByParent[parentId] ?: return emptyList()
             return children.map { dept ->
-                DepartmentTreeNode(
-                    key = dept.deptCd,
-                    label = dept.deptNm,
-                    data = DepartmentDetailResponse(
-                        deptCd = dept.deptCd,
-                        upDeptCd = dept.upDeptCd,
-                        deptNm = dept.deptNm,
-                        deptAbbrNm = dept.deptAbbrNm,
-                        deptEngNm = dept.deptEngNm,
-                        deptEngAbbrNm = dept.deptEngAbbrNm,
-                        deptLvl = dept.deptLvl,
-                        sortOrder = dept.sortOrder,
-                        deptheadId = dept.deptheadId,
-                        deptTypeCd = dept.deptTypeCd,
-                        locDivCd = dept.locDivCd,
-                        deptOpenDt = dept.deptOpenDt,
-                        deptCloseDt = dept.deptCloseDt,
-                        telNo = dept.telNo,
-                        faxNo = dept.faxNo,
-                        zipcd = dept.zipcd,
-                        addr1 = dept.addr1,
-                        addr2 = dept.addr2,
-                        useYn = dept.useYn
-                    ),
+                DepartmentTreeResponse(
+                    deptCd = dept.deptCd,
+                    deptNm = dept.deptNm,
+                    useYn = dept.useYn,
+                    sortOrder = dept.sortOrder,
+                    deptLvl = dept.deptLvl,
                     children = buildTree(dept.deptCd)
                 )
             }
