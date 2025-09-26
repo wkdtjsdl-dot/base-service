@@ -17,4 +17,6 @@ interface DepartmentCustomRepository {
     fun findAll(): Flow<Department>
 
     fun findForTree(param: DepartmentSearchParam, sort: Sort): Flow<Department>
+
+    fun findBy(param: DepartmentSearchParam, sort: Sort): Flow<Department>
 }

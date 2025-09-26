@@ -53,7 +53,7 @@ class UserService(
             emplDivCd = command.emplDivCd,
             userStat = command.userStat,
             pswd = passwordEncoder.encode(command.pswd),
-            pswdChngDt = null,
+            pswdChngDtime = null,
             pswdIntlYn = 'N',
             loginFailNum = 0,
             lastLoginDtime = null,

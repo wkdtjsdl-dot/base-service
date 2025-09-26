@@ -4,6 +4,7 @@ import com.idrsys.ailis.base.application.dto.request.DepartmentRegisterCommand
 import com.idrsys.ailis.base.application.dto.request.DepartmentSearchParam
 import com.idrsys.ailis.base.application.dto.request.DepartmentUpdateCommand
 import com.idrsys.ailis.base.application.dto.response.DepartmentDetailResponse
+import com.idrsys.ailis.base.application.dto.response.DepartmentListResponse
 import com.idrsys.ailis.base.application.dto.response.DepartmentResponse
 import com.idrsys.ailis.base.application.dto.response.DepartmentTreeResponse
 import com.idrsys.ailis.base.application.dto.response.UserResponse
@@ -16,6 +17,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.asFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.toList
+import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.data.domain.Sort
 import org.springframework.stereotype.Service
@@ -75,6 +77,17 @@ class DepartmentService(
         }
 
         return buildTree(null)
+    }
+
+    override fun searchDepartments(param: DepartmentSearchParam, sort: Sort): Flow<DepartmentListResponse> {
+        return departmentRepository.findBy(param, sort).map { dept ->
+            DepartmentListResponse(
+                deptCd = dept.deptCd,
+                deptNm = dept.deptNm,
+                deptHeadNm = null, // TODO: 부서장 이름 추후 구현
+                useYn = dept.useYn
+            )
+        }
     }
     
     override suspend fun registerDepartment(command: DepartmentRegisterCommand, creator: String): Department {
@@ -143,7 +156,7 @@ class DepartmentService(
             telNo = department.telNo,
             faxNo = department.faxNo,
             zipcd = department.zipcd,
-addr1 = department.addr1,
+            addr1 = department.addr1,
             addr2 = department.addr2,
             useYn = department.useYn
         )
@@ -158,8 +171,9 @@ addr1 = department.addr1,
         departmentRepository.save(department)
     }
 
-    override suspend fun getUsersByDepartment(departmentId: String, pageable: Pageable): Flow<UserResponse> {
-        return userRepository.findByDeptCd(departmentId, pageable).map { user ->
+    override suspend fun getUsersByDepartment(departmentId: String, pageable: Pageable): Page<UserResponse> {
+        val userPage = userRepository.findPageByDeptCd(departmentId, pageable)
+        return userPage.map { user ->
             UserResponse(
                 userId = user.userId,
                 userNm = user.userNm,
