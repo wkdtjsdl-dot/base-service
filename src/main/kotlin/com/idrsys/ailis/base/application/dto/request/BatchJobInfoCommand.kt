@@ -7,6 +7,6 @@ data class BatchJobInfoCreateCommand(
     val jobId: String?,
     val batchTypeCd: String,
     val runSche: String?,
-    val chargeId: String?,
+    val picId: String?,
     val dupRunYn: String = "Y"
 )

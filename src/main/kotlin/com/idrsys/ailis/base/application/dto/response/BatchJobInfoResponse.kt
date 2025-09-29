@@ -11,7 +11,7 @@ data class BatchJobInfoResponse(
     val jobId: String?,
     val batchTypeCd: String,
     val runSche: String?,
-    val chargeId: String?,
+    val picId: String?,
     val dupRunYn: String,
     val useYn: YNEnum,
     val creator: String,

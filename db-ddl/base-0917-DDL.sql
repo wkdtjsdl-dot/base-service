@@ -385,7 +385,7 @@ CREATE TABLE base_scm.csy_batch_job_info (
     job_id         VARCHAR(50)   NULL,
     batch_type_cd  VARCHAR(50)   NOT NULL,
     run_sche       VARCHAR(1000) NULL,
-    charge_id      VARCHAR(50)   NULL,
+    pic_id         VARCHAR(50)   NULL,
     dup_run_yn     CHAR(1)       NOT NULL DEFAULT 'Y',
     use_yn         CHAR(1)       NOT NULL DEFAULT 'Y',
     creator        VARCHAR(50)   NOT NULL,
@@ -402,7 +402,7 @@ COMMENT ON COLUMN base_scm.csy_batch_job_info.batch_job_desc IS '배치작업설
 COMMENT ON COLUMN base_scm.csy_batch_job_info.job_id IS '작업아이디';
 COMMENT ON COLUMN base_scm.csy_batch_job_info.batch_type_cd IS '배치유형코드';
 COMMENT ON COLUMN base_scm.csy_batch_job_info.run_sche IS '실행스케줄';
-COMMENT ON COLUMN base_scm.csy_batch_job_info.charge_id IS '담당자아이디';
+COMMENT ON COLUMN base_scm.csy_batch_job_info.pic_id IS '담당자아이디';
 COMMENT ON COLUMN base_scm.csy_batch_job_info.dup_run_yn IS '중복실행여부';
 COMMENT ON COLUMN base_scm.csy_batch_job_info.use_yn IS '사용여부';
 COMMENT ON COLUMN base_scm.csy_batch_job_info.creator IS '생성자';
@@ -504,8 +504,9 @@ CREATE TABLE base_scm.csy_action_log (
     menu_id         BIGINT,             -- 메뉴아이디
     program_id      BIGINT,             -- 프로그램아이디
     program_path    VARCHAR(500),       -- 프로그램경로
-    api_url         VARCHAR(1000),      -- APIURL
-    req_param       VARCHAR(4000),      -- 요청파라미터
+    api_url         VARCHAR(1000),      -- API-URL
+    api_method      VARCHAR(50),        -- API-METHOD
+    req_param       VARCHAR(4000),      -- 요청(GET)파라미터
     access_ip_addr  VARCHAR(50),        -- 접근아이피주소
     access_mac_addr VARCHAR(50),        -- 접근MAC주소
     evnt_cont       VARCHAR(200),       -- 이벤트내용
@@ -519,8 +520,9 @@ COMMENT ON COLUMN base_scm.csy_action_log.action_log_id IS '활동로그아이�
 COMMENT ON COLUMN base_scm.csy_action_log.menu_id IS '메뉴아이디';
 COMMENT ON COLUMN base_scm.csy_action_log.program_id IS '프로그램아이디';
 COMMENT ON COLUMN base_scm.csy_action_log.program_path IS '프로그램경로';
-COMMENT ON COLUMN base_scm.csy_action_log.api_url IS 'APIURL';
-COMMENT ON COLUMN base_scm.csy_action_log.req_param IS '요청파라미터';
+COMMENT ON COLUMN base_scm.csy_action_log.api_url IS 'API-URL';
+COMMENT ON COLUMN base_scm.csy_action_log.api_method IS 'API-METHOD';
+COMMENT ON COLUMN base_scm.csy_action_log.req_param IS '요청(GET)파라미터';
 COMMENT ON COLUMN base_scm.csy_action_log.access_ip_addr IS '접근아이피주소';
 COMMENT ON COLUMN base_scm.csy_action_log.access_mac_addr IS '접근MAC주소';
 COMMENT ON COLUMN base_scm.csy_action_log.evnt_cont IS '이벤트내용';
