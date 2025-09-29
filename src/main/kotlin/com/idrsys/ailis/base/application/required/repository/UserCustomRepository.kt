@@ -17,7 +17,7 @@ interface UserCustomRepository {
 
     fun findByUserNm(userNm: String): Flow<User>
 
-    suspend fun findPageByDeptCd(deptCd: String, pageable: Pageable): Page<User>
+    suspend fun findPageByDeptCd(deptCds: List<String>, pageable: Pageable): Page<User>
 
     fun findByEmailAddr(emailAddr: String): Flow<User>
 

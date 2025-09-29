@@ -53,8 +53,8 @@ class UserRepositoryImpl(
             .asFlow()
     }
 
-    override suspend fun findPageByDeptCd(deptCd: String, pageable: Pageable): Page<User> {
-        val conditions = CCO_USER.DEPT_CD.eq(deptCd)
+    override suspend fun findPageByDeptCd(deptCds: List<String>, pageable: Pageable): Page<User> {
+        val conditions = CCO_USER.DEPT_CD.`in`(deptCds)
 
         val contentQuery = dslContext.selectFrom(CCO_USER)
             .where(conditions)
