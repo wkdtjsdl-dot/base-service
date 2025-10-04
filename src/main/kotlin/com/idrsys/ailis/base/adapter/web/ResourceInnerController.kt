@@ -1,6 +1,6 @@
 package com.idrsys.ailis.base.adapter.web
 
-import com.idrsys.ailis.base.application.dto.response.ResourceAuthorityResponse
+import com.idrsys.ailis.base.application.dto.response.ResourceResponse
 import com.idrsys.ailis.base.application.usecase.ResourceQueryUseCase
 import io.swagger.v3.oas.annotations.Operation
 import io.swagger.v3.oas.annotations.tags.Tag
@@ -21,7 +21,7 @@ class ResourceInnerController(
     @Operation(summary = "getResourceAuthorities", description = "리소스 권한 조회")
     fun getResourceAuthorities(
         @RequestParam resourceType: String
-    ): Flow<ResourceAuthorityResponse> {
+    ): Flow<ResourceResponse> {
         return resourceQueryUseCase.getResourceAuthorities(resourceType)
     }
 }

@@ -1,6 +1,6 @@
 package com.idrsys.ailis.base.adapter.repository
 
-import com.idrsys.ailis.base.application.dto.request.DepartmentSearchParam
+import com.idrsys.ailis.base.application.dto.request.department.DepartmentSearchParam
 import com.idrsys.ailis.base.domain.model.Department
 import com.idrsys.common.kor2dbc.vo.YNEnum
 import com.idrsys.ailis.base.application.required.repository.DepartmentCustomRepository

@@ -1,6 +1,6 @@
 package com.idrsys.ailis.base.adapter.web
 
-import com.idrsys.ailis.base.application.dto.request.AdminLoginLogCommand
+import com.idrsys.ailis.base.application.dto.request.user.AdminLoginLogCommand
 import com.idrsys.ailis.base.application.dto.response.AdminInfoResponse
 import com.idrsys.ailis.base.application.dto.response.UserDetailsResponse
 import com.idrsys.ailis.base.application.usecase.AdminLoginLogUseCase

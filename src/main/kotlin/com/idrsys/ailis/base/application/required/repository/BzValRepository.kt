@@ -1,6 +1,6 @@
 package com.idrsys.ailis.base.application.required.repository
 
-import com.idrsys.ailis.base.application.dto.request.BzValSearchParam
+import com.idrsys.ailis.base.application.dto.request.bzval.BzValSearchParam
 import com.idrsys.ailis.base.application.dto.response.BzValResponse
 import com.idrsys.ailis.base.domain.model.BzVal
 import kotlinx.coroutines.flow.Flow

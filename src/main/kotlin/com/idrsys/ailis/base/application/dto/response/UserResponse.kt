@@ -1,6 +1,7 @@
 package com.idrsys.ailis.base.application.dto.response
 
 import com.idrsys.common.kor2dbc.vo.YNEnum
+import org.springframework.data.domain.Page
 import java.time.LocalDate
 import java.time.LocalDateTime
 
@@ -28,4 +29,46 @@ data class UserResponse(
     val remark: String?,
     val loginPossYn: Char,
     val useYn: YNEnum,
+)
+
+data class UserListResponse(
+    val users: List<UserResponse>,
+    val totalElements: Long,
+    val totalPages: Int,
+    val number: Int,
+    val size: Int,
+    val hasNext: Boolean,
+    val hasPrevious: Boolean
+) {
+    companion object {
+        fun from(page: Page<UserResponse>): UserListResponse {
+            return UserListResponse(
+                users = page.content,
+                totalElements = page.totalElements,
+                totalPages = page.totalPages,
+                number = page.number,
+                size = page.size,
+                hasNext = page.hasNext(),
+                hasPrevious = page.hasPrevious()
+            )
+        }
+    }
+}
+
+data class UserDetailsResponse(
+    val adminId: String,
+    val email: String?,
+    val passwd: String,
+    val accountStateCd: String,
+    val roleCodes: List<String> = emptyList(),
+    val authorities: List<String>,
+    val enabled: Boolean
+)
+
+data class AdminInfoResponse(
+    val adminId: String,
+    val email: String?,
+    val adminName: String,
+    val deptCd: String?,
+    val deptNm: String?
 )

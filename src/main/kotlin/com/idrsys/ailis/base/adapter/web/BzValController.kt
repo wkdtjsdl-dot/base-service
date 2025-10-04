@@ -1,8 +1,8 @@
 package com.idrsys.ailis.base.adapter.web
 
-import com.idrsys.ailis.base.application.dto.request.BzValCreateCommand
-import com.idrsys.ailis.base.application.dto.request.BzValSearchParam
-import com.idrsys.ailis.base.application.dto.request.BzValUpdateCommand
+import com.idrsys.ailis.base.application.dto.request.bzval.BzValCreateCommand
+import com.idrsys.ailis.base.application.dto.request.bzval.BzValSearchParam
+import com.idrsys.ailis.base.application.dto.request.bzval.BzValUpdateCommand
 import com.idrsys.ailis.base.application.dto.response.BzValResponse
 import com.idrsys.ailis.base.application.usecase.BzValUseCase
 import com.idrsys.ailis.base.domain.model.BzVal
@@ -15,9 +15,7 @@ import io.swagger.v3.oas.annotations.enums.ParameterIn
 import io.swagger.v3.oas.annotations.media.Schema
 import io.swagger.v3.oas.annotations.tags.Tag
 import kotlinx.coroutines.flow.Flow
-import org.springframework.data.domain.PageRequest
 import org.springframework.data.domain.Pageable
-import org.springframework.data.domain.Sort
 import org.springframework.data.web.PageableDefault
 import org.springframework.http.HttpStatus
 import org.springframework.web.bind.annotation.*

@@ -1,9 +1,10 @@
 package com.idrsys.ailis.base.application.usecase
 
-import com.idrsys.ailis.base.application.dto.request.DepartmentSearchParam
-import com.idrsys.ailis.base.application.dto.request.DepartmentRegisterCommand
+import com.idrsys.ailis.base.application.dto.request.department.DepartmentSearchParam
+import com.idrsys.ailis.base.application.dto.request.department.DepartmentRegisterCommand
 import com.idrsys.ailis.base.application.dto.request.DepartmentUpdateCommand
 import com.idrsys.ailis.base.application.dto.response.*
+import com.idrsys.ailis.base.application.dto.response.UserResponse
 import com.idrsys.ailis.base.domain.model.Department
 import kotlinx.coroutines.flow.Flow
 import org.springframework.data.domain.Page

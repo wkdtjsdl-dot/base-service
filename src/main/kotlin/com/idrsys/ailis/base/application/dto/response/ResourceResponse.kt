@@ -1,9 +1,8 @@
 package com.idrsys.ailis.base.application.dto.response
 
-import com.fasterxml.jackson.annotation.JsonProperty
 import com.idrsys.ailis.base.domain.enums.ResourceMethodEnum
 
-data class ResourceAuthorityResponse(
+data class ResourceResponse(
     val resourceUrl: String,
     val method: ResourceMethodEnum?,
     val depth: Int,

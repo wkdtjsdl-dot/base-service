@@ -1,6 +1,6 @@
 package com.idrsys.ailis.base.application.required.repository
 
-import com.idrsys.ailis.base.application.dto.request.UserSearchParam
+import com.idrsys.ailis.base.application.dto.request.user.UserSearchParam
 import com.idrsys.ailis.base.application.dto.response.UserResponse
 import com.idrsys.ailis.base.domain.model.User
 import kotlinx.coroutines.flow.Flow

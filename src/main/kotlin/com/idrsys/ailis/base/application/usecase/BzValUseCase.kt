@@ -1,7 +1,7 @@
 package com.idrsys.ailis.base.application.usecase
 
 import com.idrsys.ailis.base.application.dto.request.BzValCreateCommand
-import com.idrsys.ailis.base.application.dto.request.BzValSearchParam
+import com.idrsys.ailis.base.application.dto.request.bzval.BzValSearchParam
 import com.idrsys.ailis.base.application.dto.request.BzValUpdateCommand
 import com.idrsys.ailis.base.application.dto.response.BzValResponse
 import com.idrsys.ailis.base.domain.model.BzVal

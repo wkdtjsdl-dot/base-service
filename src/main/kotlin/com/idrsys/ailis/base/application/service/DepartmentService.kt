@@ -1,7 +1,7 @@
 package com.idrsys.ailis.base.application.service
 
-import com.idrsys.ailis.base.application.dto.request.DepartmentRegisterCommand
-import com.idrsys.ailis.base.application.dto.request.DepartmentSearchParam
+import com.idrsys.ailis.base.application.dto.request.department.DepartmentRegisterCommand
+import com.idrsys.ailis.base.application.dto.request.department.DepartmentSearchParam
 import com.idrsys.ailis.base.application.dto.request.DepartmentUpdateCommand
 import com.idrsys.ailis.base.application.dto.response.DepartmentDetailResponse
 import com.idrsys.ailis.base.application.dto.response.DepartmentListResponse
@@ -89,7 +89,7 @@ class DepartmentService(
             )
         }
     }
-    
+
     override suspend fun registerDepartment(command: DepartmentRegisterCommand, creator: String): Department {
         if (departmentRepository.existsById(command.deptCd)) {
             throw IllegalArgumentException("이미 존재하는 부서 ID입니다: ${command.deptCd}")

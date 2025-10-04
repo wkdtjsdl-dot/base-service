@@ -1,4 +1,4 @@
-package com.idrsys.ailis.base.application.dto.request
+package com.idrsys.ailis.base.application.dto.request.department
 
 import java.time.LocalDate
 

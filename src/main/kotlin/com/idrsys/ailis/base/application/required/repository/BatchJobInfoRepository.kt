@@ -1,6 +1,6 @@
 package com.idrsys.ailis.base.application.required.repository
 
-import com.idrsys.ailis.base.application.dto.request.BatchJobInfoSearchParam
+import com.idrsys.ailis.base.application.dto.request.batchjob.BatchJobInfoSearchParam
 import com.idrsys.ailis.base.domain.model.BatchJobInfo
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable

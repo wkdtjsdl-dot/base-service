@@ -1,4 +1,4 @@
-package com.idrsys.ailis.base.application.dto.request
+package com.idrsys.ailis.base.application.dto.request.department
 
 import com.idrsys.common.kor2dbc.vo.YNEnum
 

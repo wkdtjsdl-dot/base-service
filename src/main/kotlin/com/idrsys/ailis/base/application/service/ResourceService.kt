@@ -1,7 +1,7 @@
 package com.idrsys.ailis.base.application.service
 
 import com.idrsys.ailis.base.application.dto.request.ResourceCreateCommand
-import com.idrsys.ailis.base.application.dto.response.ResourceAuthorityResponse
+import com.idrsys.ailis.base.application.dto.response.ResourceResponse
 import com.idrsys.ailis.base.application.usecase.ResourceCreateUseCase
 import com.idrsys.ailis.base.application.usecase.ResourceQueryUseCase
 import com.idrsys.ailis.base.domain.enums.ResourceMethodEnum
@@ -22,10 +22,10 @@ class ResourceService(
     private val resourceMapper: ResourceMapper,
 ) : ResourceQueryUseCase, ResourceCreateUseCase {
 
-    override fun getResourceAuthorities(resourceType: String): Flow<ResourceAuthorityResponse> {
+    override fun getResourceAuthorities(resourceType: String): Flow<ResourceResponse> {
         return resourceRepository.findResourceAuthoritiesWithConditions(resourceType)
             .map { resource ->
-                ResourceAuthorityResponse(
+                ResourceResponse(
                     resourceUrl = resource.path,
                     method = resource.method?.let { ResourceMethodEnum.valueOf(it.uppercase()) },
                     depth = resource.depth,

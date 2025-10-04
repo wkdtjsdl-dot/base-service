@@ -1,10 +1,9 @@
 package com.idrsys.ailis.base.application.required.repository
 
-import com.idrsys.ailis.base.application.dto.request.DepartmentSearchParam
+import com.idrsys.ailis.base.application.dto.request.department.DepartmentSearchParam
 import com.idrsys.ailis.base.domain.model.Department
 import kotlinx.coroutines.flow.Flow
 import org.springframework.data.domain.Sort
-import reactor.core.publisher.Mono
 
 interface DepartmentCustomRepository {
 

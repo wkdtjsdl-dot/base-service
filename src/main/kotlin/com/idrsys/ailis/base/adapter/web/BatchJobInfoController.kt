@@ -1,7 +1,7 @@
 package com.idrsys.ailis.base.adapter.web
 
-import com.idrsys.ailis.base.application.dto.request.BatchJobInfoCreateCommand
-import com.idrsys.ailis.base.application.dto.request.BatchJobInfoSearchParam
+import com.idrsys.ailis.base.application.dto.request.batchjob.BatchJobInfoCreateCommand
+import com.idrsys.ailis.base.application.dto.request.batchjob.BatchJobInfoSearchParam
 import com.idrsys.ailis.base.application.dto.response.BatchJobInfoResponse
 import com.idrsys.ailis.base.application.usecase.BatchJobInfoCreateUseCase
 import com.idrsys.ailis.base.application.usecase.BatchJobInfoQueryUseCase
@@ -14,11 +14,8 @@ import io.swagger.v3.oas.annotations.Parameter
 import io.swagger.v3.oas.annotations.enums.ParameterIn
 import io.swagger.v3.oas.annotations.media.Schema
 import io.swagger.v3.oas.annotations.tags.Tag
-import kotlinx.coroutines.flow.Flow
 import org.springframework.data.domain.Page
-import org.springframework.data.domain.PageRequest
 import org.springframework.data.domain.Pageable
-import org.springframework.data.domain.Sort
 import org.springframework.data.web.PageableDefault
 import org.springframework.http.HttpStatus
 import org.springframework.web.bind.annotation.*

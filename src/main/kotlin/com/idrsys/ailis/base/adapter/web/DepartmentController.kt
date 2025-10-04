@@ -1,6 +1,6 @@
 package com.idrsys.ailis.base.adapter.web
 
-import com.idrsys.ailis.base.application.dto.request.DepartmentSearchParam
+import com.idrsys.ailis.base.application.dto.request.department.DepartmentSearchParam
 import com.idrsys.ailis.base.application.dto.request.DepartmentUpdateCommand
 import com.idrsys.ailis.base.application.dto.response.DepartmentDetailResponse
 import com.idrsys.ailis.base.shared.vo.AuthenticationAdmin
@@ -11,7 +11,7 @@ import kotlinx.coroutines.flow.Flow
 import org.springframework.data.domain.Sort.Direction
 import org.springframework.data.web.SortDefault
 import org.springframework.web.bind.annotation.*
-import com.idrsys.ailis.base.application.dto.request.DepartmentRegisterCommand
+import com.idrsys.ailis.base.application.dto.request.department.DepartmentRegisterCommand
 import com.idrsys.ailis.base.application.dto.response.DepartmentListResponse
 import com.idrsys.ailis.base.application.dto.response.DepartmentTreeResponse
 import com.idrsys.ailis.base.domain.model.Department

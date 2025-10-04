@@ -1,6 +1,6 @@
 package com.idrsys.ailis.base.adapter.repository
 
-import com.idrsys.ailis.base.application.dto.request.BatchJobInfoSearchParam
+import com.idrsys.ailis.base.application.dto.request.batchjob.BatchJobInfoSearchParam
 import com.idrsys.ailis.base.domain.model.BatchJobInfo
 import com.idrsys.ailis.base.application.required.repository.BatchJobInfoRepository
 import com.idrsys.common.kor2dbc.vo.YNEnum

@@ -1,7 +1,7 @@
 package com.idrsys.ailis.base.application.service
 
-import com.idrsys.ailis.base.application.dto.request.BatchJobInfoCreateCommand
-import com.idrsys.ailis.base.application.dto.request.BatchJobInfoSearchParam
+import com.idrsys.ailis.base.application.dto.request.batchjob.BatchJobInfoCreateCommand
+import com.idrsys.ailis.base.application.dto.request.batchjob.BatchJobInfoSearchParam
 import com.idrsys.ailis.base.application.dto.response.BatchJobInfoResponse
 import com.idrsys.ailis.base.application.usecase.BatchJobInfoCreateUseCase
 import com.idrsys.ailis.base.application.usecase.BatchJobInfoQueryUseCase
