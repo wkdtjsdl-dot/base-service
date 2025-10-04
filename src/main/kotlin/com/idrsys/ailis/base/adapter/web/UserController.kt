@@ -1,6 +1,6 @@
 package com.idrsys.ailis.base.adapter.web
 
-import com.idrsys.ailis.base.application.dto.request.UserRegisterCommand
+import com.idrsys.ailis.base.application.dto.request.user.UserRegisterCommand
 import com.idrsys.ailis.base.application.dto.request.user.UserSearchParam
 import com.idrsys.ailis.base.application.dto.response.UserResponse
 import com.idrsys.ailis.base.application.usecase.UserUseCase

@@ -1,6 +1,6 @@
 package com.idrsys.ailis.base.application.service
 
-import com.idrsys.ailis.base.application.dto.request.AdminLoginLogCommand
+import com.idrsys.ailis.base.application.dto.request.user.AdminLoginLogCommand
 import com.idrsys.ailis.base.application.usecase.AdminLoginLogUseCase
 import com.idrsys.ailis.base.domain.model.LoginLog
 import com.idrsys.ailis.base.application.required.repository.LoginLogCustomRepository
