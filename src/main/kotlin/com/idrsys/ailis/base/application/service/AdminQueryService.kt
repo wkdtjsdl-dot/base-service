@@ -30,7 +30,9 @@ class AdminQueryService(
             adminId = user.userId,
             email = user.emailAddr,
             passwd = user.pswd ?: "",
-            accountStateCd = user.userStat,
+            userStat = user.userStat,
+            loginFailNum = user.loginFailNum ?: 0,
+            loginPossYn = user.loginPossYn,
             roleCodes = roleCodes,
             authorities = authorities,
             enabled = user.useYn == YNEnum.Y

@@ -1,5 +1,6 @@
 package com.idrsys.ailis.base.domain.model
 
+import com.idrsys.ailis.base.domain.enums.UserStatEnum
 import com.idrsys.common.kor2dbc.vo.YNEnum
 import org.springframework.data.annotation.Id
 import org.springframework.data.annotation.Transient
@@ -26,7 +27,7 @@ class User(
     offcTelNo: String?,
     offcExtnTelNo: String?,
     emplDivCd: String,
-    userStat: String,
+    userStat: UserStatEnum,
     pswd: String?,
     pswdChngDtime: LocalDateTime?,
     pswdIntlYn: Char,
@@ -37,7 +38,7 @@ class User(
     basicRoleCd: String,
     addRoleLst: String?,
     remark: String?,
-    loginPossYn: Char,
+    loginPossYn: YNEnum,
     useYn: YNEnum,
     creator: String,
     createDtime: LocalDateTime,
@@ -105,7 +106,7 @@ class User(
         private set
 
     @Column("user_stat")
-    var userStat: String = userStat
+    var userStat: UserStatEnum = userStat
         private set
 
     @Column("pswd")
@@ -147,11 +148,11 @@ class User(
     @Column("remark")
     var remark: String? = remark
         private set
-    
+
     @Column("login_poss_yn")
-    var loginPossYn: Char = loginPossYn
+    var loginPossYn: YNEnum = loginPossYn
         private set
-    
+
     @Column("use_yn")
     var useYn: YNEnum = useYn
         private set
@@ -174,7 +175,7 @@ class User(
 
     @Transient
     private var _isNew: Boolean = isNew
-    
+
     override fun getId(): String = userId
 
     override fun isNew(): Boolean = _isNew

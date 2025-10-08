@@ -6,7 +6,7 @@ import io.jsonwebtoken.Claims
 data class AuthenticationAdmin(
     val adminId: String = "",
     val email: String? = null,
-    val accountStateCd: String = "",
+    val userStat: UserStat,
     val roleCodes: List<String> = emptyList(),
     val authorities: List<String> = emptyList(),
 ) : JwtAuthenticationUser {
@@ -14,7 +14,7 @@ data class AuthenticationAdmin(
         this.copy(
             adminId = claims["adminId"].toString(),
             email = claims["email"].toString(),
-            accountStateCd = claims["accountStateCd"]?.toString() ?: "",
+            userStat = claims["userStat"]?.toString() ?: "",
             roleCodes = claims["roleCodes"]?.toString()?.split(",") ?: emptyList(),
             authorities = claims["authorities"]?.toString()?.split(",") ?: emptyList()
         )

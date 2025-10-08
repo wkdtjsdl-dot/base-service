@@ -1,5 +1,6 @@
 package com.idrsys.ailis.base.application.dto.response
 
+import com.idrsys.ailis.base.domain.enums.UserStatEnum
 import com.idrsys.common.kor2dbc.vo.YNEnum
 import org.springframework.data.domain.Page
 import java.time.LocalDate
@@ -59,7 +60,9 @@ data class UserDetailsResponse(
     val adminId: String,
     val email: String?,
     val passwd: String,
-    val accountStateCd: String,
+    val userStat: UserStatEnum,
+    val loginFailNum: Int,
+    val loginPossYn: YNEnum,
     val roleCodes: List<String> = emptyList(),
     val authorities: List<String>,
     val enabled: Boolean
