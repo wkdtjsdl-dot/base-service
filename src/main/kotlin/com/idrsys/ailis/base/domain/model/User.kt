@@ -190,4 +190,13 @@ class User(
         this.updateDtime = LocalDateTime.now()
     }
 
+    fun incrementLoginFailNum() {
+        if (this.loginFailNum < 5)
+            this.loginFailNum += 1
+    }
+
+    fun clearLoginFailNum() {
+        this.loginFailNum = 0
+    }
+
 }

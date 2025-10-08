@@ -10,4 +10,6 @@ import org.springframework.data.domain.Pageable
 interface UserUseCase {
     suspend fun getUserList(searchParam: UserSearchParam, pageable: Pageable): Flow<UserResponse>
     suspend fun registerUser(command: UserRegisterCommand, creator: String): User
+    suspend fun incrementLoginFailNum(adminId: String): User
+    suspend fun clearLoginFailNum(adminId: String): User
 }

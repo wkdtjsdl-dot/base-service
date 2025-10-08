@@ -72,4 +72,18 @@ class UserService(
 
         return userRepository.save(newUser)
     }
+
+    @Transactional(readOnly = false)
+    override suspend fun incrementLoginFailNum(adminId: String): User =
+        userRepository.findById(adminId)?.apply {
+            this.incrementLoginFailNum()
+            userRepository.save(this)
+        } ?: throw IllegalArgumentException("존재하지 않는 사용자 ID입니다: $adminId")
+
+    @Transactional(readOnly = false)
+    override suspend fun clearLoginFailNum(adminId: String): User =
+        userRepository.findById(adminId)?.apply {
+            this.clearLoginFailNum()
+            userRepository.save(this)
+        } ?: throw IllegalArgumentException("존재하지 않는 사용자 ID입니다: $adminId")
 }
