@@ -31,7 +31,7 @@ class AdminQueryService(
             email = user.emailAddr,
             passwd = user.pswd ?: "",
             userStat = user.userStat,
-            loginFailNum = user.loginFailNum ?: 0,
+            loginFailNum = user.loginFailNum,
             loginPossYn = user.loginPossYn,
             roleCodes = roleCodes,
             authorities = authorities,
@@ -45,7 +45,7 @@ class AdminQueryService(
             ?: throw RuntimeException("Admin not found: $adminId")
 
         val authorities = mutableListOf<String>()
-        user.basicRoleCd?.let { authorities.add(it) }
+        user.basicRoleCd.let { authorities.add(it) }
         user.addRoleLst?.let { additionalRoles ->
             authorities.addAll(additionalRoles.split(",").map { it.trim() })
         }

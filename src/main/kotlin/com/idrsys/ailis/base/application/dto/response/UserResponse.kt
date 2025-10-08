@@ -28,7 +28,7 @@ data class UserResponse(
     val basicRoleCd: String,
     val addRoleLst: String?,
     val remark: String?,
-    val loginPossYn: Char,
+    val loginPossYn: YNEnum,
     val useYn: YNEnum,
 )
 

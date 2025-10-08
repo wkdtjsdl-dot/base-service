@@ -1,5 +1,6 @@
 package com.idrsys.ailis.base.application.dto.request.user
 
+import com.idrsys.ailis.base.domain.enums.UserStatEnum
 import java.time.LocalDate
 import java.time.LocalDateTime
 
@@ -25,7 +26,7 @@ data class UserRegisterCommand(
     val offcTelNo: String?,
     val offcExtnTelNo: String?,
     val emplDivCd: String,
-    val userStat: String,
+    val userStat: UserStatEnum,
     val pswd: String,
     val ecnyDt: LocalDate,
     val lcnyDt: LocalDate?,

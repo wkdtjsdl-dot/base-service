@@ -1,12 +1,14 @@
 package com.idrsys.ailis.base.shared.vo
 
+import com.idrsys.ailis.base.domain.enums.UserStatEnum
 import com.idrsys.web.resolver.dto.JwtAuthenticationUser
 import io.jsonwebtoken.Claims
+import org.bouncycastle.asn1.x500.style.RFC4519Style.name
 
 data class AuthenticationAdmin(
     val adminId: String = "",
     val email: String? = null,
-    val userStat: UserStat,
+    val userStat: UserStatEnum,
     val roleCodes: List<String> = emptyList(),
     val authorities: List<String> = emptyList(),
 ) : JwtAuthenticationUser {
@@ -14,7 +16,7 @@ data class AuthenticationAdmin(
         this.copy(
             adminId = claims["adminId"].toString(),
             email = claims["email"].toString(),
-            userStat = claims["userStat"]?.toString() ?: "",
+            userStat = UserStatEnum.valueOf(claims["userStat"]?.toString() ?: UserStatEnum.ES_BT.name),
             roleCodes = claims["roleCodes"]?.toString()?.split(",") ?: emptyList(),
             authorities = claims["authorities"]?.toString()?.split(",") ?: emptyList()
         )

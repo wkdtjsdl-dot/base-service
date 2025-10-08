@@ -5,6 +5,7 @@ import com.idrsys.ailis.base.application.dto.response.UserResponse
 import com.idrsys.ailis.base.domain.model.User
 import com.idrsys.common.kor2dbc.vo.YNEnum
 import com.idrsys.ailis.base.application.required.repository.UserCustomRepository
+import com.idrsys.ailis.base.domain.enums.UserStatEnum
 import com.idrsys.ailis.base.generated.jooq.tables.CcoUser.CCO_USER
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.reactive.asFlow
@@ -89,7 +90,7 @@ class UserRepositoryImpl(
                 offcTelNo = row["offc_tel_no"] as String?,
                 offcExtnTelNo = row["offc_extn_tel_no"] as String?,
                 emplDivCd = row["empl_div_cd"] as String,
-                userStat = row["user_stat"] as String,
+                userStat = UserStatEnum.valueOf(row["user_stat"] as String),
                 pswd = row["pswd"] as String?,
                 pswdChngDtime = row["pswd_chng_dtime"] as LocalDateTime?,
                 pswdIntlYn = (row["pswd_intl_yn"] as String).first(),
@@ -100,7 +101,7 @@ class UserRepositoryImpl(
                 basicRoleCd = row["basic_role_cd"] as String,
                 addRoleLst = row["add_role_lst"] as String?,
                 remark = row["remark"] as String?,
-                loginPossYn = (row["login_poss_yn"] as String).first(),
+                loginPossYn = YNEnum.valueOf(row["login_poss_yn"] as String),
                 useYn = YNEnum.valueOf(row["use_yn"] as String),
                 creator = row["creator"] as String,
                 createDtime = row["create_dtime"] as LocalDateTime,
@@ -256,7 +257,7 @@ class UserRepositoryImpl(
                     basicRoleCd = row["basic_role_cd"] as String,
                     addRoleLst = row["add_role_lst"] as String?,
                     remark = row["remark"] as String?,
-                    loginPossYn = (row["login_poss_yn"] as String).first(),
+                    loginPossYn = YNEnum.valueOf(row["login_poss_yn"] as String),
                     useYn = YNEnum.valueOf(row["use_yn"] as String)
                 )
             }

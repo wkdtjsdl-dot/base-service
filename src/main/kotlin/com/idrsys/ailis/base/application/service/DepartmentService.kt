@@ -203,7 +203,7 @@ class DepartmentService(
                 moblPhno = user.moblPhno,
                 offcTelNo = user.offcTelNo,
                 emplDivCd = user.emplDivCd,
-                userStat = user.userStat,
+                userStat = user.userStat.name,
                 lastLoginDtime = user.lastLoginDtime,
                 ecnyDt = user.ecnyDt,
                 lcnyDt = user.lcnyDt,
