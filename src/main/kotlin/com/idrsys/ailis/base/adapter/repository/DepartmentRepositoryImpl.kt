@@ -2,7 +2,7 @@ package com.idrsys.ailis.base.adapter.repository
 
 import com.idrsys.ailis.base.application.dto.request.department.DepartmentSearchParam
 import com.idrsys.ailis.base.domain.model.Department
-import com.idrsys.common.kor2dbc.vo.YNEnum
+import com.idrsys.reactive.enums.YNEnum
 import com.idrsys.ailis.base.application.required.repository.DepartmentCustomRepository
 import com.idrsys.ailis.base.generated.jooq.tables.CcoDept.CCO_DEPT
 import kotlinx.coroutines.flow.Flow

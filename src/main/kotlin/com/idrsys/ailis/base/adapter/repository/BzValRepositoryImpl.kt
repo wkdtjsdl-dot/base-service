@@ -5,7 +5,7 @@ import com.idrsys.ailis.base.application.dto.response.BzValResponse
 import com.idrsys.ailis.base.domain.model.BzVal
 import com.idrsys.ailis.base.application.required.repository.BzValRepository
 import com.idrsys.ailis.base.generated.jooq.tables.CcoBzVal.CCO_BZ_VAL
-import com.idrsys.common.kor2dbc.vo.YNEnum
+import com.idrsys.reactive.enums.YNEnum
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.reactive.asFlow
 import kotlinx.coroutines.reactive.awaitSingle

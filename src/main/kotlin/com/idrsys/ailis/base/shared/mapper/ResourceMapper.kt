@@ -2,7 +2,6 @@ package com.idrsys.ailis.base.shared.mapper
 
 import com.idrsys.ailis.base.application.dto.request.ResourceCreateCommand
 import com.idrsys.ailis.base.domain.model.Resource
-import com.idrsys.common.kor2dbc.vo.YNEnum
 import org.mapstruct.Mapper
 import org.mapstruct.Mapping
 import org.mapstruct.Mappings

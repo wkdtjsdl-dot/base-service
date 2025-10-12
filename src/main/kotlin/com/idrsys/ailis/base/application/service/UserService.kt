@@ -5,7 +5,7 @@ import com.idrsys.ailis.base.application.dto.request.user.UserSearchParam
 import com.idrsys.ailis.base.application.dto.response.UserResponse
 import com.idrsys.ailis.base.application.usecase.UserUseCase
 import com.idrsys.ailis.base.domain.model.User
-import com.idrsys.common.kor2dbc.vo.YNEnum
+import com.idrsys.reactive.enums.YNEnum
 import com.idrsys.ailis.base.application.required.repository.UserCustomRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.buffer

@@ -7,7 +7,7 @@ import com.idrsys.ailis.base.application.dto.response.BzValResponse
 import com.idrsys.ailis.base.application.usecase.BzValUseCase
 import com.idrsys.ailis.base.domain.model.BzVal
 import com.idrsys.ailis.base.application.required.repository.BzValRepository
-import com.idrsys.common.kor2dbc.vo.YNEnum
+import com.idrsys.reactive.enums.YNEnum
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.buffer
 import org.springframework.data.domain.Pageable

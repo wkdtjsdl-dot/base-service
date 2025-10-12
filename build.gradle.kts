@@ -3,7 +3,7 @@ plugins {
     kotlin("plugin.spring") version "1.9.25"
     id("org.springframework.boot") version "3.5.5"
     id("io.spring.dependency-management") version "1.1.7"
-    kotlin("kapt") version "1.5.30"
+    kotlin("kapt") version "1.9.25"
     id("nu.studer.jooq") version "8.2"
 }
 

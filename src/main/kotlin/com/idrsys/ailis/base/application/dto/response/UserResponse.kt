@@ -1,7 +1,7 @@
 package com.idrsys.ailis.base.application.dto.response
 
 import com.idrsys.ailis.base.domain.enums.UserStatEnum
-import com.idrsys.common.kor2dbc.vo.YNEnum
+import com.idrsys.reactive.enums.YNEnum
 import org.springframework.data.domain.Page
 import java.time.LocalDate
 import java.time.LocalDateTime

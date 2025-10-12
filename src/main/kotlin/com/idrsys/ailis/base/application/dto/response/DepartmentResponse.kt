@@ -1,7 +1,7 @@
 package com.idrsys.ailis.base.application.dto.response
 
 import com.fasterxml.jackson.annotation.JsonInclude
-import com.idrsys.common.kor2dbc.vo.YNEnum
+import com.idrsys.reactive.enums.YNEnum
 import java.time.LocalDate
 
 data class DepartmentResponse(

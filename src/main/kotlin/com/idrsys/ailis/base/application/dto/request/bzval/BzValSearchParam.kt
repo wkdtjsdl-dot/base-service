@@ -1,6 +1,6 @@
 package com.idrsys.ailis.base.application.dto.request.bzval
 
-import com.idrsys.common.kor2dbc.vo.YNEnum
+import com.idrsys.reactive.enums.YNEnum
 
 data class BzValSearchParam(
     val keyword: String? = null,

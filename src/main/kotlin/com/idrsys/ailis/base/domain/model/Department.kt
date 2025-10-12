@@ -1,7 +1,7 @@
 package com.idrsys.ailis.base.domain.model
 
 import com.idrsys.ailis.base.application.dto.request.department.DepartmentUpdateCommand
-import com.idrsys.common.kor2dbc.vo.YNEnum
+import com.idrsys.reactive.enums.YNEnum
 import org.springframework.data.annotation.Id
 import org.springframework.data.annotation.Transient
 import org.springframework.data.domain.Persistable
