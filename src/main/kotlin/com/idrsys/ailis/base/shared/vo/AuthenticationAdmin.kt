@@ -8,7 +8,7 @@ import org.bouncycastle.asn1.x500.style.RFC4519Style.name
 data class AuthenticationAdmin(
     val adminId: String = "",
     val email: String? = null,
-    val userStat: UserStatEnum,
+    val userStat: UserStatEnum = UserStatEnum.ES_CW,
     val roleCodes: List<String> = emptyList(),
     val authorities: List<String> = emptyList(),
 ) : JwtAuthenticationUser {
