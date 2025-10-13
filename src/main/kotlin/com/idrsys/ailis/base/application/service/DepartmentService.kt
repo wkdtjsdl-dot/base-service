@@ -13,6 +13,7 @@ import com.idrsys.ailis.base.domain.model.Department
 import com.idrsys.reactive.enums.YNEnum
 import com.idrsys.ailis.base.application.required.repository.DepartmentCustomRepository
 import com.idrsys.ailis.base.application.required.repository.UserCustomRepository
+import com.idrsys.ailis.base.shared.exception.DuplicateDepartmentException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.asFlow
 import kotlinx.coroutines.flow.map
@@ -92,7 +93,7 @@ class DepartmentService(
 
     override suspend fun registerDepartment(command: DepartmentRegisterCommand, creator: String): Department {
         if (departmentRepository.existsById(command.deptCd)) {
-            throw IllegalArgumentException("이미 존재하는 부서 ID입니다: ${command.deptCd}")
+            throw DuplicateDepartmentException("이미 존재하는 부서 ID입니다: ${command.deptCd}")
         }
 
         val now = LocalDateTime.now()
