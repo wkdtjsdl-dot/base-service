@@ -6,6 +6,7 @@ import com.idrsys.ailis.base.application.usecase.AdminQueryUseCase
 import com.idrsys.reactive.enums.YNEnum
 import com.idrsys.ailis.base.application.required.repository.RoleAuthMappingCustomRepository
 import com.idrsys.ailis.base.application.required.repository.UserCustomRepository
+import com.idrsys.ailis.base.domain.enums.UserStatEnum
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 
@@ -20,6 +21,7 @@ class AdminQueryService(
         val user = userRepository.findById(username)
             ?: throw RuntimeException("User not found: $username")
 
+
         val roleCodes = listOf<String>(user.basicRoleCd) + (user.addRoleLst?.split(",") ?: emptyList<String>())
         val authorities = roleAuthMappingRepository.findByRoleCdIn(roleCodes)
             .map { it.authCdLst?.split(",") ?: emptyList<String>() }
@@ -30,12 +32,12 @@ class AdminQueryService(
             adminId = user.userId,
             email = user.emailAddr,
             passwd = user.pswd ?: "",
-            userStat = user.userStat,
+            userStat = UserStatEnum.valueOf(user.userStat),
             loginFailNum = user.loginFailNum,
-            loginPossYn = user.loginPossYn,
+            loginPossYn = YNEnum.valueOf(user.loginPossYn),
             roleCodes = roleCodes,
             authorities = authorities,
-            enabled = user.useYn == YNEnum.Y
+            enabled = YNEnum.valueOf(user.useYn) == YNEnum.Y
         )
     }
 

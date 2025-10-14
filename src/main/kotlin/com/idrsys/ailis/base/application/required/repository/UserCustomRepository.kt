@@ -1,29 +1,12 @@
 package com.idrsys.ailis.base.application.required.repository
 
-import com.idrsys.ailis.base.application.dto.request.user.UserSearchParam
-import com.idrsys.ailis.base.application.dto.response.UserResponse
-import com.idrsys.ailis.base.domain.model.User
-import kotlinx.coroutines.flow.Flow
+import com.idrsys.ailis.base.generated.jooq.tables.records.CcoUserRecord
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 
 interface UserCustomRepository {
-
-    suspend fun save(user: User): User
-
-    suspend fun findById(userId: String): User?
-
-    suspend fun existsById(userId: String): Boolean
-
-    fun findByUserNm(userNm: String): Flow<User>
-
-    suspend fun findPageByDeptCd(deptCds: List<String>, pageable: Pageable): Page<User>
-
-    fun findByEmailAddr(emailAddr: String): Flow<User>
-
-    suspend fun existsByUserId(userId: String): Boolean
-
-    suspend fun existsByEmailAddr(emailAddr: String): Boolean
-
-    fun findAll(searchParam: UserSearchParam, pageable: Pageable): Flow<UserResponse>
+    suspend fun findById(userId: String): CcoUserRecord?
+    suspend fun incrementLoginFailNum(userId: String, lockThreshold: Int): CcoUserRecord?
+    suspend fun clearLoginFailNum(userId: String): CcoUserRecord?
+    suspend fun findPageByDeptCdIn(deptCds: List<String>, pageable: Pageable): Page<CcoUserRecord>
 }
