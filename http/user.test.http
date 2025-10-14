@@ -30,6 +30,10 @@ Content-Type: application/json
 GET {{api-service}}/api/base/users?keyword=&searchType=ALL&useYn=N&page=0&size=10
 Content-Type: application/json
 
+### 사용자 조회
+GET {{api-service}}/api/base/users/TEST001
+Content-Type: application/json
+
 ### 사용자 등록 (기본 필수 필드만)
 POST {{api-service}}/api/base/users
 Content-Type: application/json

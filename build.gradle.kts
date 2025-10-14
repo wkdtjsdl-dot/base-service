@@ -38,7 +38,7 @@ dependencies {
     implementation("com.fasterxml.jackson.module:jackson-module-kotlin")
     implementation("io.projectreactor.kotlin:reactor-kotlin-extensions")
     implementation("org.jetbrains.kotlin:kotlin-reflect")
-    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-reactor")
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-reactive")
     implementation("io.github.oshai:kotlin-logging-jvm:7.0.0")
     implementation("com.idrsys.comm-on:ko-r2dbc-lib:0.0.1")
     implementation("com.idrsys.comm-on:kowebflux-lib:0.0.1")
@@ -54,6 +54,7 @@ dependencies {
     runtimeOnly("org.postgresql:postgresql")
     runtimeOnly("org.postgresql:r2dbc-postgresql")
     jooqGenerator("org.postgresql:postgresql")
+    implementation("org.jooq:jooq:3.20.7")
     testImplementation("org.springframework.boot:spring-boot-starter-test")
     testImplementation("io.projectreactor:reactor-test")
     testImplementation("org.jetbrains.kotlin:kotlin-test-junit5")
@@ -84,6 +85,7 @@ tasks.test {
 }
 
 jooq {
+    version.set("3.20.7")
     configurations {
         create("main") {
             generateSchemaSourceOnCompilation.set(true)
