@@ -187,7 +187,7 @@ class DepartmentService(
         findDescendantIds(departmentId)
         val departmentIds = descendantIds + departmentId
 
-        val userPage = userRepository.findPageByDeptCd(departmentIds, pageable)
+        val userPage = userRepository.findPageByDeptCdIn(departmentIds, pageable)
         return userPage.map { user ->
             UserResponse(
                 userId = user.userId,
@@ -204,15 +204,15 @@ class DepartmentService(
                 moblPhno = user.moblPhno,
                 offcTelNo = user.offcTelNo,
                 emplDivCd = user.emplDivCd,
-                userStat = user.userStat.name,
+                userStat = user.userStat,
                 lastLoginDtime = user.lastLoginDtime,
                 ecnyDt = user.ecnyDt,
                 lcnyDt = user.lcnyDt,
                 basicRoleCd = user.basicRoleCd,
                 addRoleLst = user.addRoleLst,
                 remark = user.remark,
-                loginPossYn = user.loginPossYn,
-                useYn = user.useYn
+                loginPossYn = YNEnum.valueOf(user.loginPossYn),
+                useYn = YNEnum.valueOf(user.useYn)
             )
         }
     }

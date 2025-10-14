@@ -1,22 +1,9 @@
 package com.idrsys.ailis.base.adapter.web
 
-import com.idrsys.ailis.base.application.dto.request.user.UserRegisterCommand
-import com.idrsys.ailis.base.application.dto.request.user.UserSearchParam
 import com.idrsys.ailis.base.application.dto.response.UserResponse
 import com.idrsys.ailis.base.application.usecase.UserUseCase
-import com.idrsys.ailis.base.domain.model.User
-import com.idrsys.ailis.base.shared.vo.AuthenticationAdmin
-import com.idrsys.web.annotation.JwtAuthorization
-import com.idrsys.web.annotation.SearchDtoParam
 import io.swagger.v3.oas.annotations.Operation
-import io.swagger.v3.oas.annotations.Parameter
-import io.swagger.v3.oas.annotations.enums.ParameterIn
-import io.swagger.v3.oas.annotations.media.Schema
 import io.swagger.v3.oas.annotations.tags.Tag
-import kotlinx.coroutines.flow.Flow
-import org.springframework.data.domain.Pageable
-import org.springframework.data.web.PageableDefault
-import org.springframework.http.HttpStatus
 import org.springframework.web.bind.annotation.*
 
 @RestController
@@ -25,26 +12,9 @@ import org.springframework.web.bind.annotation.*
 class UserController(
     private val userUseCase: UserUseCase
 ) {
-
-    @GetMapping
-    @Operation(summary = "userPage", description = "사용자 목록 조회")
-    @Parameter(name = "q", description = "사용자 목록 조회 조건", `in` = ParameterIn.QUERY, schema = Schema(type = "string"))
-    @Parameter(name = "page", description = "페이지번호(0부터 시작)", `in` = ParameterIn.QUERY, schema = Schema(type = "integer"))
-    @Parameter(name = "size", description = "페이징 사이즈", `in` = ParameterIn.QUERY, schema = Schema(type = "integer"))
-    @Parameter(name = "sort", description = "정렬 (예: userNm,asc)", `in` = ParameterIn.QUERY, schema = Schema(type = "string"))
-    suspend fun getUserList(
-        @SearchDtoParam @Parameter(hidden = true) searchParam: UserSearchParam,
-        @PageableDefault(page = 0, size = 20) pageable: Pageable
-    ): Flow<UserResponse> {
-        return userUseCase.getUserList(searchParam, pageable)
-    }
-
-    @PostMapping
-    @ResponseStatus(HttpStatus.CREATED)
-    @Operation(summary = "registerUser", description = "사용자 등록")
-    suspend fun registerUser(
-        @RequestBody command: UserRegisterCommand, @JwtAuthorization auth: AuthenticationAdmin
-    ): User {
-        return userUseCase.registerUser(command, auth.adminId)
+    @GetMapping("/{userId}")
+    @Operation(summary = "getUserById", description = "사용자 단건 조회")
+    suspend fun getUserById(@PathVariable userId: String): UserResponse {
+        return userUseCase.getUserById(userId)
     }
 }
