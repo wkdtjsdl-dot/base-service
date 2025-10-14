@@ -13,6 +13,7 @@ import com.idrsys.ailis.base.domain.model.Department
 import com.idrsys.reactive.enums.YNEnum
 import com.idrsys.ailis.base.application.required.repository.DepartmentCustomRepository
 import com.idrsys.ailis.base.application.required.repository.UserCustomRepository
+import com.idrsys.ailis.base.shared.exception.DepartmentNotFoundException
 import com.idrsys.ailis.base.shared.exception.DuplicateDepartmentException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.asFlow
@@ -129,7 +130,7 @@ class DepartmentService(
 
     override suspend fun updateDepartment(departmentId: String, command: DepartmentUpdateCommand, updater: String): Department {
         val department = departmentRepository.findById(departmentId)
-            ?: throw NoSuchElementException("부서를 찾을 수 없습니다: $departmentId")
+            ?: throw DepartmentNotFoundException("부서를 찾을 수 없습니다: $departmentId")
 
         department.update(command, updater)
 
@@ -138,7 +139,7 @@ class DepartmentService(
 
     override suspend fun findDepartmentById(departmentId: String): DepartmentDetailResponse {
         val department = departmentRepository.findById(departmentId)
-            ?: throw NoSuchElementException("부서를 찾을 수 없습니다: $departmentId")
+            ?: throw DepartmentNotFoundException("부서를 찾을 수 없습니다: $departmentId")
 
         return DepartmentDetailResponse(
             deptCd = department.deptCd,
@@ -165,7 +166,7 @@ class DepartmentService(
 
     override suspend fun deleteDepartment(departmentId: String, updater: String) {
         val department = departmentRepository.findById(departmentId)
-            ?: throw NoSuchElementException("부서를 찾을 수 없습니다: $departmentId")
+            ?: throw DepartmentNotFoundException("부서를 찾을 수 없습니다: $departmentId")
 
         department.delete(updater)
 

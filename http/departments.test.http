@@ -4,7 +4,7 @@ Content-Type: application/json
 Accept: application/json
 
 {
-  "adminId": "TEST001",
+  "adminId": "TEST002",
   "passwd": "test1234"
 }
 
@@ -44,6 +44,7 @@ Cookie: accessToken={{accessToken}}; refreshToken={{refreshToken}}
 GET {{api-service}}/api/base/departments
 Content-Type: application/json
 Accept: application/json
+pageUrl: /system/Departments
 
 
 ### 부서 상세 조회
@@ -51,8 +52,10 @@ GET {{api-service}}/api/base/departments/99995
 Content-Type: application/json
 Accept: application/json
 
-
-
+### 부서 사용자 조회
+GET {{base-service}}/api/departments/80008981/users
+Content-Type: application/json
+Accept: application/json
 
 ### 부서 정보 수정
 PUT {{api-service}}/api/base/departments/99995
