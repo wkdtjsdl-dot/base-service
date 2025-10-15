@@ -1,7 +1,6 @@
 package com.idrsys.ailis.base.domain.model
 
 import com.idrsys.ailis.base.application.dto.request.menu.MenuUpdateCommand
-import com.idrsys.reactive.enums.YNEnum
 import org.springframework.data.annotation.Id
 import org.springframework.data.annotation.Transient
 import org.springframework.data.domain.Persistable
@@ -21,7 +20,7 @@ class Menu(
     menuType: String,
     menuIcon: String?,
     resourceId: Long?,
-    useYn: YNEnum,
+    useYn: Boolean,
     creator: String,
     createDtime: LocalDateTime,
     updater: String,
@@ -68,7 +67,7 @@ class Menu(
         private set
 
     @Column("use_yn")
-    var useYn: YNEnum = useYn
+    var useYn: Boolean = useYn
         private set
 
     @Column("creator")
@@ -114,7 +113,7 @@ class Menu(
     }
 
     fun delete(updater: String) {
-        this.useYn = YNEnum.N
+        this.useYn = false
         this.updater = updater
         this.updateDtime = LocalDateTime.now()
     }

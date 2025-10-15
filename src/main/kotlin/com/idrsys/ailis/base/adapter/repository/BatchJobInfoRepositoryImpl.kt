@@ -1,9 +1,8 @@
 package com.idrsys.ailis.base.adapter.repository
 
 import com.idrsys.ailis.base.application.dto.request.batchjob.BatchJobInfoSearchParam
-import com.idrsys.ailis.base.domain.model.BatchJobInfo
 import com.idrsys.ailis.base.application.required.repository.BatchJobInfoRepository
-import com.idrsys.reactive.enums.YNEnum
+import com.idrsys.ailis.base.domain.model.BatchJobInfo
 import com.idrsys.ailis.base.generated.jooq.Tables.CSY_BATCH_JOB_INFO
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.toList
@@ -22,7 +21,7 @@ import java.time.LocalDateTime
 
 @Repository
 interface BatchJobInfoDataRepository : CoroutineCrudRepository<BatchJobInfo, Long> {
-    fun findByUseYn(useYn: String): Flow<BatchJobInfo>
+    fun findByUseYn(useYn: Boolean): Flow<BatchJobInfo>
     fun findByBatchTypeCd(batchTypeCd: String): Flow<BatchJobInfo>
 }
 
@@ -53,7 +52,7 @@ class BatchJobInfoRepositoryImpl(
             .where(buildCondition(searchParam))
 
         var bindQuery = databaseClient.sql(countQuery.sql)
-            .bind("useYn", YNEnum.Y.name)
+            .bind("useYn", true)
 
         // 파라미터 바인딩
         searchParam.batchJobNm?.let { batchJobNm ->
@@ -99,7 +98,7 @@ class BatchJobInfoRepositoryImpl(
             .offset(DSL.param("pageOffset", pageable.offset.toInt()))
 
         var bindQuery = databaseClient.sql(query.sql)
-            .bind("useYn", YNEnum.Y.name)
+            .bind("useYn", true)
 
         // 파라미터 바인딩
         searchParam.batchJobNm?.let { batchJobNm ->
@@ -129,8 +128,8 @@ class BatchJobInfoRepositoryImpl(
                     batchTypeCd = row["batch_type_cd"] as String,
                     runSche = row["run_sche"] as String?,
                     picId = row["pic_id"] as String?,
-                    dupRunYn = YNEnum.valueOf(row["dup_run_yn"] as String),
-                    useYn = YNEnum.valueOf(row["use_yn"] as String),
+                    dupRunYn = row["dup_run_yn"] as Boolean,
+                    useYn = row["use_yn"] as Boolean,
                     creator = row["creator"] as String,
                     createDtime = (row["create_dtime"] as LocalDateTime),
                     updater = row["updater"] as String,
@@ -142,7 +141,7 @@ class BatchJobInfoRepositoryImpl(
 
     private fun buildCondition(searchParam: BatchJobInfoSearchParam): Condition {
         // 기본 조건 설정
-        var conditions = CSY_BATCH_JOB_INFO.USE_YN.eq(DSL.param("useYn", YNEnum.Y.name))
+        var conditions = CSY_BATCH_JOB_INFO.USE_YN.eq(DSL.param("useYn", true))
 
         // 검색 조건 추가
         searchParam.batchJobNm?.let { batchJobNm ->

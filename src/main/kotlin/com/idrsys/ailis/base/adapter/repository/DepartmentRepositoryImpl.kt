@@ -1,16 +1,15 @@
 package com.idrsys.ailis.base.adapter.repository
 
 import com.idrsys.ailis.base.application.dto.request.department.DepartmentSearchParam
-import com.idrsys.ailis.base.domain.model.Department
-import com.idrsys.reactive.enums.YNEnum
 import com.idrsys.ailis.base.application.required.repository.DepartmentCustomRepository
+import com.idrsys.ailis.base.domain.model.Department
 import com.idrsys.ailis.base.generated.jooq.tables.CcoDept.CCO_DEPT
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.reactive.asFlow
 import org.jooq.Condition
 import org.jooq.DSLContext
-import org.jooq.impl.DSL
 import org.jooq.SortField
+import org.jooq.impl.DSL
 import org.springframework.data.domain.Sort
 import org.springframework.data.repository.kotlin.CoroutineCrudRepository
 import org.springframework.r2dbc.core.DatabaseClient
@@ -30,65 +29,13 @@ class DepartmentRepositoryImpl(
 
     override fun findAll(): Flow<Department> {
         val query = dslContext
-            .select(
-                CCO_DEPT.DEPT_CD,
-                CCO_DEPT.UP_DEPT_CD,
-                CCO_DEPT.DEPT_NM,
-                CCO_DEPT.DEPT_ABBR_NM,
-                CCO_DEPT.DEPT_ENG_NM,
-                CCO_DEPT.DEPT_ENG_ABBR_NM,
-                CCO_DEPT.DEPT_LVL,
-                CCO_DEPT.SORT_ORDER,
-                CCO_DEPT.DEPTHEAD_ID,
-                CCO_DEPT.DEPT_TYPE_CD,
-                CCO_DEPT.LOC_DIV_CD,
-                CCO_DEPT.DEPT_OPEN_DT,
-                CCO_DEPT.DEPT_CLOSE_DT,
-                CCO_DEPT.TEL_NO,
-                CCO_DEPT.FAX_NO,
-                CCO_DEPT.ZIPCD,
-                CCO_DEPT.ADDR1,
-                CCO_DEPT.ADDR2,
-                CCO_DEPT.USE_YN,
-                CCO_DEPT.CREATOR,
-                CCO_DEPT.CREATE_DTIME,
-                CCO_DEPT.UPDATER,
-                CCO_DEPT.UPDATE_DTIME
-            )
+            .select(*CCO_DEPT.fields())
             .from(CCO_DEPT)
-            .where(CCO_DEPT.USE_YN.eq(DSL.param("useYn", YNEnum.Y.name)))
 
         return databaseClient.sql(query.sql)
-            .bind("useYn", YNEnum.Y.name)
             .fetch()
             .all()
-            .map { row ->
-                Department(
-                    deptCd = row["dept_cd"] as String,
-                    upDeptCd = row["up_dept_cd"] as String?,
-                    deptNm = row["dept_nm"] as String,
-                    deptAbbrNm = row["dept_abbr_nm"] as String?,
-                    deptEngNm = row["dept_eng_nm"] as String?,
-                    deptEngAbbrNm = row["dept_eng_abbr_nm"] as String?,
-                    deptLvl = row["dept_lvl"] as Int,
-                    sortOrder = row["sort_order"] as Int,
-                    deptheadId = row["depthead_id"] as String?,
-                    deptTypeCd = row["dept_type_cd"] as String,
-                    locDivCd = row["loc_div_cd"] as String?,
-                    deptOpenDt = row["dept_open_dt"] as LocalDate?,
-                    deptCloseDt = row["dept_close_dt"] as LocalDate?,
-                    telNo = row["tel_no"] as String?,
-                    faxNo = row["fax_no"] as String?,
-                    zipcd = row["zipcd"] as String?,
-                    addr1 = row["addr1"] as String?,
-                    addr2 = row["addr2"] as String?,
-                    useYn = YNEnum.valueOf(row["use_yn"] as String),
-                    creator = row["creator"] as String,
-                    createDtime = row["create_dtime"] as LocalDateTime,
-                    updater = row["updater"] as String,
-                    updateDtime = row["update_dtime"] as LocalDateTime
-                )
-            }
+            .map { row -> toDepartment(row) }
             .asFlow()
     }
 
@@ -117,7 +64,7 @@ class DepartmentRepositoryImpl(
 
             val conditions = mutableListOf<Condition>()
             param.deptNm?.let { conditions.add(CCO_DEPT.DEPT_NM.likeIgnoreCase("%${it.trim()}%")) }
-            param.useYn?.let { conditions.add(CCO_DEPT.USE_YN.eq(it.name)) }
+            param.useYn?.let { conditions.add(CCO_DEPT.USE_YN.eq(it)) }
 
             val anchor = dslContext.select(*CCO_DEPT.fields())
                 .from(CCO_DEPT)
@@ -134,9 +81,9 @@ class DepartmentRepositoryImpl(
             dslContext.withRecursive(treePath).`as`(
                 anchor.unionAll(ancestors).unionAll(descendants)
             )
-            .selectDistinct(*CCO_DEPT.fields())
-            .from(treePath)
-            .orderBy(sort.toSortFields())
+                .selectDistinct(*CCO_DEPT.fields())
+                .from(treePath)
+                .orderBy(sort.toSortFields())
         }
 
         var statement = databaseClient.sql(query.sql)
@@ -146,33 +93,7 @@ class DepartmentRepositoryImpl(
 
         return statement.fetch()
             .all()
-            .map { row ->
-                 Department(
-                    deptCd = row["dept_cd"] as String,
-                    upDeptCd = row["up_dept_cd"] as String?,
-                    deptNm = row["dept_nm"] as String,
-                    deptAbbrNm = row["dept_abbr_nm"] as String?,
-                    deptEngNm = row["dept_eng_nm"] as String?,
-                    deptEngAbbrNm = row["dept_eng_abbr_nm"] as String?,
-                    deptLvl = row["dept_lvl"] as Int,
-                    sortOrder = row["sort_order"] as Int,
-                    deptheadId = row["depthead_id"] as String?,
-                    deptTypeCd = row["dept_type_cd"] as String,
-                    locDivCd = row["loc_div_cd"] as String?,
-                    deptOpenDt = row["dept_open_dt"] as LocalDate?,
-                    deptCloseDt = row["dept_close_dt"] as LocalDate?,
-                    telNo = row["tel_no"] as String?,
-                    faxNo = row["fax_no"] as String?,
-                    zipcd = row["zipcd"] as String?,
-                    addr1 = row["addr1"] as String?,
-                    addr2 = row["addr2"] as String?,
-                    useYn = YNEnum.valueOf(row["use_yn"] as String),
-                    creator = row["creator"] as String,
-                    createDtime = row["create_dtime"] as LocalDateTime,
-                    updater = row["updater"] as String,
-                    updateDtime = row["update_dtime"] as LocalDateTime
-                )
-            }
+            .map { row -> toDepartment(row) }
             .asFlow()
     }
 
@@ -196,7 +117,7 @@ class DepartmentRepositoryImpl(
     override fun findBy(param: DepartmentSearchParam, sort: Sort): Flow<Department> {
         val conditions = mutableListOf<Condition>()
         param.deptNm?.let { conditions.add(CCO_DEPT.DEPT_NM.likeIgnoreCase("%${it.trim()}%")) }
-        param.useYn?.let { conditions.add(CCO_DEPT.USE_YN.eq(it.name)) }
+        param.useYn?.let { conditions.add(CCO_DEPT.USE_YN.eq(it)) }
 
         val query = dslContext.selectFrom(CCO_DEPT)
             .where(conditions)
@@ -209,33 +130,35 @@ class DepartmentRepositoryImpl(
 
         return statement.fetch()
             .all()
-            .map { row ->
-                Department(
-                    deptCd = row["dept_cd"] as String,
-                    upDeptCd = row["up_dept_cd"] as String?,
-                    deptNm = row["dept_nm"] as String,
-                    deptAbbrNm = row["dept_abbr_nm"] as String?,
-                    deptEngNm = row["dept_eng_nm"] as String?,
-                    deptEngAbbrNm = row["dept_eng_abbr_nm"] as String?,
-                    deptLvl = row["dept_lvl"] as Int,
-                    sortOrder = row["sort_order"] as Int,
-                    deptheadId = row["depthead_id"] as String?,
-                    deptTypeCd = row["dept_type_cd"] as String,
-                    locDivCd = row["loc_div_cd"] as String?,
-                    deptOpenDt = row["dept_open_dt"] as LocalDate?,
-                    deptCloseDt = row["dept_close_dt"] as LocalDate?,
-                    telNo = row["tel_no"] as String?,
-                    faxNo = row["fax_no"] as String?,
-                    zipcd = row["zipcd"] as String?,
-                    addr1 = row["addr1"] as String?,
-                    addr2 = row["addr2"] as String?,
-                    useYn = YNEnum.valueOf(row["use_yn"] as String),
-                    creator = row["creator"] as String,
-                    createDtime = row["create_dtime"] as LocalDateTime,
-                    updater = row["updater"] as String,
-                    updateDtime = row["update_dtime"] as LocalDateTime
-                )
-            }
+            .map { row -> toDepartment(row) }
             .asFlow()
+    }
+
+    private fun toDepartment(row: Map<String, Any>): Department {
+        return Department(
+            deptCd = row["dept_cd"] as String,
+            upDeptCd = row["up_dept_cd"] as String?,
+            deptNm = row["dept_nm"] as String,
+            deptAbbrNm = row["dept_abbr_nm"] as String?,
+            deptEngNm = row["dept_eng_nm"] as String?,
+            deptEngAbbrNm = row["dept_eng_abbr_nm"] as String?,
+            deptLvl = row["dept_lvl"] as Int,
+            sortOrder = row["sort_order"] as Int,
+            deptheadId = row["depthead_id"] as String?,
+            deptTypeCd = row["dept_type_cd"] as String,
+            locDivCd = row["loc_div_cd"] as String?,
+            deptOpenDt = row["dept_open_dt"] as LocalDate?,
+            deptCloseDt = row["dept_close_dt"] as LocalDate?,
+            telNo = row["tel_no"] as String?,
+            faxNo = row["fax_no"] as String?,
+            zipcd = row["zipcd"] as String?,
+            addr1 = row["addr1"] as String?,
+            addr2 = row["addr2"] as String?,
+            useYn = row["use_yn"] as Boolean,
+            creator = row["creator"] as String,
+            createDtime = row["create_dtime"] as LocalDateTime,
+            updater = row["updater"] as String,
+            updateDtime = row["update_dtime"] as LocalDateTime
+        )
     }
 }

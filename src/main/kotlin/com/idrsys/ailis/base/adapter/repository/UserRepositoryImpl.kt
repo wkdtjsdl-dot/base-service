@@ -3,7 +3,6 @@ package com.idrsys.ailis.base.adapter.repository
 import com.idrsys.ailis.base.application.required.repository.UserCustomRepository
 import com.idrsys.ailis.base.generated.jooq.tables.CcoUser.CCO_USER
 import com.idrsys.ailis.base.generated.jooq.tables.records.CcoUserRecord
-import com.idrsys.reactive.enums.YNEnum
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.reactive.asFlow
 import kotlinx.coroutines.reactive.awaitFirstOrNull
@@ -29,7 +28,7 @@ class UserRepositoryImpl(
         return dslContext
             .update(CCO_USER)
             .set(CCO_USER.LOGIN_FAIL_NUM, CCO_USER.LOGIN_FAIL_NUM.plus(1))
-            .set(CCO_USER.LOGIN_POSS_YN, `when`(CCO_USER.LOGIN_FAIL_NUM.plus(1).ge(lockThreshold), YNEnum.Y.name)
+            .set(CCO_USER.LOGIN_POSS_YN, `when`(CCO_USER.LOGIN_FAIL_NUM.plus(1).ge(lockThreshold), false)
             .otherwise(CCO_USER.LOGIN_POSS_YN))
             .where(CCO_USER.USER_ID.eq(userId))
             .returning()
@@ -39,7 +38,7 @@ class UserRepositoryImpl(
         return dslContext
             .update(CCO_USER)
             .set(CCO_USER.LOGIN_FAIL_NUM, 0)
-            .set(CCO_USER.LOGIN_POSS_YN, YNEnum.Y.name)
+            .set(CCO_USER.LOGIN_POSS_YN, true)
             .where(CCO_USER.USER_ID.eq(userId))
             .returning()
             .awaitFirstOrNull()
@@ -70,4 +69,3 @@ class UserRepositoryImpl(
     }
 
 }
-

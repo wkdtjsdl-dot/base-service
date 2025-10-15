@@ -7,7 +7,7 @@ import com.idrsys.ailis.base.application.dto.response.BzValResponse
 import com.idrsys.ailis.base.application.usecase.BzValUseCase
 import com.idrsys.ailis.base.domain.model.BzVal
 import com.idrsys.ailis.base.application.required.repository.BzValRepository
-import com.idrsys.reactive.enums.YNEnum
+
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.buffer
 import org.springframework.data.domain.Pageable
@@ -46,7 +46,7 @@ class BzValService(
             itemVal08 = command.itemVal08,
             itemVal09 = command.itemVal09,
             itemVal10 = command.itemVal10,
-            useYn = YNEnum.Y,
+            useYn = true,
             creator = creator,
             createDtime = now,
             updater = creator,

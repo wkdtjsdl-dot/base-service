@@ -1,6 +1,6 @@
 package com.idrsys.ailis.base.application.dto.request.department
 
-import com.idrsys.reactive.enums.YNEnum
+
 import java.time.LocalDate
 
 data class DepartmentRegisterCommand(
@@ -31,5 +31,5 @@ data class DepartmentUpdateCommand(
     val zipcd: String?,
     val addr1: String?,
     val addr2: String?,
-    val useYn: YNEnum
+    val useYn: Boolean
 )

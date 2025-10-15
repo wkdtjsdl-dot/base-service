@@ -1,7 +1,6 @@
 package com.idrsys.ailis.base.domain.model
 
 import com.idrsys.ailis.base.domain.enums.UserStatEnum
-import com.idrsys.reactive.enums.YNEnum
 import org.springframework.data.annotation.Id
 import org.springframework.data.annotation.Transient
 import org.springframework.data.domain.Persistable
@@ -38,8 +37,8 @@ class User(
     basicRoleCd: String,
     addRoleLst: String?,
     remark: String?,
-    loginPossYn: YNEnum,
-    useYn: YNEnum,
+    loginPossYn: Boolean,
+    useYn: Boolean,
     creator: String,
     createDtime: LocalDateTime,
     updater: String,
@@ -150,11 +149,11 @@ class User(
         private set
 
     @Column("login_poss_yn")
-    var loginPossYn: YNEnum = loginPossYn
+    var loginPossYn: Boolean = loginPossYn
         private set
 
     @Column("use_yn")
-    var useYn: YNEnum = useYn
+    var useYn: Boolean = useYn
         private set
 
     @Column("creator")
@@ -185,7 +184,7 @@ class User(
     }
 
     fun delete(updater: String) {
-        this.useYn = YNEnum.N
+        this.useYn = false
         this.updater = updater
         this.updateDtime = LocalDateTime.now()
     }

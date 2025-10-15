@@ -1,7 +1,6 @@
 package com.idrsys.ailis.base.domain.model
 
 import com.idrsys.common.kor2dbc.generator.UuidGeneratedId
-import com.idrsys.reactive.enums.YNEnum
 import org.springframework.data.annotation.Id
 import org.springframework.data.relational.core.mapping.Column
 import org.springframework.data.relational.core.mapping.Table
@@ -21,7 +20,7 @@ class BzVal(
     itemVal08: String?,
     itemVal09: String?,
     itemVal10: String?,
-    useYn: YNEnum = YNEnum.Y,
+    useYn: Boolean = true,
     creator: String,
     createDtime: LocalDateTime,
     updater: String,
@@ -77,7 +76,7 @@ class BzVal(
         private set
 
     @Column("use_yn")
-    var useYn: YNEnum = useYn
+    var useYn: Boolean = useYn
         private set
 
     @Column("creator")
@@ -126,7 +125,7 @@ class BzVal(
     }
 
     fun delete(updater: String) {
-        this.useYn = YNEnum.N
+        this.useYn = false
         this.updater = updater
         this.updateDtime = LocalDateTime.now()
     }

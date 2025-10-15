@@ -1,6 +1,6 @@
 package com.idrsys.ailis.base.application.dto.response
 
-import com.idrsys.reactive.enums.YNEnum
+
 import java.time.LocalDateTime
 
 data class BzValResponse(
@@ -16,7 +16,7 @@ data class BzValResponse(
     val itemVal08: String?,
     val itemVal09: String?,
     val itemVal10: String?,
-    val useYn: YNEnum,
+    val useYn: Boolean,
     val creator: String,
     val createDtime: LocalDateTime,
     val updater: String,

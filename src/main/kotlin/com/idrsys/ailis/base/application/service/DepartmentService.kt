@@ -10,7 +10,6 @@ import com.idrsys.ailis.base.application.dto.response.DepartmentTreeResponse
 import com.idrsys.ailis.base.application.dto.response.UserResponse
 import com.idrsys.ailis.base.application.usecase.DepartmentUseCase
 import com.idrsys.ailis.base.domain.model.Department
-import com.idrsys.reactive.enums.YNEnum
 import com.idrsys.ailis.base.application.required.repository.DepartmentCustomRepository
 import com.idrsys.ailis.base.application.required.repository.UserCustomRepository
 import com.idrsys.ailis.base.shared.exception.DepartmentNotFoundException
@@ -118,7 +117,7 @@ class DepartmentService(
             zipcd = null,
             addr1 = null,
             addr2 = null,
-            useYn = YNEnum.Y,
+            useYn = true,
             creator = creator,
             createDtime = now,
             updater = creator,
@@ -212,8 +211,8 @@ class DepartmentService(
                 basicRoleCd = user.basicRoleCd,
                 addRoleLst = user.addRoleLst,
                 remark = user.remark,
-                loginPossYn = YNEnum.valueOf(user.loginPossYn),
-                useYn = YNEnum.valueOf(user.useYn)
+                loginPossYn = user.loginPossYn,
+                useYn = user.useYn
             )
         }
     }
