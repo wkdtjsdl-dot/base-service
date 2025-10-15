@@ -7,8 +7,10 @@ import com.idrsys.ailis.base.application.required.repository.DepartmentCustomRep
 import com.idrsys.ailis.base.generated.jooq.tables.CcoDept.CCO_DEPT
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.reactive.asFlow
+import org.jooq.Condition
 import org.jooq.DSLContext
 import org.jooq.impl.DSL
+import org.jooq.SortField
 import org.springframework.data.domain.Sort
 import org.springframework.data.repository.kotlin.CoroutineCrudRepository
 import org.springframework.r2dbc.core.DatabaseClient
@@ -113,7 +115,7 @@ class DepartmentRepositoryImpl(
             val d = CCO_DEPT.`as`("d")
             val tp = CCO_DEPT.`as`(treePath)
 
-            val conditions = mutableListOf<org.jooq.Condition>()
+            val conditions = mutableListOf<Condition>()
             param.deptNm?.let { conditions.add(CCO_DEPT.DEPT_NM.likeIgnoreCase("%${it.trim()}%")) }
             param.useYn?.let { conditions.add(CCO_DEPT.USE_YN.eq(it.name)) }
 
@@ -174,7 +176,7 @@ class DepartmentRepositoryImpl(
             .asFlow()
     }
 
-    private fun Sort.toSortFields(): List<org.jooq.SortField<*>> {
+    private fun Sort.toSortFields(): List<SortField<*>> {
         return this.map { order ->
             val fieldName = when (order.property) {
                 "deptLvl" -> CCO_DEPT.DEPT_LVL.name
@@ -192,7 +194,7 @@ class DepartmentRepositoryImpl(
     }
 
     override fun findBy(param: DepartmentSearchParam, sort: Sort): Flow<Department> {
-        val conditions = mutableListOf<org.jooq.Condition>()
+        val conditions = mutableListOf<Condition>()
         param.deptNm?.let { conditions.add(CCO_DEPT.DEPT_NM.likeIgnoreCase("%${it.trim()}%")) }
         param.useYn?.let { conditions.add(CCO_DEPT.USE_YN.eq(it.name)) }
 
