@@ -1,20 +1,22 @@
 package com.idrsys.ailis.base.adapter.repository
 
 import com.idrsys.ailis.base.application.dto.request.menu.MenuSearchParam
-import com.idrsys.ailis.base.domain.model.Menu
 import com.idrsys.ailis.base.application.required.repository.MenuCustomRepository
-import com.idrsys.ailis.base.domain.model.Department
+import com.idrsys.ailis.base.domain.model.Menu
 import com.idrsys.ailis.base.generated.jooq.tables.CsyMenu.CSY_MENU
 import com.idrsys.reactive.enums.YNEnum
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.reactive.asFlow
+import org.jooq.Condition
 import org.jooq.DSLContext
 import org.jooq.impl.DSL
+import org.jooq.SortField
 import org.springframework.data.domain.Sort
 import org.springframework.data.repository.kotlin.CoroutineCrudRepository
 import org.springframework.r2dbc.core.DatabaseClient
 import org.springframework.stereotype.Repository
 import java.time.LocalDateTime
+
 
 @Repository
 interface MenuDataRepository : CoroutineCrudRepository<Menu, Long>
@@ -27,7 +29,7 @@ class MenuRepositoryImpl(
 ) : MenuCustomRepository {
 
     override fun findBy(param: MenuSearchParam, sort: Sort): Flow<Menu> {
-        val conditions = mutableListOf<org.jooq.Condition>()
+        val conditions = mutableListOf<Condition>()
         param.menuNm?.let { conditions.add(CSY_MENU.MENU_NM.likeIgnoreCase("%${it.trim()}%")) }
         param.useYn?.let { conditions.add(CSY_MENU.USE_YN.eq(it.name)) }
 
@@ -57,7 +59,7 @@ class MenuRepositoryImpl(
             val d = CSY_MENU.`as`("d")
             val tp = CSY_MENU.`as`(treePath)
 
-            val conditions = mutableListOf<org.jooq.Condition>()
+            val conditions = mutableListOf<Condition>()
             param.menuNm?.let { conditions.add(CSY_MENU.MENU_NM.likeIgnoreCase("%${it.trim()}%")) }
             param.useYn?.let { conditions.add(CSY_MENU.USE_YN.eq(it.name)) }
 
@@ -76,7 +78,7 @@ class MenuRepositoryImpl(
             dslContext.withRecursive(treePath).`as`(
                 anchor.unionAll(ancestors).unionAll(descendants)
             )
-                .selectDistinct(*CSY_MENU.fields())
+                .selectDistinct()
                 .from(treePath)
                 .orderBy(sort.toSortFields())
         }
@@ -112,7 +114,7 @@ class MenuRepositoryImpl(
         )
     }
 
-    private fun Sort.toSortFields(): List<org.jooq.SortField<*>> {
+    private fun Sort.toSortFields(): List<SortField<*>> {
         return this.map { order ->
             val fieldName = when (order.property) {
                 "depth" -> CSY_MENU.DEPTH.name
@@ -120,7 +122,7 @@ class MenuRepositoryImpl(
                 "menuNm" -> CSY_MENU.MENU_NM.name
                 else -> order.property
             }
-            val field = CSY_MENU.field(fieldName)
+            val field = DSL.field(DSL.name(fieldName))
             if (field != null) {
                 if (order.isAscending) field.asc() else field.desc()
             } else {

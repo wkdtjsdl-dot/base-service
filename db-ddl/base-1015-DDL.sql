@@ -34,6 +34,11 @@ COMMENT ON COLUMN base_scm.csy_menu.create_dtime IS '생성일시';
 COMMENT ON COLUMN base_scm.csy_menu.updater IS '수정자';
 COMMENT ON COLUMN base_scm.csy_menu.update_dtime IS '수정일시';
 
+-- 외래키 제약조건
+ALTER TABLE base_scm.csy_menu
+    ADD CONSTRAINT FK_csy_menu_TO_csy_menu
+        FOREIGN KEY (up_menu_id)
+            REFERENCES base_scm.csy_menu (menu_id);
 
 -- 시스템코드
 CREATE TABLE base_scm.csy_system_code (

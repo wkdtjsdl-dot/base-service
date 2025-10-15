@@ -28,12 +28,30 @@ Accept: application/json
 Cookie: accessToken={{accessToken}}; refreshToken={{refreshToken}}
 
 {
-  "menuNm": "새로운 메뉴",
+  "menuNm": "테스트용도 메뉴",
   "siteCd": "BO",
-  "upMenuId": 10000,
+  "upMenuId": null,
   "menuDesc": "테스트용으로 생성된 새로운 메뉴",
-  "depth": 2,
+  "depth": 1,
   "sortOrder": 10,
+  "menuType": "ITEM",
+  "menuIcon": "icon-test",
+  "resourceId": 1
+}
+
+### 새 메뉴 생성
+POST {{api-service}}/api/base/menus
+Content-Type: application/json
+Accept: application/json
+Cookie: accessToken={{accessToken}}; refreshToken={{refreshToken}}
+
+{
+  "menuNm": "테스트용도 메뉴2",
+  "siteCd": "BO",
+  "upMenuId": "25",
+  "menuDesc": "테스트용으로 생성된 새로운 메뉴2",
+  "depth": 2,
+  "sortOrder": 1,
   "menuType": "ITEM",
   "menuIcon": "icon-test",
   "resourceId": 1
@@ -46,41 +64,44 @@ Cookie: accessToken={{accessToken}}; refreshToken={{refreshToken}}
 GET {{api-service}}/api/base/menus
 Content-Type: application/json
 Accept: application/json
+Cookie: accessToken={{accessToken}}; refreshToken={{refreshToken}}
 
 
 ### 메뉴 목록 검색
-GET {{api-service}}/api/base/menus/search?menuNm=새로운
+GET {{api-service}}/api/base/menus/search?menuNm=업무기준관리
 Content-Type: application/json
 Accept: application/json
+Cookie: accessToken={{accessToken}}; refreshToken={{refreshToken}}
 
 
 ### 메뉴 상세 조회
-GET {{api-service}}/api/base/menus/99999
+GET {{api-service}}/api/base/menus/22
 Content-Type: application/json
 Accept: application/json
+Cookie: accessToken={{accessToken}}; refreshToken={{refreshToken}}
 
 
 ### 메뉴 정보 수정
-PUT {{api-service}}/api/base/menus/99999
+PUT {{api-service}}/api/base/menus/26
 Content-Type: application/json
 Accept: application/json
 Cookie: accessToken={{accessToken}}; refreshToken={{refreshToken}}
 
 {
-  "menuNm": "수정된 메뉴",
+  "menuNm": "수정된 메뉴2",
   "siteCd": "BO",
-  "upMenuId": 10001,
-  "menuDesc": "수정된 테스트 메뉴",
+  "upMenuId": "25",
+  "menuDesc": "수정된 테스트 메뉴2",
   "depth": 2,
   "sortOrder": 11,
   "menuType": "ITEM",
   "menuIcon": "icon-modified",
   "resourceId": 2,
-  "useYn": "N"
+  "useYn": "Y"
 }
 
 ### 메뉴 삭제
-DELETE {{api-service}}/api/base/menus/99999
+DELETE {{api-service}}/api/base/menus/26
 Content-Type: application/json
 Accept: application/json
 Cookie: accessToken={{accessToken}}; refreshToken={{refreshToken}}
