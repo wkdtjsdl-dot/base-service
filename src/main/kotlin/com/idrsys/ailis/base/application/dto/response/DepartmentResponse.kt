@@ -1,7 +1,6 @@
 package com.idrsys.ailis.base.application.dto.response
 
 import com.fasterxml.jackson.annotation.JsonInclude
-import com.idrsys.reactive.enums.YNEnum
 import java.time.LocalDate
 
 data class DepartmentResponse(
@@ -16,7 +15,7 @@ data class DepartmentListResponse(
     val deptCd: String,
     val deptNm: String,
     val deptHeadNm: String?, // 부서장 이름 (추후 구현)
-    val useYn: YNEnum
+    val useYn: Boolean
 )
 
 data class DepartmentDetailResponse(
@@ -38,14 +37,14 @@ data class DepartmentDetailResponse(
     val zipcd: String?,
     val addr1: String?,
     val addr2: String?,
-    val useYn: YNEnum
+    val useYn: Boolean
 )
 
 @JsonInclude(JsonInclude.Include.NON_EMPTY)
 data class DepartmentTreeResponse(
     val deptCd: String,
     val deptNm: String,
-    val useYn: YNEnum,
+    val useYn: Boolean,
     val sortOrder: Int,
     val deptLvl: Int,
     var children: List<DepartmentTreeResponse> = mutableListOf()

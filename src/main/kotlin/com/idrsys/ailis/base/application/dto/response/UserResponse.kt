@@ -1,7 +1,6 @@
 package com.idrsys.ailis.base.application.dto.response
 
 import com.idrsys.ailis.base.domain.enums.UserStatEnum
-import com.idrsys.reactive.enums.YNEnum
 import org.springframework.data.domain.Page
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -28,8 +27,8 @@ data class UserResponse(
     val basicRoleCd: String,
     val addRoleLst: String?,
     val remark: String?,
-    val loginPossYn: YNEnum,
-    val useYn: YNEnum,
+    val loginPossYn: Boolean,
+    val useYn: Boolean,
 )
 
 data class UserListResponse(
@@ -62,7 +61,7 @@ data class UserDetailsResponse(
     val passwd: String,
     val userStat: UserStatEnum,
     val loginFailNum: Int,
-    val loginPossYn: YNEnum,
+    val loginPossYn: Boolean,
     val roleCodes: List<String> = emptyList(),
     val authorities: List<String>,
     val enabled: Boolean

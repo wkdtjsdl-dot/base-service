@@ -1,6 +1,5 @@
 package com.idrsys.ailis.base.application.dto.response
 
-import com.idrsys.reactive.enums.YNEnum
 import java.time.LocalDateTime
 
 data class BatchJobInfoResponse(
@@ -12,8 +11,8 @@ data class BatchJobInfoResponse(
     val batchTypeCd: String,
     val runSche: String?,
     val picId: String?,
-    val dupRunYn: String,
-    val useYn: YNEnum,
+    val dupRunYn: Boolean,
+    val useYn: Boolean,
     val creator: String,
     val createDtime: LocalDateTime,
     val updater: String,

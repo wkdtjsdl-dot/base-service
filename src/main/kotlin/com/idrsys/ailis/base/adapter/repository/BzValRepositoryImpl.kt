@@ -2,10 +2,9 @@ package com.idrsys.ailis.base.adapter.repository
 
 import com.idrsys.ailis.base.application.dto.request.bzval.BzValSearchParam
 import com.idrsys.ailis.base.application.dto.response.BzValResponse
-import com.idrsys.ailis.base.domain.model.BzVal
 import com.idrsys.ailis.base.application.required.repository.BzValRepository
+import com.idrsys.ailis.base.domain.model.BzVal
 import com.idrsys.ailis.base.generated.jooq.tables.CcoBzVal.CCO_BZ_VAL
-import com.idrsys.reactive.enums.YNEnum
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.reactive.asFlow
 import kotlinx.coroutines.reactive.awaitSingle
@@ -45,8 +44,7 @@ class BzValRepositoryImpl(
         return r2dbcEntityTemplate.select(BzVal::class.java)
             .matching(org.springframework.data.relational.core.query.Query.query(
                 org.springframework.data.relational.core.query.Criteria.where("cate_cd").`is`(cateCd)
-                    .and("use_yn").`is`(YNEnum.Y.name)
-                    .and("del_yn").`is`(YNEnum.N.name)
+                    .and("use_yn").`is`(true)
             ))
             .all()
             .asFlow()
@@ -60,7 +58,7 @@ class BzValRepositoryImpl(
     }
 
     override suspend fun count(searchParam: BzValSearchParam): Long {
-        var conditions = CCO_BZ_VAL.USE_YN.eq(DSL.param("useYn", (searchParam.useYn ?: YNEnum.Y).name))
+        var conditions = CCO_BZ_VAL.USE_YN.eq(DSL.param("useYn", searchParam.useYn ?: true))
 
         searchParam.cateCd?.let { cateCd ->
             conditions = conditions.and(CCO_BZ_VAL.CATE_CD.eq(DSL.param("cateCd", cateCd)))
@@ -106,7 +104,7 @@ class BzValRepositoryImpl(
             .where(conditions)
 
         var bindQuery = databaseClient.sql(query.sql)
-            .bind("useYn", (searchParam.useYn ?: YNEnum.Y).name)
+            .bind("useYn", searchParam.useYn ?: true)
 
         searchParam.cateCd?.let { cateCd ->
             bindQuery = bindQuery.bind("cateCd", cateCd)
@@ -157,7 +155,7 @@ class BzValRepositoryImpl(
     }
 
     override fun findAll(searchParam: BzValSearchParam, pageable: Pageable): Flow<BzValResponse> {
-        var conditions = CCO_BZ_VAL.USE_YN.eq(DSL.param("useYn", (searchParam.useYn ?: YNEnum.Y).name))
+        var conditions = CCO_BZ_VAL.USE_YN.eq(DSL.param("useYn", searchParam.useYn ?: true))
 
         searchParam.cateCd?.let { cateCd ->
             conditions = conditions.and(CCO_BZ_VAL.CATE_CD.eq(DSL.param("cateCd", cateCd)))
@@ -224,7 +222,7 @@ class BzValRepositoryImpl(
             .offset(DSL.param("pageOffset", pageable.offset.toInt()))
 
         var bindQuery = databaseClient.sql(query.sql)
-            .bind("useYn", (searchParam.useYn ?: YNEnum.Y).name)
+            .bind("useYn", searchParam.useYn ?: true)
 
         searchParam.cateCd?.let { cateCd ->
             bindQuery = bindQuery.bind("cateCd", cateCd)
@@ -286,7 +284,7 @@ class BzValRepositoryImpl(
                     itemVal08 = row["item_val08"] as String?,
                     itemVal09 = row["item_val09"] as String?,
                     itemVal10 = row["item_val10"] as String?,
-                    useYn = YNEnum.valueOf(row["use_yn"] as String),
+                    useYn = row["use_yn"] as Boolean,
                     creator = row["creator"] as String,
                     createDtime = row["create_dtime"] as LocalDateTime,
                     updater = row["updater"] as String,

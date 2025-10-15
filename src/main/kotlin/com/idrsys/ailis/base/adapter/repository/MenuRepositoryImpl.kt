@@ -4,13 +4,12 @@ import com.idrsys.ailis.base.application.dto.request.menu.MenuSearchParam
 import com.idrsys.ailis.base.application.required.repository.MenuCustomRepository
 import com.idrsys.ailis.base.domain.model.Menu
 import com.idrsys.ailis.base.generated.jooq.tables.CsyMenu.CSY_MENU
-import com.idrsys.reactive.enums.YNEnum
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.reactive.asFlow
 import org.jooq.Condition
 import org.jooq.DSLContext
-import org.jooq.impl.DSL
 import org.jooq.SortField
+import org.jooq.impl.DSL
 import org.springframework.data.domain.Sort
 import org.springframework.data.repository.kotlin.CoroutineCrudRepository
 import org.springframework.r2dbc.core.DatabaseClient
@@ -31,7 +30,7 @@ class MenuRepositoryImpl(
     override fun findBy(param: MenuSearchParam, sort: Sort): Flow<Menu> {
         val conditions = mutableListOf<Condition>()
         param.menuNm?.let { conditions.add(CSY_MENU.MENU_NM.likeIgnoreCase("%${it.trim()}%")) }
-        param.useYn?.let { conditions.add(CSY_MENU.USE_YN.eq(it.name)) }
+        param.useYn?.let { conditions.add(CSY_MENU.USE_YN.eq(it)) }
 
         val query = dslContext.selectFrom(CSY_MENU)
             .where(conditions)
@@ -61,7 +60,7 @@ class MenuRepositoryImpl(
 
             val conditions = mutableListOf<Condition>()
             param.menuNm?.let { conditions.add(CSY_MENU.MENU_NM.likeIgnoreCase("%${it.trim()}%")) }
-            param.useYn?.let { conditions.add(CSY_MENU.USE_YN.eq(it.name)) }
+            param.useYn?.let { conditions.add(CSY_MENU.USE_YN.eq(it)) }
 
             val anchor = dslContext.select(*CSY_MENU.fields())
                 .from(CSY_MENU)
@@ -106,7 +105,7 @@ class MenuRepositoryImpl(
             menuType = row["menu_type"] as String,
             menuIcon = row["menu_icon"] as String?,
             resourceId = (row["resource_id"] as Number?)?.toLong(),
-            useYn = YNEnum.valueOf(row["use_yn"] as String),
+            useYn = row["use_yn"] as Boolean,
             creator = row["creator"] as String,
             createDtime = row["create_dtime"] as LocalDateTime,
             updater = row["updater"] as String,

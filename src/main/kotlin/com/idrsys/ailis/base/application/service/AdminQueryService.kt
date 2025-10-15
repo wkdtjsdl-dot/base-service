@@ -3,7 +3,6 @@ package com.idrsys.ailis.base.application.service
 import com.idrsys.ailis.base.application.dto.response.AdminInfoResponse
 import com.idrsys.ailis.base.application.dto.response.UserDetailsResponse
 import com.idrsys.ailis.base.application.usecase.AdminQueryUseCase
-import com.idrsys.reactive.enums.YNEnum
 import com.idrsys.ailis.base.application.required.repository.RoleAuthMappingCustomRepository
 import com.idrsys.ailis.base.application.required.repository.UserCustomRepository
 import com.idrsys.ailis.base.domain.enums.UserStatEnum
@@ -34,10 +33,10 @@ class AdminQueryService(
             passwd = user.pswd ?: "",
             userStat = UserStatEnum.valueOf(user.userStat),
             loginFailNum = user.loginFailNum,
-            loginPossYn = YNEnum.valueOf(user.loginPossYn),
+            loginPossYn = user.loginPossYn,
             roleCodes = roleCodes,
             authorities = authorities,
-            enabled = YNEnum.valueOf(user.useYn) == YNEnum.Y
+            enabled = user.useYn
         )
     }
 

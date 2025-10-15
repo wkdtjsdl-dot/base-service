@@ -1,6 +1,5 @@
 package com.idrsys.ailis.base.domain.model
 
-import com.idrsys.reactive.enums.YNEnum
 import org.springframework.data.annotation.Id
 import org.springframework.data.relational.core.mapping.Column
 import org.springframework.data.relational.core.mapping.Table
@@ -16,8 +15,8 @@ class BatchJobInfo(
     batchTypeCd: String,
     runSche: String?,
     picId: String?,
-    dupRunYn: YNEnum = YNEnum.Y,
-    useYn: YNEnum = YNEnum.Y,
+    dupRunYn: Boolean = true,
+    useYn: Boolean = true,
     creator: String,
     createDtime: LocalDateTime,
     updater: String,
@@ -56,11 +55,11 @@ class BatchJobInfo(
         private set
 
     @Column("dup_run_yn")
-    var dupRunYn: YNEnum = dupRunYn
+    var dupRunYn: Boolean = dupRunYn
         private set
 
     @Column("use_yn")
-    var useYn: YNEnum = useYn
+    var useYn: Boolean = useYn
         private set
 
     @Column("creator")
@@ -80,7 +79,7 @@ class BatchJobInfo(
         private set
 
     fun delete(updater: String) {
-        this.useYn = YNEnum.N
+        this.useYn = false
         this.updater = updater
         this.updateDtime = LocalDateTime.now()
     }

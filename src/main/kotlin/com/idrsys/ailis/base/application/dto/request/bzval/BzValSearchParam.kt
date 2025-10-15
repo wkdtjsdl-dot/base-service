@@ -1,12 +1,12 @@
 package com.idrsys.ailis.base.application.dto.request.bzval
 
-import com.idrsys.reactive.enums.YNEnum
+
 
 data class BzValSearchParam(
     val keyword: String? = null,
     val cateCd: String? = null,
     val searchType: SearchType = SearchType.ALL,
-    val useYn: YNEnum? = YNEnum.Y
+    val useYn: Boolean? = true
 ) {
     enum class SearchType {
         ALL,         // 전체 검색 (bz_val_id, item_val01~10)

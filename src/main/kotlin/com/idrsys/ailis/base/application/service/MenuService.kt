@@ -10,7 +10,7 @@ import com.idrsys.ailis.base.application.required.repository.MenuCustomRepositor
 import com.idrsys.ailis.base.application.usecase.MenuUseCase
 import com.idrsys.ailis.base.domain.model.Menu
 import com.idrsys.ailis.base.shared.exception.MenuNotFoundException
-import com.idrsys.reactive.enums.YNEnum
+
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.toList
@@ -104,7 +104,7 @@ class MenuService(
             menuType = command.menuType,
             menuIcon = command.menuIcon,
             resourceId = command.resourceId,
-            useYn = YNEnum.Y,
+            useYn = true,
             creator = creator,
             createDtime = now,
             updater = creator,

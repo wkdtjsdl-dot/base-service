@@ -1,6 +1,6 @@
 package com.idrsys.ailis.base.application.dto.request.menu
 
-import com.idrsys.reactive.enums.YNEnum
+
 
 data class MenuRegisterCommand(
     val menuNm: String,
@@ -24,5 +24,5 @@ data class MenuUpdateCommand(
     val menuType: String,
     val menuIcon: String?,
     val resourceId: Long?,
-    val useYn: YNEnum
+    val useYn: Boolean
 )

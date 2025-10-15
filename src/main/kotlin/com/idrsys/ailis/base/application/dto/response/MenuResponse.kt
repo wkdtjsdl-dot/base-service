@@ -1,6 +1,5 @@
 package com.idrsys.ailis.base.application.dto.response
 
-import com.idrsys.reactive.enums.YNEnum
 import java.time.LocalDateTime
 
 data class MenuListResponse(
@@ -14,7 +13,7 @@ data class MenuListResponse(
     val menuType: String,
     val menuIcon: String?,
     val resourceId: Long?,
-    val useYn: YNEnum
+    val useYn: Boolean
 )
 
 data class MenuDetailResponse(
@@ -28,7 +27,7 @@ data class MenuDetailResponse(
     val menuType: String,
     val menuIcon: String?,
     val resourceId: Long?,
-    val useYn: YNEnum,
+    val useYn: Boolean,
     val creator: String,
     val createDtime: LocalDateTime,
     val updater: String,
@@ -46,6 +45,6 @@ data class MenuTreeResponse(
     val menuType: String,
     val menuIcon: String?,
     val resourceId: Long?,
-    val useYn: YNEnum,
+    val useYn: Boolean,
     val children: List<MenuTreeResponse> = emptyList()
 )
