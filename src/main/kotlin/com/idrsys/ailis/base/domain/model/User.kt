@@ -29,7 +29,7 @@ class User(
     userStat: UserStatEnum,
     pswd: String?,
     pswdChngDtime: LocalDateTime?,
-    pswdIntlYn: Char,
+    pswdIntlYn: Boolean,
     loginFailNum: Int,
     lastLoginDtime: LocalDateTime?,
     ecnyDt: LocalDate,
@@ -117,7 +117,7 @@ class User(
         private set
 
     @Column("pswd_intl_yn")
-    var pswdIntlYn: Char = pswdIntlYn
+    var pswdIntlYn: Boolean = pswdIntlYn
         private set
 
     @Column("login_fail_num")
