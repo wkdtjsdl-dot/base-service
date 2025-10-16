@@ -52,7 +52,7 @@ class DepartmentRepositoryImpl(
     }
 
     override fun findForTree(param: DepartmentSearchParam, sort: Sort): Flow<Department> {
-        val isSearchParamEmpty = param.deptNm.isNullOrBlank() && param.useYn == null
+        val isSearchParamEmpty = param.deptNm.isNullOrBlank()
 
         val query = if (isSearchParamEmpty) {
             dslContext.selectFrom(CCO_DEPT)
@@ -64,7 +64,6 @@ class DepartmentRepositoryImpl(
 
             val conditions = mutableListOf<Condition>()
             param.deptNm?.let { conditions.add(CCO_DEPT.DEPT_NM.likeIgnoreCase("%${it.trim()}%")) }
-            param.useYn?.let { conditions.add(CCO_DEPT.USE_YN.eq(it)) }
 
             val anchor = dslContext.select(*CCO_DEPT.fields())
                 .from(CCO_DEPT)
@@ -114,14 +113,14 @@ class DepartmentRepositoryImpl(
         }.filterNotNull().toList()
     }
 
-    override fun findBy(param: DepartmentSearchParam, sort: Sort): Flow<Department> {
+    override fun findBy(param: DepartmentSearchParam): Flow<Department> {
         val conditions = mutableListOf<Condition>()
+        param.deptCd?.let { conditions.add(CCO_DEPT.DEPT_CD.likeIgnoreCase("%${it.trim()}%")) }
         param.deptNm?.let { conditions.add(CCO_DEPT.DEPT_NM.likeIgnoreCase("%${it.trim()}%")) }
-        param.useYn?.let { conditions.add(CCO_DEPT.USE_YN.eq(it)) }
 
         val query = dslContext.selectFrom(CCO_DEPT)
             .where(conditions)
-            .orderBy(sort.toSortFields())
+            .orderBy(CCO_DEPT.DEPT_LVL.asc(), CCO_DEPT.SORT_ORDER.asc())
 
         var statement = databaseClient.sql(query.sql)
         query.bindValues.forEachIndexed { index, value ->
