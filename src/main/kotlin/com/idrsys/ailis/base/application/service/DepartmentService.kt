@@ -16,6 +16,8 @@ import com.idrsys.ailis.base.shared.exception.DepartmentNotFoundException
 import com.idrsys.ailis.base.shared.exception.DuplicateDepartmentException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.asFlow
+import kotlinx.coroutines.flow.flatMapMerge
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.toList
 import org.springframework.data.domain.Page
@@ -80,14 +82,19 @@ class DepartmentService(
         return buildTree(null)
     }
 
-    override fun searchDepartments(param: DepartmentSearchParam, sort: Sort): Flow<DepartmentListResponse> {
-        return departmentRepository.findBy(param, sort).map { dept ->
-            DepartmentListResponse(
-                deptCd = dept.deptCd,
-                deptNm = dept.deptNm,
-                deptHeadNm = null, // TODO: 부서장 이름 추후 구현
-                useYn = dept.useYn
-            )
+    override fun searchDepartments(param: DepartmentSearchParam): Flow<DepartmentListResponse> {
+        return departmentRepository.findBy(param).flatMapMerge { dept ->
+            flow {
+                val deptHeadNm = dept.deptheadId?.let {
+                    userRepository.findById(it)?.userNm
+                }
+                emit(DepartmentListResponse(
+                    deptCd = dept.deptCd,
+                    deptNm = dept.deptNm,
+                    deptHeadNm = deptHeadNm,
+                    useYn = dept.useYn
+                ))
+            }
         }
     }
 

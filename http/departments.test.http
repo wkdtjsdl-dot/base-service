@@ -8,7 +8,7 @@ Accept: application/json
   "passwd": "test1234"
 }
 
-> {%
+> {% 
     client.global.set("accessToken", response.headers.valuesOf("Set-Cookie")
         .find(function(cookie) { return (cookie.split(";")[0].split("=")[0] === "accessToken"); } ).split(";")[0].split("=")[1]
     );
@@ -92,3 +92,10 @@ DELETE {{api-service}}/api/base/departments/99994
 Content-Type: application/json
 Accept: application/json
 Cookie: accessToken={{accessToken}}; refreshToken={{refreshToken}}
+
+### 부서 목록 리스트 조회 (검색)
+GET {{api-service}}/api/base/departments/search
+Content-Type: application/json
+Accept: application/json
+Cookie: accessToken={{accessToken}}; refreshToken={{refreshToken}}
+
