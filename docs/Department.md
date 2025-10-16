@@ -25,8 +25,7 @@
 | zipcd         | String? | 우편번호 (nullable) |
 | addr1         | String? | 주소1 (nullable) |
 | addr2         | String? | 주소2 (nullable) |
-| useYn         | Char | 사용여부 |
-| delYn         | Char | 삭제여부 |
+| useYn         | Boolean | 사용여부 |
 | creator       | String | 생성자 |
 | createDtime   | LocalDateTime | 생성일시 |
 | updater       | String | 수정자 |
@@ -37,6 +36,6 @@
 - upDeptCd를 통해 상위 부서와의 계층 관계를 표현합니다.
 - deptLvl은 부서의 깊이를 나타내는 레벨 정보입니다.
 - deptCloseDt가 null이면 현재 운영 중인 부서입니다.
-- useYn, delYn은 'Y'/'N' 값을 가지는 단일 문자입니다.
+- useYn은 true/false 값을 가지는 Boolean 타입입니다.
 - 외래키 관계: upDeptCd → deptCd (자기 참조)
-- 모든 날짜/시간 필드는 타임존 정보를 포함합니다.
+- 날짜/시간 필드는 `LocalDateTime` 타입을 사용하며, 타임존 정보는 포함하지 않습니다.

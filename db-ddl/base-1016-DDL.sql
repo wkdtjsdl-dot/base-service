@@ -226,8 +226,8 @@ CREATE TABLE base_scm.cco_user_ntcn (
     ntcn_title   VARCHAR(200)  NOT NULL,
     ntcn_cont    VARCHAR(1000) NULL,
     link_type    VARCHAR(50)   NULL,
-    read_yn      CHAR(1)       NOT NULL,
-    use_yn       CHAR(1)       NOT NULL DEFAULT 'Y',
+    read_yn      BOOLEAN      NOT NULL DEFAULT false,
+    use_yn       BOOLEAN      NOT NULL DEFAULT true,
     creator      VARCHAR(50)   NOT NULL,
     create_dtime TIMESTAMP     NOT NULL,
     updater      VARCHAR(50)   NOT NULL,
@@ -323,8 +323,8 @@ CREATE TABLE base_scm.cco_noti (
     noti_type_cd             VARCHAR(50)   NOT NULL,
     noti_title               VARCHAR(200)  NOT NULL,
     noti_cont                VARCHAR(4000) NOT NULL,
-    putup_yn                 CHAR(1)       NOT NULL,
-    pop_noti_yn              CHAR(1)       NOT NULL,
+    putup_yn                 BOOLEAN       NOT NULL DEFAULT false,
+    pop_noti_yn              BOOLEAN       NOT NULL DEFAULT false,
     top_putup_start_dt       DATE          NULL,
     top_putup_end_dt         DATE          NULL,
     read_cnt                 INT           NULL,
@@ -362,7 +362,7 @@ CREATE TABLE base_scm.csy_sms_email_tmpl_mgmt (
     tmpl_div_cd  VARCHAR(50)  NULL,
     tmpl_title   VARCHAR(200) NULL,
     tmpl_cont    TEXT         NULL,
-    use_yn       CHAR(1)      NOT NULL DEFAULT 'Y',
+    use_yn       BOOLEAN       NOT NULL DEFAULT true,
     creator      VARCHAR(50)  NOT NULL,
     create_dtime TIMESTAMP    NOT NULL,
     updater      VARCHAR(50)  NOT NULL,
@@ -450,7 +450,7 @@ CREATE TABLE base_scm.csy_auth_resource_access (
     auth_resource_access_id BIGSERIAL PRIMARY KEY, -- 권한리소스접근아이디
     auth_cd                 VARCHAR(50),        -- 권한코드
     resource_id             BIGINT NOT NULL,    -- 리소스아이디
-    access_yn               CHAR(1) NOT NULL,   -- 접근여부
+    access_yn               BOOLEAN       NOT NULL DEFAULT false,   -- 접근여부
     creator                 VARCHAR(50) NOT NULL, -- 생성자
     create_dtime            TIMESTAMP NOT NULL, -- 생성일시
     updater                 VARCHAR(50) NOT NULL, -- 수정자
@@ -479,7 +479,7 @@ CREATE TABLE base_scm.csy_atch_file (
     file_ext       VARCHAR(10) NOT NULL,  -- 파일확장자
     file_size      VARCHAR(500) NOT NULL, -- 파일크기
     mime_type_cd   VARCHAR(50) NOT NULL,  -- MIME유형코드
-    use_yn         CHAR(1) NOT NULL DEFAULT 'Y', -- 사용여부
+    use_yn         BOOLEAN     NOT NULL DEFAULT false, -- 사용여부
     creator        VARCHAR(50) NOT NULL, -- 생성자
     create_dtime   TIMESTAMP NOT NULL,   -- 생성일시
     updater        VARCHAR(50) NOT NULL, -- 수정자
@@ -674,7 +674,7 @@ CREATE TABLE base_scm.cco_user (
                                    login_poss_yn    BOOLEAN            NOT NULL DEFAULT true,
                                    pswd             VARCHAR(100)       NULL,
                                    pswd_chng_dtime  TIMESTAMP        NULL,
-                                   pswd_intl_yn     CHAR(1)            NOT NULL,
+                                   pswd_intl_yn     BOOLEAN            NOT NULL DEFAULT false,
                                    login_fail_num   INTEGER            NOT NULL,
                                    last_login_dtime TIMESTAMP        NULL,
                                    ecny_dt          DATE               NOT NULL,
@@ -709,7 +709,7 @@ COMMENT ON COLUMN base_scm.cco_user.user_stat IS '사용자 상태 : 임시, 재
 COMMENT ON COLUMN base_scm.cco_user.login_poss_yn IS '로그인가능여부';
 COMMENT ON COLUMN base_scm.cco_user.pswd IS '사용자의 비밀번호';
 COMMENT ON COLUMN base_scm.cco_user.pswd_chng_dtime IS '비밀번호 변경한 일시';
-COMMENT ON COLUMN base_scm.cco_user.pswd_intl_yn IS '비밀번호의 초기화 여부 디폴트 ''N''';
+COMMENT ON COLUMN base_scm.cco_user.pswd_intl_yn IS '비밀번호의 초기화 여부 디폴트 false';
 COMMENT ON COLUMN base_scm.cco_user.login_fail_num IS '로그인실패횟수';
 COMMENT ON COLUMN base_scm.cco_user.last_login_dtime IS '마지막로그인일시';
 COMMENT ON COLUMN base_scm.cco_user.ecny_dt IS '입사일자';
