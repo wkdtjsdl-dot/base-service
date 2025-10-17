@@ -28,26 +28,6 @@ class MenuRepositoryImpl(
     private val databaseClient: DatabaseClient
 ) : MenuCustomRepository {
 
-    override fun findBy(param: MenuSearchParam, sort: Sort): Flow<Menu> {
-        val conditions = mutableListOf<Condition>()
-        param.menuNm?.let { conditions.add(CSY_MENU.MENU_NM.likeIgnoreCase("%${it.trim()}%")) }
-        param.useYn?.let { conditions.add(CSY_MENU.USE_YN.eq(it)) }
-
-        val query = dslContext.selectFrom(CSY_MENU)
-            .where(conditions)
-            .orderBy(sort.toSortFields())
-
-        var statement = databaseClient.sql(query.sql)
-        query.bindValues.forEachIndexed { index, value ->
-            statement = statement.bind(index, value!!)
-        }
-
-        return statement.fetch()
-            .all()
-            .map { row -> toMenu(row) }
-            .asFlow()
-    }
-
     override fun findForTree(param: MenuSearchParam, sort: Sort): Flow<Menu> {
         val isSearchParamEmpty = param.menuNm.isNullOrBlank() && param.useYn == null
 

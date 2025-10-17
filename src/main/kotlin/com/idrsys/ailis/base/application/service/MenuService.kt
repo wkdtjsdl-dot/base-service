@@ -50,23 +50,6 @@ class MenuService(
         return buildTree(null)
     }
 
-    override fun searchMenus(param: MenuSearchParam, sort: Sort): Flow<MenuListResponse> {
-        return menuRepository.findBy(param, sort).map { menu ->
-            MenuListResponse(
-                menuId = menu.menuId,
-                menuNm = menu.menuNm,
-                siteCd = menu.siteCd,
-                upMenuId = menu.upMenuId,
-                menuDesc = menu.menuDesc,
-                depth = menu.depth,
-                sortOrder = menu.sortOrder,
-                menuType = menu.menuType,
-                menuIcon = menu.menuIcon,
-                resourceId = menu.resourceId,
-                useYn = menu.useYn
-            )
-        }
-    }
 
     override suspend fun findMenuById(menuId: Long): MenuDetailResponse {
         val menuMap = menuRepository.findByIdWithDetails(menuId).singleOrNull()

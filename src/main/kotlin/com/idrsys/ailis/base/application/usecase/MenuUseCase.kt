@@ -12,7 +12,6 @@ import org.springframework.data.domain.Sort
 
 interface MenuUseCase {
     suspend fun findAllAsTree(param: MenuSearchParam, sort: Sort): List<MenuTreeResponse>
-    fun searchMenus(param: MenuSearchParam, sort: Sort): Flow<MenuListResponse>
     suspend fun findMenuById(menuId: Long): MenuDetailResponse
     suspend fun registerMenu(command: MenuRegisterCommand, creator: String): Menu
     suspend fun updateMenu(menuId: Long, command: MenuUpdateCommand, updater: String): Menu

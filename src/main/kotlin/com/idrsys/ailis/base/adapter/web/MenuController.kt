@@ -39,14 +39,6 @@ class MenuController(
         return menuUseCase.findAllAsTree(param, pageable.sort)
     }
 
-    @GetMapping("/search")
-    @Operation(summary = "searchMenusAsList", description = "메뉴 목록 리스트 조회")
-    fun searchMenusAsList(
-        @ParameterObject param: MenuSearchParam,
-        @SortDefault(sort = ["depth", "sortOrder"], direction = Sort.Direction.ASC) pageable: Pageable
-    ): Flow<MenuListResponse> {
-        return menuUseCase.searchMenus(param, pageable.sort)
-    }
 
     @GetMapping("/{menuId}")
     @Operation(summary = "findMenuById", description = "메뉴 상세 조회")
