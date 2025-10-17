@@ -10,6 +10,9 @@ import com.idrsys.ailis.base.application.required.repository.BzValRepository
 
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.buffer
+import kotlinx.coroutines.flow.toList
+import org.springframework.data.domain.Page
+import org.springframework.data.domain.PageImpl
 import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
@@ -21,9 +24,11 @@ class BzValService(
     private val bzValRepository: BzValRepository
 ) : BzValUseCase {
 
-    override suspend fun getBzValList(searchParam: BzValSearchParam, pageable: Pageable): Flow<BzValResponse> {
-        return bzValRepository.findAll(searchParam, pageable)
-            .buffer(pageable.pageSize)
+    override suspend fun getBzValList(searchParam: BzValSearchParam, pageable: Pageable): Page<BzValResponse> {
+        val totalElements = bzValRepository.count(searchParam)
+        val content = bzValRepository.findAll(searchParam, pageable).toList()
+
+        return PageImpl(content, pageable, totalElements)
     }
 
     override suspend fun getBzValById(bzValId: String): BzVal? {

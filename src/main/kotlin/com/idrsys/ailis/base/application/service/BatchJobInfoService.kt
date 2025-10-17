@@ -10,6 +10,8 @@ import com.idrsys.ailis.base.application.required.repository.BatchJobInfoReposit
 import com.idrsys.ailis.base.shared.mapper.BatchJobInfoMapper
 import com.idrsys.ailis.base.shared.vo.AuthenticationAdmin
 import io.github.oshai.kotlinlogging.KotlinLogging
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
@@ -39,6 +41,12 @@ class BatchJobInfoService(
             batchJobInfoMapper.toResponse(batchJobInfo)
         }
     }
+
+    override suspend fun searchBatchJobInfos(searchParam: BatchJobInfoSearchParam): Flow<BatchJobInfoResponse> =
+        batchJobInfoRepository.searchBatchJobInfos(searchParam)
+            .map { batchJobInfo ->
+                batchJobInfoMapper.toResponse(batchJobInfo)
+            }
 
     @Transactional(readOnly = false)
     override suspend fun createBatchJobInfo(command: BatchJobInfoCreateCommand, authUser: AuthenticationAdmin): BatchJobInfo {
