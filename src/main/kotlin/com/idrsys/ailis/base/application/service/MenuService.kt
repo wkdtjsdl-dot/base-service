@@ -13,6 +13,7 @@ import com.idrsys.ailis.base.shared.exception.MenuNotFoundException
 
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.singleOrNull
 import kotlinx.coroutines.flow.toList
 import org.springframework.data.domain.Sort
 import org.springframework.stereotype.Service
@@ -68,25 +69,27 @@ class MenuService(
     }
 
     override suspend fun findMenuById(menuId: Long): MenuDetailResponse {
-        val menu = menuRepository.findById(menuId)
+        val menuMap = menuRepository.findByIdWithDetails(menuId).singleOrNull()
             ?: throw MenuNotFoundException("메뉴를 찾을 수 없습니다: $menuId")
 
         return MenuDetailResponse(
-            menuId = menu.menuId,
-            menuNm = menu.menuNm,
-            siteCd = menu.siteCd,
-            upMenuId = menu.upMenuId,
-            menuDesc = menu.menuDesc,
-            depth = menu.depth,
-            sortOrder = menu.sortOrder,
-            menuType = menu.menuType,
-            menuIcon = menu.menuIcon,
-            resourceId = menu.resourceId,
-            useYn = menu.useYn,
-            creator = menu.creator,
-            createDtime = menu.createDtime,
-            updater = menu.updater,
-            updateDtime = menu.updateDtime
+            menuId = (menuMap["menu_id"] as Number).toLong(),
+            menuNm = menuMap["menu_nm"] as String,
+            siteCd = menuMap["site_cd"] as String?,
+            upMenuId = (menuMap["up_menu_id"] as Number?)?.toLong(),
+            menuDesc = menuMap["menu_desc"] as String?,
+            depth = menuMap["depth"] as Int,
+            sortOrder = menuMap["sort_order"] as Int,
+            menuType = menuMap["menu_type"] as String,
+            menuIcon = menuMap["menu_icon"] as String?,
+            resourceId = (menuMap["resource_id"] as Number?)?.toLong(),
+            resourcePath = menuMap["path"] as String?,
+            authCd = menuMap["auth_cd"] as String?,
+            useYn = menuMap["use_yn"] as Boolean,
+            creator = menuMap["creator"] as String,
+            createDtime = menuMap["create_dtime"] as LocalDateTime,
+            updater = menuMap["updater"] as String,
+            updateDtime = menuMap["update_dtime"] as LocalDateTime
         )
     }
 

@@ -27,6 +27,8 @@ data class MenuDetailResponse(
     val menuType: String,
     val menuIcon: String?,
     val resourceId: Long?,
+    val resourcePath: String?,
+    val authCd: String?,
     val useYn: Boolean,
     val creator: String,
     val createDtime: LocalDateTime,
