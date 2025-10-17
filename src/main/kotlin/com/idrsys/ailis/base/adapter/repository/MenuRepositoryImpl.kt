@@ -4,6 +4,7 @@ import com.idrsys.ailis.base.application.dto.request.menu.MenuSearchParam
 import com.idrsys.ailis.base.application.required.repository.MenuCustomRepository
 import com.idrsys.ailis.base.domain.model.Menu
 import com.idrsys.ailis.base.generated.jooq.tables.CsyMenu.CSY_MENU
+import com.idrsys.ailis.base.generated.jooq.tables.CsyResource.CSY_RESOURCE
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.reactive.asFlow
 import org.jooq.Condition
@@ -26,26 +27,6 @@ class MenuRepositoryImpl(
     private val dslContext: DSLContext,
     private val databaseClient: DatabaseClient
 ) : MenuCustomRepository {
-
-    override fun findBy(param: MenuSearchParam, sort: Sort): Flow<Menu> {
-        val conditions = mutableListOf<Condition>()
-        param.menuNm?.let { conditions.add(CSY_MENU.MENU_NM.likeIgnoreCase("%${it.trim()}%")) }
-        param.useYn?.let { conditions.add(CSY_MENU.USE_YN.eq(it)) }
-
-        val query = dslContext.selectFrom(CSY_MENU)
-            .where(conditions)
-            .orderBy(sort.toSortFields())
-
-        var statement = databaseClient.sql(query.sql)
-        query.bindValues.forEachIndexed { index, value ->
-            statement = statement.bind(index, value!!)
-        }
-
-        return statement.fetch()
-            .all()
-            .map { row -> toMenu(row) }
-            .asFlow()
-    }
 
     override fun findForTree(param: MenuSearchParam, sort: Sort): Flow<Menu> {
         val isSearchParamEmpty = param.menuNm.isNullOrBlank() && param.useYn == null
@@ -91,6 +72,19 @@ class MenuRepositoryImpl(
             .all()
             .map { row -> toMenu(row) }
             .asFlow()
+    }
+
+    override fun findByIdWithDetails(menuId: Long): Flow<Map<String, Any>> {
+        val query = dslContext.select(CSY_MENU.asterisk(), CSY_RESOURCE.PATH, CSY_RESOURCE.AUTH_CD)
+            .from(CSY_MENU)
+            .leftJoin(CSY_RESOURCE).on(CSY_MENU.RESOURCE_ID.eq(CSY_RESOURCE.RESOURCE_ID))
+            .where(CSY_MENU.MENU_ID.eq(menuId))
+
+        var statement = databaseClient.sql(query.sql)
+        query.bindValues.forEachIndexed { index, value ->
+            statement = statement.bind(index, value!!)
+        }
+        return statement.fetch().all().asFlow()
     }
 
     private fun toMenu(row: Map<String, Any>): Menu {

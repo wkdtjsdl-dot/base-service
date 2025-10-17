@@ -6,14 +6,8 @@ import kotlinx.coroutines.flow.Flow
 import org.springframework.data.domain.Sort
 
 interface MenuCustomRepository {
-
-    suspend fun save(menu: Menu): Menu
-
-    suspend fun findById(menuId: Long): Menu?
-
     fun findForTree(param: MenuSearchParam, sort: Sort): Flow<Menu>
-
-    fun findBy(param: MenuSearchParam, sort: Sort): Flow<Menu>
-
-
+    suspend fun findById(menuId: Long): Menu?
+    fun findByIdWithDetails(menuId: Long): Flow<Map<String, Any>>
+    suspend fun save(menu: Menu): Menu
 }
