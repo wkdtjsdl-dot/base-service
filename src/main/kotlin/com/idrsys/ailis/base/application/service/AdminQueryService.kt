@@ -31,7 +31,7 @@ class AdminQueryService(
             adminId = user.userId,
             email = user.emailAddr,
             passwd = user.pswd ?: "",
-            userStat = UserStatEnum.valueOf(user.userStat),
+            userStat = user.userStat,
             loginFailNum = user.loginFailNum,
             loginPossYn = user.loginPossYn,
             roleCodes = roleCodes,

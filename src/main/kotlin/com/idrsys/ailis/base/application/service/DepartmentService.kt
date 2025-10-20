@@ -3,6 +3,7 @@ package com.idrsys.ailis.base.application.service
 import com.idrsys.ailis.base.application.dto.request.department.DepartmentRegisterCommand
 import com.idrsys.ailis.base.application.dto.request.department.DepartmentSearchParam
 import com.idrsys.ailis.base.application.dto.request.department.DepartmentUpdateCommand
+import com.idrsys.ailis.base.application.dto.request.user.UserSearchParam
 import com.idrsys.ailis.base.application.dto.response.DepartmentDetailResponse
 import com.idrsys.ailis.base.application.dto.response.DepartmentListResponse
 import com.idrsys.ailis.base.application.dto.response.DepartmentResponse
@@ -14,6 +15,7 @@ import com.idrsys.ailis.base.application.required.repository.DepartmentCustomRep
 import com.idrsys.ailis.base.application.required.repository.UserCustomRepository
 import com.idrsys.ailis.base.shared.exception.DepartmentNotFoundException
 import com.idrsys.ailis.base.shared.exception.DuplicateDepartmentException
+import com.idrsys.ailis.base.shared.mapper.UserMapper
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.asFlow
 import kotlinx.coroutines.flow.flatMapMerge
@@ -21,6 +23,7 @@ import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.toList
 import org.springframework.data.domain.Page
+import org.springframework.data.domain.PageImpl
 import org.springframework.data.domain.Pageable
 import org.springframework.data.domain.Sort
 import org.springframework.stereotype.Service
@@ -29,7 +32,8 @@ import java.time.LocalDateTime
 @Service
 class DepartmentService(
     private val departmentRepository: DepartmentCustomRepository,
-    private val userRepository: UserCustomRepository
+    private val userRepository: UserCustomRepository,
+    private val userMapper: UserMapper
 ) : DepartmentUseCase {
 
     override suspend fun findAll(): Flow<DepartmentResponse> {
@@ -194,33 +198,12 @@ class DepartmentService(
         findDescendantIds(departmentId)
         val departmentIds = descendantIds + departmentId
 
-        val userPage = userRepository.findPageByDeptCdIn(departmentIds, pageable)
-        return userPage.map { user ->
-            UserResponse(
-                userId = user.userId,
-                userNm = user.userNm,
-                deptCd = user.deptCd,
-                empNo = user.empNo,
-                langTypeCd = user.langTypeCd,
-                natnCd = user.natnCd,
-                userEngNm = user.userEngNm,
-                ofpoCd = user.ofpoCd,
-                jbpoCd = user.jbpoCd,
-                emailAddr = user.emailAddr,
-                bzMoblPhno = user.bzMoblPhno,
-                moblPhno = user.moblPhno,
-                offcTelNo = user.offcTelNo,
-                emplDivCd = user.emplDivCd,
-                userStat = user.userStat,
-                lastLoginDtime = user.lastLoginDtime,
-                ecnyDt = user.ecnyDt,
-                lcnyDt = user.lcnyDt,
-                basicRoleCd = user.basicRoleCd,
-                addRoleLst = user.addRoleLst,
-                remark = user.remark,
-                loginPossYn = user.loginPossYn,
-                useYn = user.useYn
-            )
-        }
+        val searchParam = UserSearchParam(deptCds = departmentIds)
+        val users = userRepository.findUsers(searchParam, pageable)
+        val total = userRepository.countUsers(searchParam)
+
+        val responses = users.map(userMapper::toResponse)
+
+        return PageImpl(responses, pageable, total)
     }
 }

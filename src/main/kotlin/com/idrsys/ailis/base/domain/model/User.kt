@@ -1,5 +1,6 @@
 package com.idrsys.ailis.base.domain.model
 
+import com.idrsys.ailis.base.application.dto.request.user.UserUpdateCommand
 import com.idrsys.ailis.base.domain.enums.UserStatEnum
 import org.springframework.data.annotation.Id
 import org.springframework.data.annotation.Transient
@@ -197,5 +198,42 @@ class User(
     fun clearLoginFailNum() {
         this.loginFailNum = 0
     }
-
+    fun update(command: UserUpdateCommand) {
+        this.userNm = command.userNm
+        this.deptCd = command.deptCd
+        this.empNo = command.empNo
+        this.langTypeCd = command.langTypeCd
+        this.natnCd = command.natnCd
+        this.userEngNm = command.userEngNm
+        this.ofpoCd = command.ofpoCd
+        this.jbpoCd = command.jbpoCd
+        this.emailAddr = command.emailAddr
+        this.bzMoblPhno = command.bzMoblPhno
+        this.moblPhno = command.moblPhno
+        this.offcTelNo = command.offcTelNo
+        this.offcExtnTelNo = command.offcExtnTelNo
+        this.emplDivCd = command.emplDivCd
+        this.userStat = command.userStat
+        this.ecnyDt = command.ecnyDt
+        this.lcnyDt = command.lcnyDt
+        this.basicRoleCd = command.basicRoleCd
+        this.addRoleLst = command.addRoleLst
+        this.remark = command.remark
+        this.loginPossYn = command.loginPossYn
+        this.useYn = command.useYn
+    }
+    fun changePassword(encoded: String, now: LocalDateTime) {
+        this.pswd = encoded
+        this.pswdChngDtime = now
+        this.pswdIntlYn = false
+    }
+    fun resetPassword(encoded: String, now: LocalDateTime) {
+        this.pswd = encoded
+        this.pswdChngDtime = now
+        this.pswdIntlYn = true
+    }
+    fun auditUpdate(updater: String, now: LocalDateTime) {
+        this.updater = updater
+        this.updateDtime = now
+    }
 }
