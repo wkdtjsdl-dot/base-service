@@ -1,17 +1,12 @@
 package com.idrsys.ailis.base.adapter.repository
 
-import com.idrsys.ailis.base.application.dto.request.menu.MenuSearchParam
 import com.idrsys.ailis.base.application.required.repository.MenuCustomRepository
 import com.idrsys.ailis.base.domain.model.Menu
 import com.idrsys.ailis.base.generated.jooq.tables.CsyMenu.CSY_MENU
 import com.idrsys.ailis.base.generated.jooq.tables.CsyResource.CSY_RESOURCE
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.reactive.asFlow
-import org.jooq.Condition
 import org.jooq.DSLContext
-import org.jooq.SortField
-import org.jooq.impl.DSL
-import org.springframework.data.domain.Sort
 import org.springframework.data.repository.kotlin.CoroutineCrudRepository
 import org.springframework.r2dbc.core.DatabaseClient
 import org.springframework.stereotype.Repository
@@ -28,45 +23,12 @@ class MenuRepositoryImpl(
     private val databaseClient: DatabaseClient
 ) : MenuCustomRepository {
 
-    override fun findForTree(param: MenuSearchParam, sort: Sort): Flow<Menu> {
-        val isSearchParamEmpty = param.menuNm.isNullOrBlank() && param.useYn == null
+    override fun findForTree(): Flow<Menu> {
+        val query = dslContext.selectFrom(CSY_MENU)
+            .where(CSY_MENU.USE_YN.isTrue)
+            .orderBy(CSY_MENU.DEPTH.asc(), CSY_MENU.SORT_ORDER.asc())
 
-        val query = if (isSearchParamEmpty) {
-            dslContext.selectFrom(CSY_MENU)
-                .orderBy(sort.toSortFields())
-        } else {
-            val treePath = DSL.name("tree_path")
-            val d = CSY_MENU.`as`("d")
-            val tp = CSY_MENU.`as`(treePath)
-
-            val conditions = mutableListOf<Condition>()
-            param.menuNm?.let { conditions.add(CSY_MENU.MENU_NM.likeIgnoreCase("%${it.trim()}%")) }
-            param.useYn?.let { conditions.add(CSY_MENU.USE_YN.eq(it)) }
-
-            val anchor = dslContext.select(*CSY_MENU.fields())
-                .from(CSY_MENU)
-                .where(conditions)
-
-            val ancestors = dslContext.select(*d.fields())
-                .from(d)
-                .join(tp).on(d.MENU_ID.eq(tp.UP_MENU_ID))
-
-            val descendants = dslContext.select(*d.fields())
-                .from(d)
-                .join(tp).on(d.UP_MENU_ID.eq(tp.MENU_ID))
-
-            dslContext.withRecursive(treePath).`as`(
-                anchor.unionAll(ancestors).unionAll(descendants)
-            )
-                .selectDistinct()
-                .from(treePath)
-                .orderBy(sort.toSortFields())
-        }
-
-        var statement = databaseClient.sql(query.sql)
-        query.bindValues.forEachIndexed { index, value ->
-            statement = statement.bind(index, value!!)
-        }
+        val statement = databaseClient.sql(query.sql)
 
         return statement.fetch()
             .all()
@@ -105,23 +67,6 @@ class MenuRepositoryImpl(
             updater = row["updater"] as String,
             updateDtime = row["update_dtime"] as LocalDateTime
         )
-    }
-
-    private fun Sort.toSortFields(): List<SortField<*>> {
-        return this.map { order ->
-            val fieldName = when (order.property) {
-                "depth" -> CSY_MENU.DEPTH.name
-                "sortOrder" -> CSY_MENU.SORT_ORDER.name
-                "menuNm" -> CSY_MENU.MENU_NM.name
-                else -> order.property
-            }
-            val field = DSL.field(DSL.name(fieldName))
-            if (field != null) {
-                if (order.isAscending) field.asc() else field.desc()
-            } else {
-                null
-            }
-        }.filterNotNull().toList()
     }
 
     override suspend fun save(menu: Menu): Menu {

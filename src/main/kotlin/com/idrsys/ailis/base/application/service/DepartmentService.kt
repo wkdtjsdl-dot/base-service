@@ -61,8 +61,8 @@ class DepartmentService(
             }
     }
 
-    override suspend fun findAllAsTree(param: DepartmentSearchParam, sort: Sort): List<DepartmentTreeResponse> {
-        val departments = departmentRepository.findForTree(param, sort).toList()
+    override suspend fun findAllAsTree(): List<DepartmentTreeResponse> {
+        val departments = departmentRepository.findForTree().toList()
         val departmentsByParent = departments.groupBy { it.upDeptCd }
 
         fun buildTree(parentId: String?): List<DepartmentTreeResponse> {

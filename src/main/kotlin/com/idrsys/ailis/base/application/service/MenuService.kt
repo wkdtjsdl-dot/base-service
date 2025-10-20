@@ -24,8 +24,8 @@ class MenuService(
     private val menuRepository: MenuCustomRepository
 ) : MenuUseCase {
 
-    override suspend fun findAllAsTree(param: MenuSearchParam, sort: Sort): List<MenuTreeResponse> {
-        val menus = menuRepository.findForTree(param, sort).toList()
+    override suspend fun findAllAsTree(): List<MenuTreeResponse> {
+        val menus = menuRepository.findForTree().toList()
         val menusByParent = menus.groupBy { it.upMenuId }
 
         fun buildTree(parentId: Long?): List<MenuTreeResponse> {
