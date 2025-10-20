@@ -47,6 +47,8 @@ data class MenuTreeResponse(
     val menuType: String,
     val menuIcon: String?,
     val resourceId: Long?,
+    val resourcePath: String?,
+    val authCd: String?,
     val useYn: Boolean,
     val children: List<MenuTreeResponse> = emptyList()
 )

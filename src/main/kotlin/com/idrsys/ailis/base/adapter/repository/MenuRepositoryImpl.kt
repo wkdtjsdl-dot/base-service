@@ -23,8 +23,10 @@ class MenuRepositoryImpl(
     private val databaseClient: DatabaseClient
 ) : MenuCustomRepository {
 
-    override fun findForTree(): Flow<Menu> {
-        val query = dslContext.selectFrom(CSY_MENU)
+    override fun findForTree(): Flow<Map<String, Any>> {
+        val query = dslContext.select(CSY_MENU.asterisk(), CSY_RESOURCE.PATH, CSY_RESOURCE.AUTH_CD)
+            .from(CSY_MENU)
+            .leftJoin(CSY_RESOURCE).on(CSY_MENU.RESOURCE_ID.eq(CSY_RESOURCE.RESOURCE_ID).and(CSY_RESOURCE.USE_YN.isTrue))
             .where(CSY_MENU.USE_YN.isTrue)
             .orderBy(CSY_MENU.DEPTH.asc(), CSY_MENU.SORT_ORDER.asc())
 
@@ -32,7 +34,6 @@ class MenuRepositoryImpl(
 
         return statement.fetch()
             .all()
-            .map { row -> toMenu(row) }
             .asFlow()
     }
 
