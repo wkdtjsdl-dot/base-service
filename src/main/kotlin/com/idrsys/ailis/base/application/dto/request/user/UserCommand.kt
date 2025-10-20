@@ -13,6 +13,29 @@ data class AdminLoginLogCommand(
 data class UserRegisterCommand(
     val userId: String,
     val userNm: String,
+    val deptCd: String? = null,
+    val empNo: String? = null,
+    val langTypeCd: String? = null,
+    val natnCd: String? = null,
+    val userEngNm: String? = null,
+    val ofpoCd: String? = null,
+    val jbpoCd: String? = null,
+    val emailAddr: String? = null,
+    val bzMoblPhno: String? = null,
+    val moblPhno: String? = null,
+    val offcTelNo: String? = null,
+    val offcExtnTelNo: String? = null,
+    val emplDivCd: String,
+    val userStat: UserStatEnum,
+    val pswd: String,
+    val ecnyDt: LocalDate,
+    val lcnyDt: LocalDate? = null,
+    val basicRoleCd: String,
+    val addRoleLst: String? = null,
+    val remark: String? = null
+)
+data class UserUpdateCommand(
+    val userNm: String,
     val deptCd: String?,
     val empNo: String?,
     val langTypeCd: String?,
@@ -32,5 +55,7 @@ data class UserRegisterCommand(
     val lcnyDt: LocalDate?,
     val basicRoleCd: String,
     val addRoleLst: String?,
-    val remark: String?
+    val remark: String?,
+    val loginPossYn: Boolean,
+    val useYn: Boolean
 )
