@@ -55,7 +55,7 @@ class SysCodeRepositoryImpl(
 
         val query = dslContext.selectFrom(CSY_SYSTEM_CODE)
             .where(condition)
-            .orderBy(CSY_SYSTEM_CODE.CD.asc())
+            .orderBy(CSY_SYSTEM_CODE.CREATE_DTIME.desc())
             .limit(pageable.pageSize)
             .offset(pageable.offset.toInt())
 

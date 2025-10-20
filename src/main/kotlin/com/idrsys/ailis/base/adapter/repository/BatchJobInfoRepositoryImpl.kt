@@ -1,12 +1,16 @@
 package com.idrsys.ailis.base.adapter.repository
 
 import com.idrsys.ailis.base.application.dto.request.batchjob.BatchJobInfoSearchParam
+import com.idrsys.ailis.base.application.dto.request.batchjob.BatchRunResultSearchParam
 import com.idrsys.ailis.base.application.required.repository.BatchJobInfoRepository
 import com.idrsys.ailis.base.domain.model.BatchJobInfo
+import com.idrsys.ailis.base.domain.model.BatchRunResult
 import com.idrsys.ailis.base.generated.jooq.Tables.CSY_BATCH_JOB_INFO
+import com.idrsys.ailis.base.generated.jooq.Tables.CSY_BATCH_RUN_RSLT
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.reactive.asFlow
+import kotlinx.coroutines.reactive.awaitFirstOrNull
 import org.jooq.Condition
 import org.jooq.DSLContext
 import org.jooq.impl.DSL
@@ -20,10 +24,7 @@ import org.springframework.stereotype.Repository
 import java.time.LocalDateTime
 
 @Repository
-interface BatchJobInfoDataRepository : CoroutineCrudRepository<BatchJobInfo, Long> {
-    fun findByUseYn(useYn: Boolean): Flow<BatchJobInfo>
-    fun findByBatchTypeCd(batchTypeCd: String): Flow<BatchJobInfo>
-}
+interface BatchJobInfoDataRepository : CoroutineCrudRepository<BatchJobInfo, Long>
 
 @Repository
 class BatchJobInfoRepositoryImpl(
@@ -37,6 +38,37 @@ class BatchJobInfoRepositoryImpl(
     override suspend fun findById(batchJobId: Long): BatchJobInfo? = batchJobInfoDataRepository.findById(batchJobId)
 
     override suspend fun existsById(batchJobId: Long): Boolean = batchJobInfoDataRepository.existsById(batchJobId)
+
+    override suspend fun searchBatchRunResultsPaged(param: BatchRunResultSearchParam, pageable: Pageable): Page<BatchRunResult> {
+        val condition = listOfNotNull(param.batchJobId?.let { CSY_BATCH_RUN_RSLT.BATCH_JOB_ID.eq(it) })
+
+        val total: Long = dslContext
+            .selectCount()
+            .from(CSY_BATCH_RUN_RSLT)
+            .where(condition)
+            .awaitFirstOrNull()
+            ?.value1()?.toLong() ?: 0L
+
+        val query = dslContext.selectFrom(CSY_BATCH_RUN_RSLT)
+            .where(condition)
+            .orderBy(CSY_BATCH_RUN_RSLT.CREATE_DTIME.desc())
+            .limit(pageable.pageSize)
+            .offset(pageable.offset.toInt())
+
+        var statement = databaseClient.sql(query.sql)
+
+        query.bindValues.forEachIndexed { index, value ->
+            statement = statement.bind(index, value)
+        }
+
+        val content: List<BatchRunResult> = statement.fetch()
+            .all()
+            .map { row -> toBatchRunResult(row) }
+            .asFlow()
+            .toList()
+
+        return PageImpl(content, pageable, total)
+    }
 
     override suspend fun searchBatchJobInfosPaged(searchParam: BatchJobInfoSearchParam, pageable: Pageable): Page<BatchJobInfo> {
         val totalElements = countBatchJobInfos(searchParam)
@@ -93,7 +125,7 @@ class BatchJobInfoRepositoryImpl(
             )
             .from(CSY_BATCH_JOB_INFO)
             .where(buildCondition(searchParam))
-            .orderBy(CSY_BATCH_JOB_INFO.BATCH_JOB_ID.asc())
+            .orderBy(CSY_BATCH_JOB_INFO.BATCH_JOB_ID.desc())
             .limit(DSL.param("pageSize", pageable.pageSize))
             .offset(DSL.param("pageOffset", pageable.offset.toInt()))
 
@@ -157,6 +189,22 @@ class BatchJobInfoRepositoryImpl(
             conditions = conditions.and(CSY_BATCH_JOB_INFO.BATCH_TYPE_CD.eq(DSL.param("batchTypeCd", batchTypeCd)))
         }
         return conditions
+    }
+
+    private fun toBatchRunResult(row: Map<String, Any>): BatchRunResult {
+        return BatchRunResult(
+            batchJobRunId = (row["batch_job_run_id"] as? Long),
+            batchJobId = (row["batch_job_id"] as Long),
+            batchStatCd = (row["batch_stat_cd"] as String),
+            startDtime = (row["start_dtime"] as? LocalDateTime),
+            endDtime = (row["end_dtime"] as? LocalDateTime),
+            procCnt = (row["proc_cnt"] as? Int),
+            batchRunRslt = (row["batch_run_rslt"] as? String),
+            creator = (row["creator"] as String),
+            createDtime = (row["create_dtime"] as LocalDateTime),
+            updater = (row["updater"] as String),
+            updateDtime = (row["update_dtime"] as LocalDateTime)
+        )
     }
 
 }
