@@ -38,11 +38,8 @@ class DepartmentController(
 
     @GetMapping
     @Operation(summary = "findAllDepartmentsAsTree", description = "부서 트리 목록 조회")
-    suspend fun findAllDepartmentsAsTree(
-        @ParameterObject param: DepartmentSearchParam,
-        @SortDefault(sort = ["deptLvl", "sortOrder"], direction = Direction.ASC) pageable: Pageable
-    ): List<DepartmentTreeResponse> {
-        return departmentUseCase.findAllAsTree(param, pageable.sort)
+    suspend fun findAllDepartmentsAsTree(): List<DepartmentTreeResponse> {
+        return departmentUseCase.findAllAsTree()
     }
 
     @GetMapping("/search")
