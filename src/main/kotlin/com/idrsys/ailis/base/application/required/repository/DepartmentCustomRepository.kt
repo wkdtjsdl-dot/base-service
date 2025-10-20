@@ -11,11 +11,11 @@ interface DepartmentCustomRepository {
 
     suspend fun findById(deptCd: String): Department?
 
-    suspend fun existsById(userId: String): Boolean
+    suspend fun existsById(deptCd: String): Boolean
 
     fun findAll(): Flow<Department>
 
-    fun findForTree(param: DepartmentSearchParam, sort: Sort): Flow<Department>
+    fun findForTree(): Flow<Department>
 
     fun findBy(param: DepartmentSearchParam): Flow<Department>
 }

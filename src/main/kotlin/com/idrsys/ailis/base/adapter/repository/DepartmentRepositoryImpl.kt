@@ -8,9 +8,6 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.reactive.asFlow
 import org.jooq.Condition
 import org.jooq.DSLContext
-import org.jooq.SortField
-import org.jooq.impl.DSL
-import org.springframework.data.domain.Sort
 import org.springframework.data.repository.kotlin.CoroutineCrudRepository
 import org.springframework.r2dbc.core.DatabaseClient
 import org.springframework.stereotype.Repository
@@ -31,6 +28,7 @@ class DepartmentRepositoryImpl(
         val query = dslContext
             .select(*CCO_DEPT.fields())
             .from(CCO_DEPT)
+            .where(CCO_DEPT.USE_YN.isTrue)
 
         return databaseClient.sql(query.sql)
             .fetch()
@@ -51,39 +49,10 @@ class DepartmentRepositoryImpl(
         return departmentDataRepository.existsById(deptCd)
     }
 
-    override fun findForTree(param: DepartmentSearchParam, sort: Sort): Flow<Department> {
-        val isSearchParamEmpty = param.deptNm.isNullOrBlank()
-
-        val query = if (isSearchParamEmpty) {
-            dslContext.selectFrom(CCO_DEPT)
-                .orderBy(sort.toSortFields())
-        } else {
-            val treePath = DSL.name("tree_path")
-            val d = CCO_DEPT.`as`("d")
-            val tp = CCO_DEPT.`as`(treePath)
-
-            val conditions = mutableListOf<Condition>()
-            param.deptNm?.let { conditions.add(CCO_DEPT.DEPT_NM.likeIgnoreCase("%${it.trim()}%")) }
-
-            val anchor = dslContext.select(*CCO_DEPT.fields())
-                .from(CCO_DEPT)
-                .where(conditions)
-
-            val ancestors = dslContext.select(*d.fields())
-                .from(d)
-                .join(tp).on(d.DEPT_CD.eq(tp.UP_DEPT_CD))
-
-            val descendants = dslContext.select(*d.fields())
-                .from(d)
-                .join(tp).on(d.UP_DEPT_CD.eq(tp.DEPT_CD))
-
-            dslContext.withRecursive(treePath).`as`(
-                anchor.unionAll(ancestors).unionAll(descendants)
-            )
-                .selectDistinct(*CCO_DEPT.fields())
-                .from(treePath)
-                .orderBy(sort.toSortFields())
-        }
+    override fun findForTree(): Flow<Department> {
+        val query = dslContext.selectFrom(CCO_DEPT)
+            .where(CCO_DEPT.USE_YN.isTrue)
+            .orderBy(CCO_DEPT.DEPT_LVL.asc(), CCO_DEPT.SORT_ORDER.asc())
 
         var statement = databaseClient.sql(query.sql)
         query.bindValues.forEachIndexed { index, value ->
@@ -96,25 +65,8 @@ class DepartmentRepositoryImpl(
             .asFlow()
     }
 
-    private fun Sort.toSortFields(): List<SortField<*>> {
-        return this.map { order ->
-            val fieldName = when (order.property) {
-                "deptLvl" -> CCO_DEPT.DEPT_LVL.name
-                "sortOrder" -> CCO_DEPT.SORT_ORDER.name
-                "deptNm" -> CCO_DEPT.DEPT_NM.name
-                else -> order.property
-            }
-            val field = CCO_DEPT.field(fieldName)
-            if (field != null) {
-                if (order.isAscending) field.asc() else field.desc()
-            } else {
-                null
-            }
-        }.filterNotNull().toList()
-    }
-
     override fun findBy(param: DepartmentSearchParam): Flow<Department> {
-        val conditions = mutableListOf<Condition>()
+        val conditions = mutableListOf<Condition>(CCO_DEPT.USE_YN.isTrue)
         param.deptCd?.let { conditions.add(CCO_DEPT.DEPT_CD.likeIgnoreCase("%${it.trim()}%")) }
         param.deptNm?.let { conditions.add(CCO_DEPT.DEPT_NM.likeIgnoreCase("%${it.trim()}%")) }
 
