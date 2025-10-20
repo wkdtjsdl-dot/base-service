@@ -1,6 +1,9 @@
 package com.idrsys.ailis.base.domain.model
 
+import com.idrsys.ailis.base.application.dto.request.batchjob.BatchJobInfoUpdateCommand
 import org.springframework.data.annotation.Id
+import org.springframework.data.annotation.Transient
+import org.springframework.data.domain.Persistable
 import org.springframework.data.relational.core.mapping.Column
 import org.springframework.data.relational.core.mapping.Table
 import java.time.LocalDateTime
@@ -21,7 +24,8 @@ class BatchJobInfo(
     createDtime: LocalDateTime,
     updater: String,
     updateDtime: LocalDateTime
-) {
+) : Persistable<Long> {
+
     @Id
     @Column("batch_job_id")
     val batchJobId: Long? = batchJobId
@@ -77,6 +81,33 @@ class BatchJobInfo(
     @Column("update_dtime")
     var updateDtime: LocalDateTime = updateDtime
         private set
+
+    @Transient
+    private var _isNew: Boolean = false
+
+    fun setAsNew() {
+        this._isNew = true
+    }
+
+    override fun getId(): Long? = batchJobId
+
+    override fun isNew(): Boolean {
+        return batchJobId == null || _isNew
+    }
+
+    fun update(command: BatchJobInfoUpdateCommand, updater: String) {
+        this.batchJobNm = command.batchJobNm
+        this.bzDivCd = command.bzDivCd
+        this.batchJobDesc = command.batchJobDesc
+        this.jobId = command.jobId
+        this.batchTypeCd = command.batchTypeCd
+        this.runSche = command.runSche
+        this.picId = command.picId
+        this.dupRunYn = command.dupRunYn
+        this.useYn = command.useYn
+        this.updater = updater
+        this.updateDtime = LocalDateTime.now()
+    }
 
     fun delete(updater: String) {
         this.useYn = false

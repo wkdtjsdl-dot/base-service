@@ -53,7 +53,7 @@ class CateCodeRepositoryImpl(
 
         val query = dslContext.selectFrom(CSY_CATE_CODE)
             .where(condition)
-            .orderBy(CSY_CATE_CODE.CATE_CD.asc())
+            .orderBy(CSY_CATE_CODE.CREATE_DTIME.desc())
             .limit(pageable.pageSize)
             .offset(pageable.offset.toInt())
 
