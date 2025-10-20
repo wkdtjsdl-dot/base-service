@@ -13,7 +13,7 @@ import org.springframework.data.domain.Sort
 
 interface DepartmentUseCase {
     suspend fun findAll(): Flow<DepartmentResponse>
-    suspend fun findAllAsTree(param: DepartmentSearchParam, sort: Sort): List<DepartmentTreeResponse>
+    suspend fun findAllAsTree(): List<DepartmentTreeResponse>
     fun searchDepartments(param: DepartmentSearchParam): Flow<DepartmentListResponse>
     suspend fun registerDepartment(command: DepartmentRegisterCommand, creator: String): Department
     suspend fun updateDepartment(departmentId: String, command: DepartmentUpdateCommand, updater: String): Department

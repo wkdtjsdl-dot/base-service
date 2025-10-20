@@ -1,71 +1,80 @@
 package com.idrsys.ailis.base.adapter.repository
 
+import com.idrsys.ailis.base.adapter.persistence.mapper.toUser
+import com.idrsys.ailis.base.application.dto.request.user.UserSearchParam
+import com.idrsys.ailis.base.domain.model.User
 import com.idrsys.ailis.base.application.required.repository.UserCustomRepository
 import com.idrsys.ailis.base.generated.jooq.tables.CcoUser.CCO_USER
-import com.idrsys.ailis.base.generated.jooq.tables.records.CcoUserRecord
-import kotlinx.coroutines.flow.toList
-import kotlinx.coroutines.reactive.asFlow
-import kotlinx.coroutines.reactive.awaitFirstOrNull
+import kotlinx.coroutines.reactive.awaitSingle
+import org.jooq.Condition
 import org.jooq.DSLContext
-import org.jooq.impl.DSL.`when`
-import org.springframework.data.domain.Page
-import org.springframework.data.domain.PageImpl
 import org.springframework.data.domain.Pageable
+import org.springframework.data.repository.kotlin.CoroutineCrudRepository
+import org.springframework.r2dbc.core.DatabaseClient
 import org.springframework.stereotype.Repository
 
 @Repository
+interface UserDataRepository : CoroutineCrudRepository<User, String>
+
+@Repository
 class UserRepositoryImpl(
-    private val dslContext: DSLContext
+    private val userDataRepository: UserDataRepository,
+    private val dslContext: DSLContext,
+    private val databaseClient: DatabaseClient
 ) : UserCustomRepository {
 
-    override suspend fun findById(userId: String): CcoUserRecord? {
-        return dslContext
-            .selectFrom(CCO_USER)
-            .where(CCO_USER.USER_ID.eq(userId))
-            .limit(1).awaitFirstOrNull()
+    override suspend fun save(user: User): User {
+        return userDataRepository.save(user)
     }
-    override suspend fun incrementLoginFailNum(userId: String, lockThreshold: Int): CcoUserRecord? {
-        return dslContext
-            .update(CCO_USER)
-            .set(CCO_USER.LOGIN_FAIL_NUM, CCO_USER.LOGIN_FAIL_NUM.plus(1))
-            .set(CCO_USER.LOGIN_POSS_YN, `when`(CCO_USER.LOGIN_FAIL_NUM.plus(1).ge(lockThreshold), false)
-            .otherwise(CCO_USER.LOGIN_POSS_YN))
-            .where(CCO_USER.USER_ID.eq(userId))
-            .returning()
-            .awaitFirstOrNull()
-    }
-    override suspend fun clearLoginFailNum(userId: String): CcoUserRecord? {
-        return dslContext
-            .update(CCO_USER)
-            .set(CCO_USER.LOGIN_FAIL_NUM, 0)
-            .set(CCO_USER.LOGIN_POSS_YN, true)
-            .where(CCO_USER.USER_ID.eq(userId))
-            .returning()
-            .awaitFirstOrNull()
-    }
-    override suspend fun findPageByDeptCdIn(deptCds: List<String>, pageable: Pageable): Page<CcoUserRecord> {
-        if (deptCds.isEmpty()) return PageImpl(emptyList(), pageable, 0)
 
-        val condition = CCO_USER.DEPT_CD.`in`(deptCds)
+    override suspend fun findById(userId: String): User? {
+        return userDataRepository.findById(userId)
+    }
 
-        val total: Long = dslContext
-            .selectCount()
+    override suspend fun existsById(userId: String): Boolean {
+        return userDataRepository.existsById(userId)
+    }
+
+    override suspend fun countUsers(searchParam: UserSearchParam): Long {
+        val conditions = buildConditions(searchParam)
+        val query = dslContext.selectCount()
             .from(CCO_USER)
-            .where(condition)
-            .awaitFirstOrNull()
-            ?.value1()?.toLong() ?: 0L
+            .where(conditions)
 
-        if (total == 0L) return PageImpl(emptyList(), pageable, 0)
+        var sql = databaseClient.sql(query.sql)
+        query.bindValues.forEachIndexed { i, v -> sql = sql.bind(i, v) }
 
-        val content: List<CcoUserRecord> = dslContext
-            .selectFrom(CCO_USER)
-            .where(condition)
+        return sql
+            .map { row, _ -> row.get(0, java.lang.Long::class.java)!!.toLong() }
+            .one()
+            .awaitSingle()
+    }
+
+    override suspend fun findUsers(searchParam: UserSearchParam, pageable: Pageable): List<User> {
+        val conditions = buildConditions(searchParam)
+        val query = dslContext.selectFrom(CCO_USER)
+            .where(conditions)
+            .orderBy(CCO_USER.USER_ID.asc())
             .limit(pageable.pageSize)
             .offset(pageable.offset.toInt())
-            .asFlow()
-            .toList()
 
-        return PageImpl(content, pageable, total)
+        var sql = databaseClient.sql(query.sql)
+        query.bindValues.forEachIndexed { i, v -> sql = sql.bind(i, v) }
+
+        return sql
+            .map { row, _ -> row.toUser() }
+            .all()
+            .collectList()
+            .awaitSingle()
     }
 
+    private fun buildConditions(searchParam: UserSearchParam): List<Condition> {
+        return listOfNotNull(
+            searchParam.userNm?.takeIf { it.isNotBlank() }?.let { CCO_USER.USER_NM.likeIgnoreCase("%$it%") },
+            searchParam.emailAddr?.takeIf { it.isNotBlank() }?.let { CCO_USER.EMAIL_ADDR.likeIgnoreCase("%$it%") },
+            searchParam.deptCds?.takeIf { it.isNotEmpty() }?.let { CCO_USER.DEPT_CD.`in`(it) },
+            searchParam.useYN?.let { CCO_USER.USE_YN.eq(it) }
+        )
+    }
 }
+

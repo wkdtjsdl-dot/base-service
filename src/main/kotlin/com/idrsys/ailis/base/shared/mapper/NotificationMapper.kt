@@ -1,9 +1,10 @@
 package com.idrsys.ailis.base.shared.mapper
 
-import com.idrsys.ailis.base.application.dto.response.UserResponse
-import com.idrsys.ailis.base.generated.jooq.tables.records.CcoUserRecord
+import com.idrsys.ailis.base.application.dto.response.NotificationResponse
+import com.idrsys.ailis.base.domain.model.Notification
 import org.mapstruct.InjectionStrategy
 import org.mapstruct.Mapper
+import org.mapstruct.Mapping
 import org.mapstruct.ReportingPolicy
 
 @Mapper(
@@ -11,6 +12,6 @@ import org.mapstruct.ReportingPolicy
     injectionStrategy = InjectionStrategy.CONSTRUCTOR,
     unmappedTargetPolicy = ReportingPolicy.IGNORE
 )
-interface CcoUserMapper {
-    fun toResponse(entity: CcoUserRecord): UserResponse
+interface NotificationMapper {
+    fun toResponse(notification: Notification): NotificationResponse
 }

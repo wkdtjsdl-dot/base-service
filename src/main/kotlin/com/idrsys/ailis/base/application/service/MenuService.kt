@@ -24,26 +24,29 @@ class MenuService(
     private val menuRepository: MenuCustomRepository
 ) : MenuUseCase {
 
-    override suspend fun findAllAsTree(param: MenuSearchParam, sort: Sort): List<MenuTreeResponse> {
-        val menus = menuRepository.findForTree(param, sort).toList()
-        val menusByParent = menus.groupBy { it.upMenuId }
+    override suspend fun findAllAsTree(): List<MenuTreeResponse> {
+        val menus = menuRepository.findForTree().toList()
+        val menusByParent = menus.groupBy { it["up_menu_id"] as Long? }
 
         fun buildTree(parentId: Long?): List<MenuTreeResponse> {
             val children = menusByParent[parentId] ?: return emptyList()
-            return children.map { menu ->
+            return children.map { menuMap ->
+                val menuId = menuMap["menu_id"] as Long
                 MenuTreeResponse(
-                    menuId = menu.menuId,
-                    menuNm = menu.menuNm,
-                    siteCd = menu.siteCd,
-                    upMenuId = menu.upMenuId,
-                    menuDesc = menu.menuDesc,
-                    depth = menu.depth,
-                    sortOrder = menu.sortOrder,
-                    menuType = menu.menuType,
-                    menuIcon = menu.menuIcon,
-                    resourceId = menu.resourceId,
-                    useYn = menu.useYn,
-                    children = buildTree(menu.menuId)
+                    menuId = menuId,
+                    menuNm = menuMap["menu_nm"] as String,
+                    siteCd = menuMap["site_cd"] as String?,
+                    upMenuId = menuMap["up_menu_id"] as Long?,
+                    menuDesc = menuMap["menu_desc"] as String?,
+                    depth = menuMap["depth"] as Int,
+                    sortOrder = menuMap["sort_order"] as Int,
+                    menuType = menuMap["menu_type"] as String,
+                    menuIcon = menuMap["menu_icon"] as String?,
+                    resourceId = menuMap["resource_id"] as Long?,
+                    resourcePath = menuMap["path"] as String?,
+                    authCd = menuMap["auth_cd"] as String?,
+                    useYn = menuMap["use_yn"] as Boolean,
+                    children = buildTree(menuId)
                 )
             }
         }
@@ -56,16 +59,16 @@ class MenuService(
             ?: throw MenuNotFoundException("메뉴를 찾을 수 없습니다: $menuId")
 
         return MenuDetailResponse(
-            menuId = (menuMap["menu_id"] as Number).toLong(),
+            menuId = menuMap["menu_id"] as Long,
             menuNm = menuMap["menu_nm"] as String,
             siteCd = menuMap["site_cd"] as String?,
-            upMenuId = (menuMap["up_menu_id"] as Number?)?.toLong(),
+            upMenuId = menuMap["up_menu_id"] as Long?,
             menuDesc = menuMap["menu_desc"] as String?,
             depth = menuMap["depth"] as Int,
             sortOrder = menuMap["sort_order"] as Int,
             menuType = menuMap["menu_type"] as String,
             menuIcon = menuMap["menu_icon"] as String?,
-            resourceId = (menuMap["resource_id"] as Number?)?.toLong(),
+            resourceId = menuMap["resource_id"] as Long?,
             resourcePath = menuMap["path"] as String?,
             authCd = menuMap["auth_cd"] as String?,
             useYn = menuMap["use_yn"] as Boolean,
