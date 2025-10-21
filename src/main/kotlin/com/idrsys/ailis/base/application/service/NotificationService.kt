@@ -56,7 +56,7 @@ class NotificationService(
         return notificationRepository.countUnread(userId)
     }
 
-    override suspend fun markAllAsRead(userId: String): Unit {
+    override suspend fun markAllAsRead(userId: String): Long {
         return notificationRepository.markAllAsRead(userId)
     }
 }

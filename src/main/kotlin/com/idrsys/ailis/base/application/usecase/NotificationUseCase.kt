@@ -15,5 +15,5 @@ interface NotificationUseCase {
 
     suspend fun getUnreadCount(userId: String): Long
 
-    suspend fun markAllAsRead(userId: String): Unit
+    suspend fun markAllAsRead(userId: String): Long
 }
