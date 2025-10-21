@@ -7,7 +7,6 @@ import com.idrsys.ailis.base.application.usecase.NotificationUseCase
 import com.idrsys.ailis.base.shared.vo.AuthenticationAdmin
 import com.idrsys.web.annotation.JwtAuthorization
 import io.swagger.v3.oas.annotations.Operation
-import io.swagger.v3.oas.annotations.Parameter
 import io.swagger.v3.oas.annotations.tags.Tag
 import org.springdoc.core.annotations.ParameterObject
 import org.springframework.data.domain.Page
@@ -56,7 +55,7 @@ class NotificationController(
     @Operation(summary = "markAllAsRead", description = "모든 알림 읽음 처리")
     suspend fun markAllAsRead(
         @JwtAuthorization auth: AuthenticationAdmin
-    ): Unit {
+    ): Long {
         return notificationUseCase.markAllAsRead(auth.adminId)
     }
 
