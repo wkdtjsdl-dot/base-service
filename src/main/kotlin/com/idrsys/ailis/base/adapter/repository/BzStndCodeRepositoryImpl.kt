@@ -1,0 +1,89 @@
+package com.idrsys.ailis.base.adapter.repository
+
+import com.idrsys.ailis.base.application.dto.request.bzstnd.BzStndCodeSearchParam
+import com.idrsys.ailis.base.application.required.repository.BzStndCodeRepository
+import com.idrsys.ailis.base.domain.model.BzStndCode
+import com.idrsys.ailis.base.generated.jooq.Tables.CCO_BZ_STND_CD
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.reactive.asFlow
+import org.jooq.Condition
+import org.jooq.DSLContext
+import org.springframework.data.repository.kotlin.CoroutineCrudRepository
+import org.springframework.r2dbc.core.DatabaseClient
+import org.springframework.stereotype.Repository
+import java.time.LocalDateTime
+
+@Repository
+interface BzStndCodeDataRepository : CoroutineCrudRepository<BzStndCode, String>
+
+@Repository
+class BzStndCodeRepositoryImpl(
+    private val bzStndCodeDataRepository: BzStndCodeDataRepository,
+    private val dslContext: DSLContext,
+    private val databaseClient: DatabaseClient
+) : BzStndCodeRepository {
+    override suspend fun save(bzStndCode: BzStndCode): BzStndCode {
+        return bzStndCodeDataRepository.save(bzStndCode)
+    }
+
+    override suspend fun findById(cateCd: String): BzStndCode? {
+        return bzStndCodeDataRepository.findById(cateCd)
+    }
+
+    override suspend fun existsById(cateCd: String): Boolean {
+        return bzStndCodeDataRepository.existsById(cateCd)
+    }
+
+    override suspend fun findAll(searchParam: BzStndCodeSearchParam): Flow<BzStndCode> {
+        val finalUseYn: Boolean = searchParam.useYN ?: true
+
+        val searchConditions = listOfNotNull(
+            searchParam.cateCd?.takeIf { it.isNotBlank() }?.let { CCO_BZ_STND_CD.CATE_CD.likeIgnoreCase("%$it%") },
+            searchParam.cateNm?.takeIf { it.isNotBlank() }?.let { CCO_BZ_STND_CD.CATE_NM.likeIgnoreCase("%$it%") },
+            searchParam.bzDivCd?.takeIf { it.isNotBlank() }?.let { CCO_BZ_STND_CD.BZ_DIV_CD.likeIgnoreCase("%$it%") },
+            CCO_BZ_STND_CD.USE_YN.eq(finalUseYn)
+        )
+
+        val combinedCondition: Condition = searchConditions.reduce { acc, condition -> acc.and(condition) }
+
+        val query = dslContext
+            .select(
+                CCO_BZ_STND_CD.CATE_CD,
+                CCO_BZ_STND_CD.CATE_NM,
+                CCO_BZ_STND_CD.BZ_DIV_CD,
+                CCO_BZ_STND_CD.CATE_DESC,
+                CCO_BZ_STND_CD.USE_YN,
+                CCO_BZ_STND_CD.CREATOR,
+                CCO_BZ_STND_CD.CREATE_DTIME,
+                CCO_BZ_STND_CD.UPDATER,
+                CCO_BZ_STND_CD.UPDATE_DTIME
+            ).from(CCO_BZ_STND_CD)
+            .where(combinedCondition)
+            .orderBy(CCO_BZ_STND_CD.CREATE_DTIME.desc())
+        var executeSpec = databaseClient.sql(query.sql)
+
+        query.bindValues.forEachIndexed { index, value ->
+            executeSpec = executeSpec.bind(index, value)
+        }
+
+        return executeSpec
+            .fetch()
+            .all()
+            .map { row -> toStandardCode(row) }
+            .asFlow()
+    }
+
+    private fun toStandardCode(row: Map<String, Any>): BzStndCode {
+        return BzStndCode(
+            cateCd = row["cate_cd"] as String,
+            cateNm = row["cate_nm"] as String,
+            bzDivCd = row["bz_div_cd"] as String,
+            cateDesc = row["cate_desc"] as String?,
+            useYn = row["use_yn"] as Boolean,
+            creator = row["creator"] as String,
+            createDtime = row["create_dtime"] as LocalDateTime,
+            updater = row["updater"] as String,
+            updateDtime = row["update_dtime"] as LocalDateTime
+        )
+    }
+}
