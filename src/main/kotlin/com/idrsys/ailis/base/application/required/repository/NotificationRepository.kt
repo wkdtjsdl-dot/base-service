@@ -4,7 +4,6 @@ import com.idrsys.ailis.base.application.dto.request.notification.NotificationSe
 import com.idrsys.ailis.base.domain.model.Notification
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
-import org.springframework.data.repository.kotlin.CoroutineCrudRepository
 
 interface NotificationCustomRepository {
 
@@ -18,5 +17,5 @@ interface NotificationCustomRepository {
 
     suspend fun markAsRead(userNtcnId: Long, userId: String): Notification?
 
-    suspend fun markAllAsRead(userId: String): Unit
+    suspend fun markAllAsRead(userId: String): Long
 }

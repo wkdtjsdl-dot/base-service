@@ -15,9 +15,7 @@ import org.springframework.data.repository.kotlin.CoroutineCrudRepository
 import org.springframework.r2dbc.core.DatabaseClient
 import org.springframework.stereotype.Repository
 import java.time.LocalDate
-import java.time.Instant
 import java.time.LocalDateTime
-import java.time.ZoneOffset
 
 @Repository
 interface NotificationDataRepository : CoroutineCrudRepository<Notification, Long>
@@ -52,12 +50,22 @@ class NotificationRepositoryImpl(
             }
         )
 
-        val total: Long = dslContext
+        val totalQuery = dslContext
             .selectCount()
             .from(CCO_USER_NTCN)
             .where(condition)
+
+        @Suppress("SqlSourceToSinkFlow")
+        var totalStatement = databaseClient.sql(totalQuery.sql)
+        totalQuery.bindValues.forEachIndexed { index, value ->
+            totalStatement = totalStatement.bind(index, value)
+        }
+
+        val total: Long = (totalStatement
+            .fetch()
+            .one()
             .awaitFirstOrNull()
-            ?.value1()?.toLong() ?: 0L
+            ?.get("count") as? Number)?.toLong() ?: 0L
 
         val query = dslContext.selectFrom(CCO_USER_NTCN)
             .where(condition)
@@ -81,13 +89,22 @@ class NotificationRepositoryImpl(
     }
 
     override suspend fun countUnread(userId: String): Long {
-        return dslContext
+        val countQuery = dslContext
             .selectCount()
             .from(CCO_USER_NTCN)
             .where(CCO_USER_NTCN.READ_YN.isFalse)
             .and(CCO_USER_NTCN.USER_ID.eq(userId))
+
+        var countStatement = databaseClient.sql(countQuery.sql)
+        countQuery.bindValues.forEachIndexed { index, value ->
+            countStatement = countStatement.bind(index, value)
+        }
+
+        return (countStatement
+            .fetch()
+            .one()
             .awaitFirstOrNull()
-            ?.value1()?.toLong() ?: 0L
+            ?.get("count") as? Number)?.toLong() ?: 0L
     }
 
     override suspend fun markAsRead(userNtcnId: Long, userId: String): Notification? {
@@ -96,13 +113,17 @@ class NotificationRepositoryImpl(
         return notification?.let { notificationDataRepository.save(it) }
     }
 
-    override suspend fun markAllAsRead(userId: String): Unit {
-        dslContext.update(CCO_USER_NTCN)
+    override suspend fun markAllAsRead(userId: String): Long {
+        val updateQuery = dslContext.update(CCO_USER_NTCN)
             .set(CCO_USER_NTCN.READ_YN, true)
             .where(CCO_USER_NTCN.USER_ID.eq(userId))
             .and(CCO_USER_NTCN.READ_YN.isFalse)
-            .awaitFirstOrNull()
-        return Unit
+
+        var updateStatement = databaseClient.sql(updateQuery.sql)
+        updateQuery.bindValues.forEachIndexed { index, value ->
+            updateStatement = updateStatement.bind(index, value)
+        }
+        return updateStatement.fetch().rowsUpdated().awaitFirstOrNull() ?: 0
     }
 
     private fun toNotification(row: Map<String, Any>): Notification {

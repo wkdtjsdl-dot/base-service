@@ -13,6 +13,8 @@ import com.idrsys.ailis.base.shared.exception.NotFoundException
 import com.idrsys.ailis.base.shared.mapper.BatchJobInfoMapper
 import com.idrsys.ailis.base.shared.mapper.BatchRunResultMapper
 import io.github.oshai.kotlinlogging.KotlinLogging
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
@@ -47,6 +49,12 @@ class BatchJobInfoService(
             batchRunResultMapper.toResponse(batchRunResult)
         }
     }
+
+    override suspend fun searchBatchJobInfos(searchParam: BatchJobInfoSearchParam): Flow<BatchJobInfoResponse> =
+        batchJobInfoRepository.searchBatchJobInfos(searchParam)
+            .map { batchJobInfo ->
+                batchJobInfoMapper.toResponse(batchJobInfo)
+            }
 
     @Transactional(readOnly = false)
     override suspend fun createBatchJobInfo(command: BatchJobInfoCreateCommand, creator: String): BatchJobInfo {
