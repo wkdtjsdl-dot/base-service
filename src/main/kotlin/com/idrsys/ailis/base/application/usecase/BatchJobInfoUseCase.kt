@@ -20,8 +20,6 @@ interface BatchJobInfoUseCase {
 
     suspend fun searchBatchJobResultsPaged(param: BatchRunResultSearchParam, pageable: Pageable): Page<BatchRunResultResponse>
 
-    suspend fun searchBatchJobInfos(searchParam: BatchJobInfoSearchParam): Flow<BatchJobInfoResponse>
-
     suspend fun createBatchJobInfo(command: BatchJobInfoCreateCommand, creator: String): BatchJobInfo
 
     suspend fun updateBatchJobInfo(jobId: Long, command: BatchJobInfoUpdateCommand, updater: String): BatchJobInfo
