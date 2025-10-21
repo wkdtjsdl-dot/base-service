@@ -73,6 +73,14 @@ class SmsEmailTmplMgmtRepositoryImpl(
         return dataRepository.save(smsEmailTmplMgmt)
     }
 
+    override suspend fun findById(tmplId: Long): SmsEmailTmplMgmt? {
+        return dataRepository.findById(tmplId)
+    }
+
+    override suspend fun deleteById(tmplId: Long) {
+        dataRepository.deleteById(tmplId)
+    }
+
     private fun toSmsEmailTmplMgmt(row: Map<String, Any>): SmsEmailTmplMgmt {
         return SmsEmailTmplMgmt(
             tmplId = (row["tmpl_id"] as Number).toLong(),

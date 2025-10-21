@@ -1,5 +1,6 @@
 package com.idrsys.ailis.base.domain.model
 
+import com.idrsys.ailis.base.application.dto.request.smsEmailTmplMgmt.SmsEmailTmplMgmtUpdateCommand
 import org.springframework.data.annotation.Id
 import org.springframework.data.annotation.Transient
 import org.springframework.data.domain.Persistable
@@ -67,8 +68,11 @@ class SmsEmailTmplMgmt(
 
     override fun isNew(): Boolean = _isNew
 
-    fun delete(updater: String) {
-        this.useYn = false
+    fun update(command: SmsEmailTmplMgmtUpdateCommand, updater: String) {
+        this.tmplDivCd = command.tmplDivCd
+        this.tmplTitle = command.tmplTitle
+        this.tmplCont = command.tmplCont
+        this.useYn = command.useYn
         this.updater = updater
         this.updateDtime = LocalDateTime.now()
     }

@@ -9,4 +9,6 @@ interface SmsEmailTmplMgmtRepository {
     fun findAll(param: SmsEmailTmplMgmtSearchParam, pageable: Pageable): Flow<SmsEmailTmplMgmt>
     suspend fun count(): Long
     suspend fun save(smsEmailTmplMgmt: SmsEmailTmplMgmt): SmsEmailTmplMgmt
+    suspend fun findById(tmplId: Long): SmsEmailTmplMgmt?
+    suspend fun deleteById(tmplId: Long)
 }
