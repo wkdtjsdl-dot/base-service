@@ -135,15 +135,13 @@ class BatchJobInfoRepositoryImpl(
             bindQuery = bindQuery.bind("batchTypeCd", batchTypeCd)
         }
 
-        pageable?.run {
+        if (pageable != null) {
             bindQuery = bindQuery
                 .bind("pageSize", pageable.pageSize)
-                .bind("pageOffset", pageable.offset)
+                .bind("pageOffset", pageable.offset.toInt())
         }
 
         return bindQuery
-            .bind("pageSize", pageable.pageSize)
-            .bind("pageOffset", pageable.offset.toInt())
             .fetch()
             .all()
             .map { row ->

@@ -20,7 +20,6 @@ import kotlinx.coroutines.flow.Flow
 import org.springdoc.core.annotations.ParameterObject
 import org.springframework.core.io.buffer.DataBuffer
 import org.springframework.data.domain.Page
-import org.springframework.data.domain.PageRequest
 import org.springframework.data.domain.Pageable
 import org.springframework.data.web.PageableDefault
 import org.springframework.http.HttpHeaders
@@ -32,8 +31,7 @@ import org.springframework.web.bind.annotation.*
 @RequestMapping("/api/batch-jobs")
 @Tag(name = "BatchJobInfoController", description = "배치작업정보 Controller")
 class BatchJobInfoController(
-    private val batchJobInfoCreateUseCase: BatchJobInfoCreateUseCase,
-    private val batchJobInfoQueryUseCase: BatchJobInfoQueryUseCase,
+    private val batchJobInfoUseCase: BatchJobInfoUseCase,
     private val batchJobInfoMapper: BatchJobInfoMapper,
     private val excelWriter: ReactiveExcelWriter,
 ) {
@@ -94,7 +92,7 @@ class BatchJobInfoController(
     suspend fun downloadBatchJobInfos(
         @ParameterObject @Parameter(hidden = true) param: BatchJobInfoSearchParam
     ): ResponseEntity<Flow<DataBuffer>> {
-        val excelInfos = batchJobInfoQueryUseCase.searchBatchJobInfos(param)
+        val excelInfos = batchJobInfoUseCase.searchBatchJobInfos(param)
 
         val excelFlow = excelWriter.generateExcel(
             excelInfos,
