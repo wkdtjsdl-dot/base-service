@@ -15,6 +15,8 @@ import io.swagger.v3.oas.annotations.enums.ParameterIn
 import io.swagger.v3.oas.annotations.media.Schema
 import io.swagger.v3.oas.annotations.tags.Tag
 import kotlinx.coroutines.flow.Flow
+import org.springdoc.core.annotations.ParameterObject
+import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.data.web.PageableDefault
 import org.springframework.http.HttpStatus
@@ -29,14 +31,13 @@ class BzValController(
 
     @GetMapping
     @Operation(summary = "getBzValList", description = "업무기준데이터 목록 조회")
-    @Parameter(name = "q", description = "업무기준데이터 목록 조회 조건", `in` = ParameterIn.QUERY, schema = Schema(type = "string"))
     @Parameter(name = "page", description = "페이지번호(0부터 시작)", `in` = ParameterIn.QUERY, schema = Schema(type = "integer"))
     @Parameter(name = "size", description = "페이징 사이즈", `in` = ParameterIn.QUERY, schema = Schema(type = "integer"))
     @Parameter(name = "sort", description = "정렬 (예: bzValId,asc)", `in` = ParameterIn.QUERY, schema = Schema(type = "string"))
     suspend fun getBzValList(
-        @SearchDtoParam @Parameter(hidden = true) searchParam: BzValSearchParam,
+        @ParameterObject searchParam: BzValSearchParam,
         @PageableDefault(page = 0, size = 20) pageable: Pageable
-    ): Flow<BzValResponse> {
+    ): Page<BzValResponse> {
         return bzValUseCase.getBzValList(searchParam, pageable)
     }
 
