@@ -8,6 +8,7 @@ import com.idrsys.ailis.base.shared.exception.NotFoundException
 import com.idrsys.ailis.base.application.dto.request.smsEmailTmplMgmt.SmsEmailTmplMgmtCommand
 import com.idrsys.ailis.base.application.dto.request.smsEmailTmplMgmt.SmsEmailTmplMgmtUpdateCommand
 import com.idrsys.ailis.base.domain.model.SmsEmailTmplMgmt
+import com.idrsys.ailis.base.shared.mapper.SmsEmailTmplMgmtMapper
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.toList
 import org.springframework.data.domain.Page
@@ -18,24 +19,14 @@ import java.time.LocalDateTime
 
 @Service
 class SmsEmailTmplMgmtService(
-    private val smsEmailTmplMgmtRepository: SmsEmailTmplMgmtRepository
+    private val smsEmailTmplMgmtRepository: SmsEmailTmplMgmtRepository,
+    private val smsEmailTmplMgmtMapper: SmsEmailTmplMgmtMapper
 ) : SmsEmailTmplMgmtUseCase {
 
     override suspend fun findAll(param: SmsEmailTmplMgmtSearchParam, pageable: Pageable): Page<SmsEmailTmplMgmtResponse> {
         val content = smsEmailTmplMgmtRepository.findAll(param, pageable)
-            .map {
-                SmsEmailTmplMgmtResponse(
-                    tmplId = it.tmplId,
-                    tmplDivCd = it.tmplDivCd,
-                    tmplTitle = it.tmplTitle,
-                    tmplCont = it.tmplCont,
-                    useYn = it.useYn,
-                    creator = it.creator,
-                    createDtime = it.createDtime,
-                    updater = it.updater,
-                    updateDtime = it.updateDtime
-                )
-            }.toList()
+            .map(smsEmailTmplMgmtMapper::toResponse)
+            .toList()
         val total = smsEmailTmplMgmtRepository.count()
         return PageImpl(content, pageable, total)
     }
@@ -44,33 +35,11 @@ class SmsEmailTmplMgmtService(
         val smsEmailTmplMgmt = smsEmailTmplMgmtRepository.findById(tmplId)
             ?: throw NotFoundException("SMS/이메일 템플릿을 찾을 수 없습니다: $tmplId")
 
-        return SmsEmailTmplMgmtResponse(
-            tmplId = smsEmailTmplMgmt.tmplId,
-            tmplDivCd = smsEmailTmplMgmt.tmplDivCd,
-            tmplTitle = smsEmailTmplMgmt.tmplTitle,
-            tmplCont = smsEmailTmplMgmt.tmplCont,
-            useYn = smsEmailTmplMgmt.useYn,
-            creator = smsEmailTmplMgmt.creator,
-            createDtime = smsEmailTmplMgmt.createDtime,
-            updater = smsEmailTmplMgmt.updater,
-            updateDtime = smsEmailTmplMgmt.updateDtime
-        )
+        return smsEmailTmplMgmtMapper.toResponse(smsEmailTmplMgmt)
     }
 
     override suspend fun registerSmsEmailTmplMgmt(command: SmsEmailTmplMgmtCommand, creator: String): SmsEmailTmplMgmt {
-        val now = LocalDateTime.now()
-        val newTemplate = SmsEmailTmplMgmt(
-            tmplId = 0, // db 자동생성
-            tmplDivCd = command.tmplDivCd,
-            tmplTitle = command.tmplTitle,
-            tmplCont = command.tmplCont,
-            useYn = command.useYn,
-            creator = creator,
-            createDtime = now,
-            updater = creator,
-            updateDtime = now
-        ).apply { setAsNew() }
-
+        val newTemplate = smsEmailTmplMgmtMapper.toDomain(command, creator, LocalDateTime.now()).apply { setAsNew() }
         return smsEmailTmplMgmtRepository.save(newTemplate)
     }
 
