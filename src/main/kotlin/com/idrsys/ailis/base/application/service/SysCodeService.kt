@@ -6,7 +6,6 @@ import com.idrsys.ailis.base.application.dto.request.system.SysCodeUpdateCommand
 import com.idrsys.ailis.base.application.dto.response.SysCodeResponse
 import com.idrsys.ailis.base.application.required.repository.SysCodeCustomRepository
 import com.idrsys.ailis.base.application.usecase.SysCodeUseCase
-import com.idrsys.ailis.base.domain.model.SysCode
 import com.idrsys.ailis.base.shared.exception.AlreadyExistsException
 import com.idrsys.ailis.base.shared.exception.NotFoundException
 import com.idrsys.ailis.base.shared.mapper.SystemCodeMapper
@@ -21,66 +20,24 @@ class SysCodeService(
     private val sysCodeMapper: SystemCodeMapper
 ) : SysCodeUseCase {
     override suspend fun searchSysCodes(searchParam: SysCodeSearchParam, pageable: Pageable): Page<SysCodeResponse> {
-        return sysCodeRepository.findBySearchParam(searchParam, pageable).map { sys ->
-            SysCodeResponse(
-                cd = sys.cd,
-                cdNm = sys.cdNm,
-                cdDesc = sys.cdDesc,
-                cateCd = sys.cateCd,
-                depth = sys.depth,
-                upCd = sys.upCd,
-                sortOrder = sys.sortOrder,
-                etc1 = sys.etc1,
-                etc2 = sys.etc2,
-                etc3 = sys.etc3,
-                remark = sys.remark,
-                useYn = sys.useYn,
-                creator = sys.creator,
-                createDtime = sys.createDtime,
-                updater = sys.updater,
-                updateDtime = sys.updateDtime
-            )
-        }
+        val sysCodePage = sysCodeRepository.findBySearchParam(searchParam, pageable)
+        return sysCodePage.map { sysCode -> sysCodeMapper.toResponse(sysCode) }
     }
 
     override suspend fun registerSysCode(command: SysCodeRegisterCommand, creator: String): SysCodeResponse {
         if (sysCodeRepository.existsById(command.cd)) {
             throw AlreadyExistsException("이미 존재하는 ID입니다: ${command.cd}")
         }
-
         val now = LocalDateTime.now()
-
-        val newSysCode = SysCode(
-            cd = command.cd,
-            cdNm = command.cdNm,
-            cdDesc = command.cdDesc,
-            cateCd = command.cateCd,
-            depth = command.depth,
-            upCd = command.upCd,
-            sortOrder = command.sortOrder,
-            etc1 = command.etc1,
-            etc2 = command.etc2,
-            etc3 = command.etc3,
-            remark = command.remark,
-            useYn = command.useYn,
-            creator = creator,
-            createDtime = now,
-            updater = creator,
-            updateDtime = now
-        ).apply { setAsNew() }
-
+        val newSysCode = sysCodeMapper.toDomain(command, creator, now).apply { setAsNew() }
         val sysCode = sysCodeRepository.save(newSysCode)
-
         return sysCodeMapper.toResponse(sysCode)
     }
 
     override suspend fun updateSysCode(cd: String, command: SysCodeUpdateCommand, updater: String): SysCodeResponse {
         val sysCode = sysCodeRepository.findById(cd) ?: throw NotFoundException(cd)
-
         sysCode.update(command, updater)
-
         val updateSysCode = sysCodeRepository.save(sysCode)
-
         return sysCodeMapper.toResponse(updateSysCode)
     }
 }
