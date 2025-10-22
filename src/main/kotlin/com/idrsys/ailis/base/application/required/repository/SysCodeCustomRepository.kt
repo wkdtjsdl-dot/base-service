@@ -16,4 +16,6 @@ interface SysCodeCustomRepository {
     suspend fun findBySearchParam(param: SysCodeSearchParam, pageable: Pageable): Page<SysCode>
 
     suspend fun findByCateCode(cateCd: String, pageable: Pageable): Page<SysCode>
+
+    suspend fun findByCateCds(cateCds: List<String>): List<SysCode>
 }

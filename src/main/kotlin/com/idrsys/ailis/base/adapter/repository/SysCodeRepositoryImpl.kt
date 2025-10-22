@@ -158,6 +158,29 @@ class SysCodeRepositoryImpl(
         return conditions
     }
 
+    override suspend fun findByCateCds(cateCds: List<String>): List<SysCode> {
+        if (cateCds.isEmpty()) return emptyList()
+
+        val condition = CSY_SYSTEM_CODE.CATE_CD.`in`(cateCds)
+            .and(CSY_SYSTEM_CODE.USE_YN.eq(true))
+
+        val query = dslContext.selectFrom(CSY_SYSTEM_CODE)
+            .where(condition)
+            .orderBy(CSY_SYSTEM_CODE.CATE_CD.asc(), CSY_SYSTEM_CODE.SORT_ORDER.asc())
+
+        var statement = databaseClient.sql(query.sql)
+
+        query.bindValues.forEachIndexed { index, value ->
+            statement = statement.bind(index, value)
+        }
+
+        return statement.fetch()
+            .all()
+            .map { row -> toSysCode(row) }
+            .asFlow()
+            .toList()
+    }
+
     private fun toSysCode(row: Map<String, Any>): SysCode {
         return SysCode(
             cd = row["cd"] as String,
