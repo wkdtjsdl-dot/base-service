@@ -1,5 +1,6 @@
 package com.idrsys.ailis.base.application.dto.response
 
+import com.fasterxml.jackson.databind.JsonNode
 import java.time.LocalDateTime
 
 data class BzStndCodeResponse(
@@ -7,7 +8,7 @@ data class BzStndCodeResponse(
     val cateNm: String,
     val bzDivCd: String,
     val cateDesc: String?,
-//    val confVal: Map<String, Any?>?,
+    val confVal: JsonNode?,
     val useYn: Boolean,
     val creator: String,
     val createDtime: LocalDateTime,

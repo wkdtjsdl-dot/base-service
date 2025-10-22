@@ -32,21 +32,8 @@ class BzStndCodeService(
         }
 
         val now = LocalDateTime.now()
-
-        val newBzStndCode = BzStndCode(
-            cateCd = command.cateCd,
-            cateNm = command.cateNm,
-            bzDivCd = command.bzDivCd,
-            cateDesc = command.cateDesc,
-            useYn = command.useYn,
-            creator = creator,
-            createDtime = now,
-            updater = creator,
-            updateDtime = now
-        ).apply { setAsNew() }
-
+        val newBzStndCode = bzStndCodeMapper.toDomain(command, creator, now).apply { setAsNew() }
         val bzStndCode = bzStndCodeRepository.save(newBzStndCode)
-
         return bzStndCodeMapper.toResponse(bzStndCode)
     }
 

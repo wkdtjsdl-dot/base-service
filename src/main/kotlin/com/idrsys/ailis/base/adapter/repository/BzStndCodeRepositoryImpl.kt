@@ -1,5 +1,6 @@
 package com.idrsys.ailis.base.adapter.repository
 
+import com.fasterxml.jackson.databind.JsonNode
 import com.idrsys.ailis.base.application.dto.request.bzstnd.BzStndCodeSearchParam
 import com.idrsys.ailis.base.application.required.repository.BzStndCodeRepository
 import com.idrsys.ailis.base.domain.model.BzStndCode
@@ -79,6 +80,7 @@ class BzStndCodeRepositoryImpl(
             cateNm = row["cate_nm"] as String,
             bzDivCd = row["bz_div_cd"] as String,
             cateDesc = row["cate_desc"] as String?,
+            confVal = row["conf_val"] as JsonNode?,
             useYn = row["use_yn"] as Boolean,
             creator = row["creator"] as String,
             createDtime = row["create_dtime"] as LocalDateTime,
