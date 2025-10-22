@@ -28,10 +28,10 @@ Accept: application/json
 Cookie: accessToken={{accessToken}}; refreshToken={{refreshToken}}
 
 {
-  "menuNm": "테스트용도 메뉴",
+  "menuNm": "테스트용도 메뉴2",
   "siteCd": "BO",
   "upMenuId": null,
-  "menuDesc": "테스트용으로 생성된 새로운 메뉴",
+  "menuDesc": "테스트용으로 생성된 새로운 메뉴2",
   "depth": 1,
   "sortOrder": 10,
   "menuType": "ITEM",
@@ -66,14 +66,6 @@ Content-Type: application/json
 Accept: application/json
 Cookie: accessToken={{accessToken}}; refreshToken={{refreshToken}}
 
-
-### 메뉴 목록 검색
-GET {{api-service}}/api/base/menus/search?menuNm=업무기준관리
-Content-Type: application/json
-Accept: application/json
-Cookie: accessToken={{accessToken}}; refreshToken={{refreshToken}}
-
-
 ### 메뉴 상세 조회
 GET {{api-service}}/api/base/menus/22
 Content-Type: application/json
@@ -88,16 +80,16 @@ Accept: application/json
 Cookie: accessToken={{accessToken}}; refreshToken={{refreshToken}}
 
 {
-  "menuNm": "수정된 메뉴2",
+  "menuNm": "수정된 메뉴3",
   "siteCd": "BO",
-  "upMenuId": "25",
-  "menuDesc": "수정된 테스트 메뉴2",
+  "upMenuId": 25,
+  "menuDesc": "수정된 테스트 메뉴3",
   "depth": 2,
   "sortOrder": 11,
   "menuType": "ITEM",
   "menuIcon": "icon-modified",
   "resourceId": 2,
-  "useYn": "Y"
+  "useYn": true
 }
 
 ### 메뉴 삭제
