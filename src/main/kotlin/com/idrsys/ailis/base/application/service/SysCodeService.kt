@@ -40,4 +40,14 @@ class SysCodeService(
         val updateSysCode = sysCodeRepository.save(sysCode)
         return sysCodeMapper.toResponse(updateSysCode)
     }
+
+    override suspend fun searchChildrenSysCodes(cateCds: List<String>): Map<String, List<SysCodeResponse>> {
+        val sysCodes = sysCodeRepository.findByCateCds(cateCds)
+
+        return sysCodes
+            .groupBy { it.cateCd ?: "" }
+            .mapValues { (_, codes) ->
+                codes.map { sysCodeMapper.toResponse(it) }
+            }
+    }
 }
