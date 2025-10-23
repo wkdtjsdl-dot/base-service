@@ -49,6 +49,24 @@ class DepartmentRepositoryImpl(
         return departmentDataRepository.existsById(deptCd)
     }
 
+    override fun findAllByIdIn(deptCds: List<String>): Flow<Department> {
+        if (deptCds.isEmpty()) {
+            return kotlinx.coroutines.flow.emptyFlow()
+        }
+        val query = dslContext.selectFrom(CCO_DEPT)
+            .where(CCO_DEPT.DEPT_CD.`in`(deptCds))
+
+        var statement = databaseClient.sql(query.sql)
+        query.bindValues.forEachIndexed { index, value ->
+            statement = statement.bind(index, value!!)
+        }
+
+        return statement.fetch()
+            .all()
+            .map { row -> toDepartment(row) }
+            .asFlow()
+    }
+
     override fun findForTree(): Flow<Department> {
         val query = dslContext.selectFrom(CCO_DEPT)
             .where(CCO_DEPT.USE_YN.isTrue)

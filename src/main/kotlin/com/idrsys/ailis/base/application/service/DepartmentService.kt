@@ -150,7 +150,17 @@ class DepartmentService(
         val users = userRepository.findUsers(searchParam, pageable)
         val total = userRepository.countUsers(searchParam)
 
-        val responses = users.map(userMapper::toResponse)
+        // 부서명
+        val userDeptCds = users.mapNotNull { it.deptCd }.distinct()
+        val departmentMap = departmentRepository.findAllByIdIn(userDeptCds)
+            .toList()
+            .associateBy({ it.deptCd }, { it.deptNm })
+
+        val responses = users.map { user ->
+            userMapper.toResponse(user).copy(
+                deptNm = departmentMap[user.deptCd]
+            )
+        }
 
         return PageImpl(responses, pageable, total)
     }
