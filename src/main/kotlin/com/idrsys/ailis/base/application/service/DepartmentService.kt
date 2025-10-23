@@ -41,7 +41,7 @@ class DepartmentService(
 
     override suspend fun findAll(): Flow<DepartmentResponse> {
         val allDepartments = departmentRepository.findAll().toList()
-        val departmentsByParent = allDepartments.groupBy { it.upDeptCd }
+        val departmentsByParent = allDepartments.groupBy { if (it.upDeptCd.isNullOrBlank()) null else it.upDeptCd }
         val sortedList = mutableListOf<Department>()
 
         // 메뉴 계층 구조순 나열
@@ -60,7 +60,7 @@ class DepartmentService(
 
     override suspend fun findAllAsTree(): List<DepartmentTreeResponse> {
         val departments = departmentRepository.findForTree().toList()
-        val departmentsByParent = departments.groupBy { it.upDeptCd }
+        val departmentsByParent = departments.groupBy { if (it.upDeptCd.isNullOrBlank()) null else it.upDeptCd }
 
         fun buildTree(parentId: String?): List<DepartmentTreeResponse> {
             val children = departmentsByParent[parentId] ?: return emptyList()
@@ -133,7 +133,7 @@ class DepartmentService(
 
     override suspend fun getUsersByDepartment(departmentId: String, pageable: Pageable): Page<UserResponse> {
         val allDepartments = departmentRepository.findAll().toList()
-        val departmentsByParent = allDepartments.groupBy { it.upDeptCd }
+        val departmentsByParent = allDepartments.groupBy { if (it.upDeptCd.isNullOrBlank()) null else it.upDeptCd }
 
         val descendantIds = mutableListOf<String>()
         fun findDescendantIds(parentId: String) {
