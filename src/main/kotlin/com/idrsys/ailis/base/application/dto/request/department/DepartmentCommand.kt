@@ -22,6 +22,7 @@ data class DepartmentRegisterCommand(
     val zipcd: String?,
     val addr1: String?,
     val addr2: String?,
+    val bzoffiCd: String?
 )
 
 data class DepartmentUpdateCommand(
@@ -42,5 +43,6 @@ data class DepartmentUpdateCommand(
     val zipcd: String?,
     val addr1: String?,
     val addr2: String?,
+    val bzoffiCd: String?,
     val useYn: Boolean
 )

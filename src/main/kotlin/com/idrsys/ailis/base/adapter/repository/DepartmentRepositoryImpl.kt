@@ -1,5 +1,6 @@
 package com.idrsys.ailis.base.adapter.repository
 
+import com.idrsys.ailis.base.adapter.persistence.mapper.toDepartment
 import com.idrsys.ailis.base.application.dto.request.department.DepartmentSearchParam
 import com.idrsys.ailis.base.application.required.repository.DepartmentCustomRepository
 import com.idrsys.ailis.base.domain.model.Department
@@ -11,8 +12,6 @@ import org.jooq.DSLContext
 import org.springframework.data.repository.kotlin.CoroutineCrudRepository
 import org.springframework.r2dbc.core.DatabaseClient
 import org.springframework.stereotype.Repository
-import java.time.LocalDate
-import java.time.LocalDateTime
 
 @Repository
 interface DepartmentDataRepository : CoroutineCrudRepository<Department, String>
@@ -31,9 +30,8 @@ class DepartmentRepositoryImpl(
             .where(CCO_DEPT.USE_YN.isTrue)
 
         return databaseClient.sql(query.sql)
-            .fetch()
+            .map { row, _ -> row.toDepartment() }
             .all()
-            .map { row -> toDepartment(row) }
             .asFlow()
     }
 
@@ -61,9 +59,9 @@ class DepartmentRepositoryImpl(
             statement = statement.bind(index, value!!)
         }
 
-        return statement.fetch()
+        return statement
+            .map { row, _ -> row.toDepartment() }
             .all()
-            .map { row -> toDepartment(row) }
             .asFlow()
     }
 
@@ -77,9 +75,9 @@ class DepartmentRepositoryImpl(
             statement = statement.bind(index, value!!)
         }
 
-        return statement.fetch()
+        return statement
+            .map { row, _ -> row.toDepartment() }
             .all()
-            .map { row -> toDepartment(row) }
             .asFlow()
     }
 
@@ -97,37 +95,9 @@ class DepartmentRepositoryImpl(
             statement = statement.bind(index, value!!)
         }
 
-        return statement.fetch()
+        return statement
+            .map { row, _ -> row.toDepartment() }
             .all()
-            .map { row -> toDepartment(row) }
             .asFlow()
-    }
-
-    private fun toDepartment(row: Map<String, Any>): Department {
-        return Department(
-            deptCd = row["dept_cd"] as String,
-            upDeptCd = row["up_dept_cd"] as String?,
-            deptNm = row["dept_nm"] as String,
-            deptAbbrNm = row["dept_abbr_nm"] as String?,
-            deptEngNm = row["dept_eng_nm"] as String?,
-            deptEngAbbrNm = row["dept_eng_abbr_nm"] as String?,
-            deptLvl = row["dept_lvl"] as Int,
-            sortOrder = row["sort_order"] as Int,
-            deptheadId = row["depthead_id"] as String?,
-            deptTypeCd = row["dept_type_cd"] as String,
-            locDivCd = row["loc_div_cd"] as String?,
-            deptOpenDt = row["dept_open_dt"] as LocalDate?,
-            deptCloseDt = row["dept_close_dt"] as LocalDate?,
-            telNo = row["tel_no"] as String?,
-            faxNo = row["fax_no"] as String?,
-            zipcd = row["zipcd"] as String?,
-            addr1 = row["addr1"] as String?,
-            addr2 = row["addr2"] as String?,
-            useYn = row["use_yn"] as Boolean,
-            creator = row["creator"] as String,
-            createDtime = row["create_dtime"] as LocalDateTime,
-            updater = row["updater"] as String,
-            updateDtime = row["update_dtime"] as LocalDateTime
-        )
     }
 }
