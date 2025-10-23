@@ -1,7 +1,10 @@
 package com.idrsys.ailis.base.application.required.repository
 
+import com.idrsys.ailis.base.application.dto.request.userlog.LoginLogSearchParam
+import com.idrsys.ailis.base.application.dto.response.userlog.LoginLogResponse
 import com.idrsys.ailis.base.domain.model.LoginLog
-import kotlinx.coroutines.flow.Flow
+import org.springframework.data.domain.Page
+import org.springframework.data.domain.Pageable
 
 interface LoginLogCustomRepository {
 
@@ -9,9 +12,5 @@ interface LoginLogCustomRepository {
 
     suspend fun findById(loginLogId: Long): LoginLog?
 
-    fun findAll(): Flow<LoginLog>
-
-    fun findByUserId(userId: String): Flow<LoginLog>
-
-    fun findByUserIdOrderByLoginDtimeDesc(userId: String): Flow<LoginLog>
+    suspend fun findBySearchParam(param: LoginLogSearchParam, pageable: Pageable, userId: String): Page<LoginLogResponse>
 }
