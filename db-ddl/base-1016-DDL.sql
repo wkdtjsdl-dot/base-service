@@ -471,7 +471,7 @@ COMMENT ON COLUMN base_scm.csy_auth_resource_access.update_dtime IS '수정일�
 -- 첨부파일
 CREATE TABLE base_scm.csy_atch_file (
     atch_file_id   VARCHAR(50) PRIMARY KEY,  -- 첨부파일아이디
-    atch_grup_no   INT NOT NULL,        -- 첨부그룹번호
+    atch_grup_id   VARCHAR(50) NOT NULL,     -- 첨부그룹번호
     file_type_cd   VARCHAR(50) NOT NULL, -- 파일유형코드
     file_path      VARCHAR(200),        -- 파일경로
     file_nm        VARCHAR(200) NOT NULL, -- 파일명
@@ -488,7 +488,7 @@ CREATE TABLE base_scm.csy_atch_file (
 
 COMMENT ON TABLE base_scm.csy_atch_file IS '첨부파일';
 COMMENT ON COLUMN base_scm.csy_atch_file.atch_file_id IS '첨부파일아이디';
-COMMENT ON COLUMN base_scm.csy_atch_file.atch_grup_no IS '첨부그룹번호';
+COMMENT ON COLUMN base_scm.csy_atch_file.atch_grup_id IS '첨부그룹번호';
 COMMENT ON COLUMN base_scm.csy_atch_file.file_type_cd IS '파일유형코드';
 COMMENT ON COLUMN base_scm.csy_atch_file.file_path IS '파일경로';
 COMMENT ON COLUMN base_scm.csy_atch_file.file_nm IS '파일명';
