@@ -14,4 +14,6 @@ interface SysCodeUseCase {
     suspend fun registerSysCode(command: SysCodeRegisterCommand, creator: String): SysCodeResponse
 
     suspend fun updateSysCode(cd: String, command: SysCodeUpdateCommand, updater: String): SysCodeResponse
+
+    suspend fun searchChildrenSysCodes(cateCds: List<String>): Map<String, List<SysCodeResponse>>
 }
