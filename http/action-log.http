@@ -24,12 +24,12 @@ Content-Type: application/json
 Cookie: accessToken={{accessToken}}; refreshToken={{refreshToken}}
 
 ### 사용자활동로그 등록
-POST {{api-service}}/api/inner/action-logs
+POST {{base-service}}/api/inner/action-logs
 Content-Type: application/json
 Cookie: accessToken={{accessToken}}; refreshToken={{refreshToken}}
 
 {
-  "menuId": 1,
+  "menuId": 3,
   "programId": 101,
   "programPath": "/system/user-activity-log",
   "apiUrl": "/api/inner/action-logs",

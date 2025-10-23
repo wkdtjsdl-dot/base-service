@@ -47,13 +47,7 @@ class ActionLog(
     val creator: String,
 
     @Column("create_dtime")
-    val createDtime: LocalDateTime,
-
-    @Column("updater")
-    val updater: String,
-
-    @Column("update_dtime")
-    val updateDtime: LocalDateTime
+    val createDtime: LocalDateTime
 
 ) : Persistable<Long> {
 

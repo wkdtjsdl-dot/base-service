@@ -16,8 +16,6 @@ data class ActionLogResponse(
     val downFileNm: String?,
     val creator: String,
     val createDtime: LocalDateTime,
-    val updater: String,
-    val updateDtime: LocalDateTime,
     // CcoUser 조인 필드
     val deptCd: String?,
     val deptNm: String?,

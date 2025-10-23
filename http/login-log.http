@@ -24,7 +24,7 @@ Content-Type: application/json
 Cookie: accessToken={{accessToken}}; refreshToken={{refreshToken}}
 
 ### 접속로그 등록
-POST {{api-service}}/api/inner/users/login-succ
+POST {{base-service}}/api/inner/users/login-succ
 Content-Type: application/json
 Cookie: accessToken={{accessToken}}; refreshToken={{refreshToken}}
 

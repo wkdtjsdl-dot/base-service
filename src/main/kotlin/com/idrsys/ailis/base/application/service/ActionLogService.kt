@@ -37,9 +37,7 @@ class ActionLogService(
             evntCont = command.evntCont,
             downFileNm = command.downFileNm,
             creator = creator,
-            createDtime = now,
-            updater = creator,
-            updateDtime = now
+            createDtime = now
         ).apply { setAsNew() }
 
         return actionLogRepository.save(newActionLog)

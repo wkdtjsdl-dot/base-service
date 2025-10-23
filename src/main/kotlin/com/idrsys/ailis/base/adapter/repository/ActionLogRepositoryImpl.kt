@@ -131,8 +131,6 @@ class ActionLogRepositoryImpl(
             downFileNm = row["down_file_nm"] as String?,
             creator = row["creator"] as String,
             createDtime = row["create_dtime"] as LocalDateTime,
-            updater = row["updater"] as String? ?: row["creator"] as String, // updater 필드가 없는 경우 creator 사용
-            updateDtime = row["update_dtime"] as LocalDateTime? ?: row["create_dtime"] as LocalDateTime, // updateDtime 필드가 없는 경우 createDtime 사용
             deptCd = row["deptCd"] as String?,
             deptNm = row["deptNm"] as String?,
             userId = row["userId"] as String,
