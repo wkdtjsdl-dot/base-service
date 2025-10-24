@@ -5,9 +5,12 @@ import com.idrsys.ailis.base.application.dto.request.user.UserSearchParam
 import com.idrsys.ailis.base.domain.model.User
 import com.idrsys.ailis.base.application.required.repository.UserCustomRepository
 import com.idrsys.ailis.base.generated.jooq.tables.CcoUser.CCO_USER
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.reactive.asFlow
 import kotlinx.coroutines.reactive.awaitSingle
 import org.jooq.Condition
 import org.jooq.DSLContext
+import org.jooq.Query
 import org.springframework.data.domain.Pageable
 import org.springframework.data.repository.kotlin.CoroutineCrudRepository
 import org.springframework.r2dbc.core.DatabaseClient
@@ -50,13 +53,13 @@ class UserRepositoryImpl(
             .awaitSingle()
     }
 
-    override suspend fun findUsers(searchParam: UserSearchParam, pageable: Pageable): List<User> {
+    override fun findUsers(searchParam: UserSearchParam, pageable: Pageable): Flow<User> {
         val conditions = buildConditions(searchParam)
+
         val query = dslContext.selectFrom(CCO_USER)
             .where(conditions)
             .orderBy(CCO_USER.USER_ID.asc())
-            .limit(pageable.pageSize)
-            .offset(pageable.offset.toInt())
+            .let { applyPaging(it, pageable) }
 
         var sql = databaseClient.sql(query.sql)
         query.bindValues.forEachIndexed { i, v -> sql = sql.bind(i, v) }
@@ -64,17 +67,30 @@ class UserRepositoryImpl(
         return sql
             .map { row, _ -> row.toUser() }
             .all()
-            .collectList()
-            .awaitSingle()
+            .asFlow()
+    }
+
+    private fun applyPaging(q: org.jooq.SelectLimitStep<out org.jooq.Record>, pageable: Pageable): Query {
+        if(pageable.isUnpaged) return q
+        else return q.limit(pageable.pageSize).offset(pageable.offset)
     }
 
     private fun buildConditions(searchParam: UserSearchParam): List<Condition> {
-        return listOfNotNull(
-            searchParam.userNm?.takeIf { it.isNotBlank() }?.let { CCO_USER.USER_NM.likeIgnoreCase("%$it%") },
-            searchParam.emailAddr?.takeIf { it.isNotBlank() }?.let { CCO_USER.EMAIL_ADDR.likeIgnoreCase("%$it%") },
-            searchParam.deptCds?.takeIf { it.isNotEmpty() }?.let { CCO_USER.DEPT_CD.`in`(it) },
-            searchParam.useYN?.let { CCO_USER.USE_YN.eq(it) }
-        )
+        val conds = mutableListOf<Condition>()
+
+        if (!searchParam.q.isNullOrBlank()) {
+            val like = "%${searchParam.q.trim()}%"
+            conds += CCO_USER.USER_NM.likeIgnoreCase(like)
+                .or(CCO_USER.EMAIL_ADDR.likeIgnoreCase(like))
+                .or(CCO_USER.USER_ID.likeIgnoreCase(like))
+                .or(CCO_USER.DEPT_CD.likeIgnoreCase(like))
+        }
+
+        searchParam.userNm?.takeIf { it.isNotBlank() }?.let { conds += CCO_USER.USER_NM.likeIgnoreCase("%$it%") }
+        searchParam.emailAddr?.takeIf { it.isNotBlank() }?.let { conds += CCO_USER.EMAIL_ADDR.likeIgnoreCase("%$it%") }
+        searchParam.deptCds?.takeIf { it.isNotEmpty() }?.let { conds += CCO_USER.DEPT_CD.`in`(it) }
+        searchParam.useYn?.let { conds += CCO_USER.USE_YN.eq(it) }
+        return conds
     }
 }
 

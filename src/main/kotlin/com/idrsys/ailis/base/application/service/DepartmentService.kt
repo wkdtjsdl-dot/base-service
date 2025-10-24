@@ -202,7 +202,7 @@ class DepartmentService(
         val users = userRepository.findUsers(searchParam, pageable)
         val total = userRepository.countUsers(searchParam)
 
-        val responses = users.map(userMapper::toResponse)
+        val responses = users.map(userMapper::toResponse).toList()
 
         return PageImpl(responses, pageable, total)
     }

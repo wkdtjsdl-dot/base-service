@@ -13,6 +13,7 @@ import io.swagger.v3.oas.annotations.Parameter
 import io.swagger.v3.oas.annotations.enums.ParameterIn
 import io.swagger.v3.oas.annotations.media.Schema
 import io.swagger.v3.oas.annotations.tags.Tag
+import kotlinx.coroutines.flow.Flow
 import org.springdoc.core.annotations.ParameterObject
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
@@ -29,15 +30,21 @@ class UserController(
 
     @GetMapping
     @Operation(summary = "userPage", description = "사용자 목록 조회")
-    @Parameter(name = "page", description = "페이지번호(0부터 시작)", `in` = ParameterIn.QUERY, schema = Schema(type = "integer"))
-    @Parameter(name = "size", description = "페이징 사이즈", `in` = ParameterIn.QUERY, schema = Schema(type = "integer"))
-    @Parameter(name = "sort", description = "정렬 (예: userNm,asc)", `in` = ParameterIn.QUERY, schema = Schema(type = "string"))
     suspend fun getUserList(
         @ParameterObject @Parameter(hidden = true) searchParam: UserSearchParam,
         @PageableDefault(page = 0, size = 20) pageable: Pageable
     ): Page<UserResponse> {
         return userUseCase.getUserPage(searchParam, pageable)
     }
+
+    @GetMapping("/search")
+    @Operation(summary = "users", description = "사용자 목록 조회")
+    suspend fun getUserList(
+        @ParameterObject @Parameter(hidden = true) searchParam: UserSearchParam,
+    ): Flow<UserResponse> {
+        return userUseCase.getUsers(searchParam)
+    }
+
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)

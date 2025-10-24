@@ -9,6 +9,9 @@ import com.idrsys.ailis.base.domain.model.User
 import com.idrsys.ailis.base.application.required.repository.UserCustomRepository
 import com.idrsys.ailis.base.shared.exception.NotFoundException
 import com.idrsys.ailis.base.shared.mapper.UserMapper
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.toList
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.PageImpl
 import org.springframework.data.domain.Pageable
@@ -24,12 +27,16 @@ class UserService(
     private val passwordEncoder: PasswordEncoder,
     private val userMapper: UserMapper
 ) : UserUseCase {
+    override fun getUsers(searchParam: UserSearchParam): Flow<UserResponse> {
+        return userRepository.findUsers(searchParam, Pageable.unpaged())
+            .map(userMapper::toResponse)
+    }
 
     override suspend fun getUserPage(searchParam: UserSearchParam, pageable: Pageable): Page<UserResponse> {
         val total = userRepository.countUsers(searchParam)
         if (total == 0L) return PageImpl(emptyList(), pageable, 0)
 
-        val users = userRepository.findUsers(searchParam, pageable)
+        val users = userRepository.findUsers(searchParam, pageable).toList()
         val responses = users.map(userMapper::toResponse)
 
         return PageImpl(responses, pageable, total)
