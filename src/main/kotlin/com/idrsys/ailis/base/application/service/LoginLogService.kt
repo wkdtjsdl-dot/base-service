@@ -1,8 +1,8 @@
 package com.idrsys.ailis.base.application.service
 
-import com.idrsys.ailis.base.application.dto.request.userlog.LoginLogRegisterCommand
+import com.idrsys.ailis.base.application.dto.request.userlog.LoginLogCommand
 import com.idrsys.ailis.base.application.dto.request.userlog.LoginLogSearchParam
-import com.idrsys.ailis.base.application.dto.response.userlog.LoginLogResponse
+import com.idrsys.ailis.base.application.dto.response.LoginLogResponse
 import com.idrsys.ailis.base.application.required.repository.LoginLogCustomRepository
 import com.idrsys.ailis.base.application.usecase.LoginLogUseCase
 import com.idrsys.ailis.base.domain.model.LoginLog
@@ -16,11 +16,15 @@ class LoginLogService(
     private val loginLogRepository: LoginLogCustomRepository
 ) : LoginLogUseCase {
 
-    override suspend fun searchLoginLogs(searchParam: LoginLogSearchParam, pageable: Pageable, userId: String): Page<LoginLogResponse> {
-        return loginLogRepository.findBySearchParam(searchParam, pageable, userId)
+    override suspend fun searchLoginLogs(searchParam: LoginLogSearchParam, pageable: Pageable): Page<LoginLogResponse> {
+        return loginLogRepository.findBySearchParam(searchParam, pageable)
     }
 
-    override suspend fun registerLoginLog(command: LoginLogRegisterCommand, creator: String): LoginLog {
+    override suspend fun searchLoginLogsByUserId(userId: String, searchParam: LoginLogSearchParam, pageable: Pageable): Page<LoginLogResponse> {
+        return loginLogRepository.findAllByUserId(userId, searchParam, pageable)
+    }
+
+    override suspend fun registerLoginLog(command: LoginLogCommand): LoginLog {
         val now = LocalDateTime.now()
 
         val newLoginLog = LoginLog(
@@ -31,9 +35,9 @@ class LoginLogService(
             macAddr = command.macAddr,
             loginDtime = command.loginDtime,
             logoutDtime = command.logoutDtime,
-            creator = creator,
+            creator = command.userId, // command.userId를 creator로 사용
             createDtime = now,
-            updater = creator,
+            updater = command.userId, // command.userId를 updater로 사용
             updateDtime = now
         ).apply { setAsNew() }
 

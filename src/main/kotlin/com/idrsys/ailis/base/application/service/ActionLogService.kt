@@ -1,8 +1,8 @@
 package com.idrsys.ailis.base.application.service
 
-import com.idrsys.ailis.base.application.dto.request.actionlog.ActionLogRegisterCommand
+import com.idrsys.ailis.base.application.dto.request.actionlog.ActionLogCommand
 import com.idrsys.ailis.base.application.dto.request.actionlog.ActionLogSearchParam
-import com.idrsys.ailis.base.application.dto.response.actionlog.ActionLogResponse
+import com.idrsys.ailis.base.application.dto.response.ActionLogResponse
 import com.idrsys.ailis.base.application.required.repository.ActionLogCustomRepository
 import com.idrsys.ailis.base.application.usecase.ActionLogUseCase
 import com.idrsys.ailis.base.domain.model.ActionLog
@@ -17,12 +17,12 @@ class ActionLogService(
     private val actionLogRepository: ActionLogCustomRepository
 ) : ActionLogUseCase {
 
-    override suspend fun searchActionLogs(searchParam: ActionLogSearchParam, pageable: Pageable, userId: String): Page<ActionLogResponse> {
-        return actionLogRepository.findBySearchParam(searchParam, pageable, userId)
+    override suspend fun searchActionLogs(searchParam: ActionLogSearchParam, pageable: Pageable): Page<ActionLogResponse> {
+        return actionLogRepository.findBySearchParam(searchParam, pageable)
     }
 
     @Transactional(readOnly = false)
-    override suspend fun registerActionLog(command: ActionLogRegisterCommand, creator: String): ActionLog {
+    override suspend fun registerActionLog(command: ActionLogCommand): ActionLog {
         val now = LocalDateTime.now()
 
         val newActionLog = ActionLog(
@@ -36,7 +36,7 @@ class ActionLogService(
             accessMacAddr = command.accessMacAddr,
             evntCont = command.evntCont,
             downFileNm = command.downFileNm,
-            creator = creator,
+            creator = command.creator,
             createDtime = now
         ).apply { setAsNew() }
 
