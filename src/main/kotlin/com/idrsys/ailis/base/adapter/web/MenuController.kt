@@ -27,6 +27,14 @@ class MenuController(
         return menuUseCase.findAllAsTree()
     }
 
+    @GetMapping("/my-menu")
+    @Operation(summary = "findMyMenuTree", description = "로그인한 사용자의 권한별 메뉴 트리 조회")
+    suspend fun findMyMenuTree(
+        @JwtAuthorization @Parameter(hidden = true) auth: AuthenticationAdmin
+    ): List<MenuTreeResponse> {
+        return menuUseCase.findMyMenuTree(auth.adminId)
+    }
+
 
     @GetMapping("/{menuId}")
     @Operation(summary = "findMenuById", description = "메뉴 상세 조회")
