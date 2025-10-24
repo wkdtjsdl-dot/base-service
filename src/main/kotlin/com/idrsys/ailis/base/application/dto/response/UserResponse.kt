@@ -9,6 +9,8 @@ data class UserResponse(
     val userId: String,
     val userNm: String,
     val deptCd: String?,
+    val deptNm: String?,
+    val bzoffiCd: String?,
     val empNo: String?,
     val langTypeCd: String?,
     val natnCd: String?,

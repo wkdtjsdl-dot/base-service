@@ -51,4 +51,12 @@ class SysCodeController (
     ): SysCodeResponse {
         return sysCodeUseCase.updateSysCode(cd, command, auth.adminId)
     }
+
+    @GetMapping("/by-cates")
+    @Operation(summary = "getChildrenSystemCodes", description = "상위 코드별 하위 시스템 코드 목록 조회")
+    suspend fun getChildrenSystemCodes(
+        @RequestParam cateCds: List<String>
+    ): Map<String, List<SysCodeResponse>> {
+        return sysCodeUseCase.searchChildrenSysCodes(cateCds)
+    }
 }

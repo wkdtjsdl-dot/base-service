@@ -15,7 +15,9 @@ import com.idrsys.ailis.base.application.required.repository.DepartmentCustomRep
 import com.idrsys.ailis.base.application.required.repository.UserCustomRepository
 import com.idrsys.ailis.base.shared.exception.DepartmentNotFoundException
 import com.idrsys.ailis.base.shared.exception.DuplicateDepartmentException
+import com.idrsys.ailis.base.shared.mapper.DepartmentMapper
 import com.idrsys.ailis.base.shared.mapper.UserMapper
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.asFlow
 import kotlinx.coroutines.flow.flatMapMerge
@@ -33,12 +35,13 @@ import java.time.LocalDateTime
 class DepartmentService(
     private val departmentRepository: DepartmentCustomRepository,
     private val userRepository: UserCustomRepository,
-    private val userMapper: UserMapper
+    private val userMapper: UserMapper,
+    private val departmentMapper: DepartmentMapper
 ) : DepartmentUseCase {
 
     override suspend fun findAll(): Flow<DepartmentResponse> {
         val allDepartments = departmentRepository.findAll().toList()
-        val departmentsByParent = allDepartments.groupBy { it.upDeptCd }
+        val departmentsByParent = allDepartments.groupBy { if (it.upDeptCd.isNullOrBlank()) null else it.upDeptCd }
         val sortedList = mutableListOf<Department>()
 
         // 메뉴 계층 구조순 나열
@@ -52,22 +55,12 @@ class DepartmentService(
 
         addChildren(null)
 
-        return sortedList.asFlow()
-            .map { department ->
-                // Map Domain Model to Response DTO
-                DepartmentResponse(
-                    deptCd = department.deptCd,
-                    deptNm = department.deptNm,
-                    upDeptCd = department.upDeptCd,
-                    deptLvl = department.deptLvl,
-                    sortOrder = department.sortOrder
-                )
-            }
+        return sortedList.asFlow().map(departmentMapper::toResponse)
     }
 
     override suspend fun findAllAsTree(): List<DepartmentTreeResponse> {
         val departments = departmentRepository.findForTree().toList()
-        val departmentsByParent = departments.groupBy { it.upDeptCd }
+        val departmentsByParent = departments.groupBy { if (it.upDeptCd.isNullOrBlank()) null else it.upDeptCd }
 
         fun buildTree(parentId: String?): List<DepartmentTreeResponse> {
             val children = departmentsByParent[parentId] ?: return emptyList()
@@ -86,6 +79,7 @@ class DepartmentService(
         return buildTree(null)
     }
 
+    @OptIn(ExperimentalCoroutinesApi::class)
     override fun searchDepartments(param: DepartmentSearchParam): Flow<DepartmentListResponse> {
         return departmentRepository.findBy(param).flatMapMerge { dept ->
             flow {
@@ -107,33 +101,7 @@ class DepartmentService(
             throw DuplicateDepartmentException("이미 존재하는 부서 ID입니다: ${command.deptCd}")
         }
 
-        val now = LocalDateTime.now()
-
-        val newDepartment = Department(
-            deptCd = command.deptCd,
-            upDeptCd = command.upDeptCd,
-            deptNm = command.deptNm,
-            deptLvl = command.deptLvl,
-            sortOrder = command.sortOrder,
-            deptTypeCd = command.deptTypeCd,
-            deptOpenDt = command.deptOpenDt,
-            deptAbbrNm = null,
-            deptEngNm = null,
-            deptEngAbbrNm = null,
-            deptheadId = null,
-            locDivCd = null,
-            deptCloseDt = null,
-            telNo = null,
-            faxNo = null,
-            zipcd = null,
-            addr1 = null,
-            addr2 = null,
-            useYn = true,
-            creator = creator,
-            createDtime = now,
-            updater = creator,
-            updateDtime = now
-        ).apply { setAsNew() }
+        val newDepartment = departmentMapper.toDomain(command, creator, LocalDateTime.now()).apply { setAsNew() }
 
         return departmentRepository.save(newDepartment)
     }
@@ -151,27 +119,7 @@ class DepartmentService(
         val department = departmentRepository.findById(departmentId)
             ?: throw DepartmentNotFoundException("부서를 찾을 수 없습니다: $departmentId")
 
-        return DepartmentDetailResponse(
-            deptCd = department.deptCd,
-            upDeptCd = department.upDeptCd,
-            deptNm = department.deptNm,
-            deptAbbrNm = department.deptAbbrNm,
-            deptEngNm = department.deptEngNm,
-            deptEngAbbrNm = department.deptEngAbbrNm,
-            deptLvl = department.deptLvl,
-            sortOrder = department.sortOrder,
-            deptheadId = department.deptheadId,
-            deptTypeCd = department.deptTypeCd,
-            locDivCd = department.locDivCd,
-            deptOpenDt = department.deptOpenDt,
-            deptCloseDt = department.deptCloseDt,
-            telNo = department.telNo,
-            faxNo = department.faxNo,
-            zipcd = department.zipcd,
-            addr1 = department.addr1,
-            addr2 = department.addr2,
-            useYn = department.useYn
-        )
+        return departmentMapper.toDetailResponse(department)
     }
 
     override suspend fun deleteDepartment(departmentId: String, updater: String) {
@@ -185,7 +133,8 @@ class DepartmentService(
 
     override suspend fun getUsersByDepartment(departmentId: String, pageable: Pageable): Page<UserResponse> {
         val allDepartments = departmentRepository.findAll().toList()
-        val departmentsByParent = allDepartments.groupBy { it.upDeptCd }
+        val departmentsByParent = allDepartments.groupBy { if (it.upDeptCd.isNullOrBlank()) null else it.upDeptCd }
+        val departmentMap = allDepartments.associateBy { it.deptCd }
 
         val descendantIds = mutableListOf<String>()
         fun findDescendantIds(parentId: String) {
@@ -200,9 +149,16 @@ class DepartmentService(
 
         val searchParam = UserSearchParam(deptCds = departmentIds)
         val users = userRepository.findUsers(searchParam, pageable)
+
         val total = userRepository.countUsers(searchParam)
 
-        val responses = users.map(userMapper::toResponse).toList()
+        val responses = users.map { user ->
+            val department = user.deptCd?.let { departmentMap[it] }
+            userMapper.toResponse(user).copy(
+                deptNm = department?.deptNm,
+                bzoffiCd = department?.bzoffiCd
+            )
+        }
 
         return PageImpl(responses, pageable, total)
     }

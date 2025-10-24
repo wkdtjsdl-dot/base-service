@@ -29,6 +29,7 @@ class Department(
     zipcd: String?,
     addr1: String?,
     addr2: String?,
+    bzoffiCd: String?,
     useYn: Boolean,
     creator: String,
     createDtime: LocalDateTime,
@@ -107,6 +108,10 @@ class Department(
     var addr2: String? = addr2
         private set
 
+    @Column("bzoffi_cd")
+    var bzoffiCd: String? = bzoffiCd
+        private set
+
     @Column("use_yn")
     var useYn: Boolean = useYn
         private set
@@ -156,6 +161,7 @@ class Department(
         this.zipcd = command.zipcd
         this.addr1 = command.addr1
         this.addr2 = command.addr2
+        this.bzoffiCd = command.bzoffiCd
         this.useYn = command.useYn
         this.updater = updater
         this.updateDtime = LocalDateTime.now()

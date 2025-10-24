@@ -1,15 +1,17 @@
 package com.idrsys.ailis.base.domain.model
 
 import org.springframework.data.annotation.Id
+import org.springframework.data.annotation.Transient
+import org.springframework.data.domain.Persistable
 import org.springframework.data.relational.core.mapping.Column
 import org.springframework.data.relational.core.mapping.Table
 import java.time.LocalDateTime
 
 @Table("base_scm.csy_login_log")
-data class LoginLog(
+class LoginLog(
     @Id
     @Column("login_log_id")
-    val id: Long? = null,
+    var loginLogId: Long? = null,
 
     @Column("user_id")
     val userId: String,
@@ -44,4 +46,16 @@ data class LoginLog(
     @Column("update_dtime")
     val updateDtime: LocalDateTime
 
-)
+) : Persistable<Long> {
+
+    @Transient
+    private var _isNew: Boolean = false
+
+    fun setAsNew() {
+        this._isNew = true
+    }
+
+    override fun getId(): Long? = loginLogId
+
+    override fun isNew(): Boolean = _isNew
+}
