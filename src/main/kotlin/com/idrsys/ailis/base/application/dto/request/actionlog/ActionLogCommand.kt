@@ -1,6 +1,7 @@
 package com.idrsys.ailis.base.application.dto.request.actionlog
 
-data class ActionLogRegisterCommand(
+data class ActionLogCommand(
+    val creator: String,
     val menuId: Long? = null,
     val programId: Long? = null,
     val programPath: String? = null,
