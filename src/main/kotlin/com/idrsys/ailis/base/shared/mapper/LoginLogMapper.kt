@@ -1,6 +1,6 @@
 package com.idrsys.ailis.base.shared.mapper
 
-import com.idrsys.ailis.base.application.dto.response.userlog.LoginLogResponse
+import com.idrsys.ailis.base.application.dto.response.LoginLogResponse
 import com.idrsys.ailis.base.domain.model.LoginLog
 import org.mapstruct.InjectionStrategy
 import org.mapstruct.Mapper

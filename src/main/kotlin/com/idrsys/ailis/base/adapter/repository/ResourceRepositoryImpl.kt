@@ -1,6 +1,8 @@
 package com.idrsys.ailis.base.adapter.repository
 
-import com.idrsys.ailis.base.application.required.repository.ResourceRepository
+import com.idrsys.ailis.base.adapter.persistence.mapper.toResource
+import com.idrsys.ailis.base.application.dto.request.resource.ResourceSearchParam
+import com.idrsys.ailis.base.application.required.repository.ResourceCustomRepository
 import com.idrsys.ailis.base.domain.model.Resource
 import com.idrsys.ailis.base.generated.jooq.tables.CsyResource.CSY_RESOURCE
 import kotlinx.coroutines.flow.Flow
@@ -24,7 +26,7 @@ class ResourceRepositoryImpl(
     private val dslContext: DSLContext,
     private val databaseClient: DatabaseClient,
     private val resourceDataRepository: ResourceDataRepository
-) : ResourceRepository {
+) : ResourceCustomRepository {
 
     override fun findResourceAuthoritiesWithConditions(resourceTypeCd: String): Flow<Resource> {
         val query = dslContext
@@ -82,6 +84,30 @@ class ResourceRepositoryImpl(
                 )
             }
 //            .all()
+            .asFlow()
+    }
+
+    override fun searchResources(param: ResourceSearchParam): Flow<Resource> {
+        val conditions = mutableListOf(CSY_RESOURCE.USE_YN.isTrue)
+
+        param.path?.let { conditions.add(CSY_RESOURCE.PATH.likeIgnoreCase("%$it%")) }
+        param.resourceNm?.let { conditions.add(CSY_RESOURCE.RESOURCE_NM.likeIgnoreCase("%$it%")) }
+        param.authCd?.let { conditions.add(CSY_RESOURCE.AUTH_CD.likeIgnoreCase("%$it%")) }
+
+        val query = dslContext
+            .select(*CSY_RESOURCE.fields())
+            .from(CSY_RESOURCE)
+            .where(conditions)
+            .orderBy(
+                CSY_RESOURCE.RESOURCE_NM.asc()
+            )
+
+        var statement = databaseClient.sql(query.sql)
+        query.bindValues.forEachIndexed { index, value -> statement = statement.bind(index, value) }
+
+        return statement
+            .map { row, _ -> row.toResource() }
+            .all()
             .asFlow()
     }
 

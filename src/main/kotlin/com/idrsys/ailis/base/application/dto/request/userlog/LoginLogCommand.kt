@@ -2,7 +2,7 @@ package com.idrsys.ailis.base.application.dto.request.userlog
 
 import java.time.LocalDateTime
 
-data class LoginLogRegisterCommand(
+data class LoginLogCommand(
     val userId: String,
     val deptNm: String?,
     val userNm: String?,
