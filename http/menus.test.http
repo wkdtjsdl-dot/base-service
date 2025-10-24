@@ -66,6 +66,12 @@ Content-Type: application/json
 Accept: application/json
 Cookie: accessToken={{accessToken}}; refreshToken={{refreshToken}}
 
+### 내 권한별 메뉴 트리 조회 (My Menu)
+GET {{api-service}}/api/base/menus/my-menu
+Content-Type: application/json
+Accept: application/json
+Cookie: accessToken={{accessToken}}; refreshToken={{refreshToken}}
+
 ### 메뉴 상세 조회
 GET {{api-service}}/api/base/menus/22
 Content-Type: application/json
