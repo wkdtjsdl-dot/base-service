@@ -1,32 +1,64 @@
 package com.idrsys.ailis.base.application.service
 
 import com.idrsys.ailis.base.application.dto.request.menu.MenuRegisterCommand
-import com.idrsys.ailis.base.application.dto.request.menu.MenuSearchParam
 import com.idrsys.ailis.base.application.dto.request.menu.MenuUpdateCommand
 import com.idrsys.ailis.base.application.dto.response.MenuDetailResponse
-import com.idrsys.ailis.base.application.dto.response.MenuListResponse
 import com.idrsys.ailis.base.application.dto.response.MenuTreeResponse
 import com.idrsys.ailis.base.application.required.repository.MenuCustomRepository
+import com.idrsys.ailis.base.application.required.repository.RoleAuthMappingCustomRepository
+import com.idrsys.ailis.base.application.required.repository.UserCustomRepository
 import com.idrsys.ailis.base.application.usecase.MenuUseCase
 import com.idrsys.ailis.base.domain.model.Menu
 import com.idrsys.ailis.base.shared.exception.MenuNotFoundException
 import com.idrsys.ailis.base.shared.mapper.MenuMapper
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.singleOrNull
 import kotlinx.coroutines.flow.toList
-import org.springframework.data.domain.Sort
 import org.springframework.stereotype.Service
 import java.time.LocalDateTime
 
 @Service
 class MenuService(
     private val menuRepository: MenuCustomRepository,
+    private val userRepository: UserCustomRepository,
+    private val roleAuthMappingRepository: RoleAuthMappingCustomRepository,
     private val menuMapper: MenuMapper
 ) : MenuUseCase {
 
     override suspend fun findAllAsTree(): List<MenuTreeResponse> {
         val menus = menuRepository.findForTree().toList()
+        return buildMenuTree(menus)
+    }
+
+    override suspend fun findMyMenuTree(adminId: String): List<MenuTreeResponse> {
+        // 1. 사용자 조회
+        val user = userRepository.findById(adminId)
+            ?: throw IllegalArgumentException("사용자를 찾을 수 없습니다: $adminId")
+
+        // 2. 사용자의 모든 역할 코드 수집 (기본 역할 + 추가 역할)
+        val roleCodes = mutableListOf(user.basicRoleCd)
+        user.addRoleLst?.split(",")?.forEach { roleCode ->
+            roleCodes.add(roleCode.trim())
+        }
+
+        // 3. 역할별 권한 코드 수집
+        val roleAuthMappings = roleAuthMappingRepository.findByRoleCdIn(roleCodes)
+        val authCodes = mutableSetOf<String>()
+        roleAuthMappings.forEach { mapping ->
+            mapping.authCdLst?.split(",")?.forEach { authCode ->
+                authCodes.add(authCode.trim())
+            }
+        }
+
+        // 4. 권한 코드로 메뉴 트리 조회
+        if (authCodes.isEmpty()) {
+            return emptyList()
+        }
+
+        val menus = menuRepository.findMenuTreeByAuthCodes(authCodes.toList()).toList()
+        return buildMenuTree(menus)
+    }
+
+    private fun buildMenuTree(menus: List<Map<String, Any>>): List<MenuTreeResponse> {
         val menusByParent = menus.groupBy { it["up_menu_id"] as Long? }
 
         fun buildTree(parentId: Long?): List<MenuTreeResponse> {
