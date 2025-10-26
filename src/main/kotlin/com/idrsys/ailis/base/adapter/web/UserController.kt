@@ -5,13 +5,10 @@ import com.idrsys.ailis.base.application.dto.request.user.UserUpdateCommand
 import com.idrsys.ailis.base.application.dto.request.user.UserSearchParam
 import com.idrsys.ailis.base.application.dto.response.UserResponse
 import com.idrsys.ailis.base.application.usecase.UserUseCase
-import com.idrsys.ailis.base.domain.model.User
 import com.idrsys.ailis.base.shared.vo.AuthenticationAdmin
 import com.idrsys.web.annotation.JwtAuthorization
 import io.swagger.v3.oas.annotations.Operation
 import io.swagger.v3.oas.annotations.Parameter
-import io.swagger.v3.oas.annotations.enums.ParameterIn
-import io.swagger.v3.oas.annotations.media.Schema
 import io.swagger.v3.oas.annotations.tags.Tag
 import kotlinx.coroutines.flow.Flow
 import org.springdoc.core.annotations.ParameterObject
@@ -42,7 +39,7 @@ class UserController(
     suspend fun getUserList(
         @ParameterObject @Parameter(hidden = true) searchParam: UserSearchParam,
     ): Flow<UserResponse> {
-        return userUseCase.getUsers(searchParam)
+        return userUseCase.getUsersWithDept(searchParam)
     }
 
 

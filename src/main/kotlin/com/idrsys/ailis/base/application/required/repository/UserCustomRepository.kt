@@ -1,6 +1,7 @@
 package com.idrsys.ailis.base.application.required.repository
 
 import com.idrsys.ailis.base.application.dto.request.user.UserSearchParam
+import com.idrsys.ailis.base.domain.model.Department
 import com.idrsys.ailis.base.domain.model.User
 import kotlinx.coroutines.flow.Flow
 import org.springframework.data.domain.Pageable
@@ -16,5 +17,7 @@ interface UserCustomRepository {
     suspend fun countUsers(searchParam: UserSearchParam): Long
 
     fun findUsers(searchParam: UserSearchParam, pageable: Pageable): Flow<User>
+
+    fun findUsersWithDept(searchParam: UserSearchParam, pageable: Pageable): Flow<Pair<User, Department?>>
 }
 
