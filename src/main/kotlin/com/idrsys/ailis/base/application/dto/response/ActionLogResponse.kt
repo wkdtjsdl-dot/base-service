@@ -1,4 +1,4 @@
-package com.idrsys.ailis.base.application.dto.response.actionlog
+package com.idrsys.ailis.base.application.dto.response
 
 import java.time.LocalDateTime
 

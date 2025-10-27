@@ -1,12 +1,10 @@
 package com.idrsys.ailis.base.adapter.web
 
-import com.idrsys.ailis.base.application.dto.request.userlog.LoginLogRegisterCommand
+import com.idrsys.ailis.base.application.dto.request.userlog.LoginLogCommand
 import com.idrsys.ailis.base.application.dto.request.userlog.LoginLogSearchParam
-import com.idrsys.ailis.base.application.dto.response.userlog.LoginLogResponse
+import com.idrsys.ailis.base.application.dto.response.LoginLogResponse
 import com.idrsys.ailis.base.application.usecase.LoginLogUseCase
 import com.idrsys.ailis.base.domain.model.LoginLog
-import com.idrsys.ailis.base.shared.vo.AuthenticationAdmin
-import com.idrsys.web.annotation.JwtAuthorization
 import io.swagger.v3.oas.annotations.Operation
 import io.swagger.v3.oas.annotations.tags.Tag
 import org.springdoc.core.annotations.ParameterObject
@@ -27,20 +25,18 @@ class LoginLogController(
     @Operation(summary = "searchLoginLogs", description = "접속로그 사용자별 목록 조회")
     suspend fun searchLoginLogs(
         @ParameterObject param: LoginLogSearchParam,
-        @PageableDefault(page = 0, size = 15) pageable: Pageable,
-        @JwtAuthorization auth: AuthenticationAdmin
+        @PageableDefault(page = 0, size = 15) pageable: Pageable
     ): Page<LoginLogResponse> {
-        return loginLogUseCase.searchLoginLogs(param, pageable, auth.adminId)
+        return loginLogUseCase.searchLoginLogs(param, pageable)
     }
 
     @PostMapping("/inner/users/login-succ")
     @ResponseStatus(HttpStatus.CREATED)
     @Operation(summary = "registerLoginLog", description = "접속로그 등록")
     suspend fun registerLoginLog(
-        @RequestBody command: LoginLogRegisterCommand,
-        @JwtAuthorization auth: AuthenticationAdmin
+        @RequestBody command: LoginLogCommand,
     ): LoginLog {
-        return loginLogUseCase.registerLoginLog(command, auth.adminId)
+        return loginLogUseCase.registerLoginLog(command)
     }
 
     @GetMapping("/login-logs/users/{userId}")
@@ -48,8 +44,8 @@ class LoginLogController(
     suspend fun searchLoginLogsByUserId(
         @PathVariable userId: String,
         @ParameterObject param: LoginLogSearchParam,
-        @PageableDefault(page = 0, size = 15) pageable: Pageable,
+        @PageableDefault(page = 0, size = 15) pageable: Pageable
     ): Page<LoginLogResponse> {
-        return loginLogUseCase.searchLoginLogs(param, pageable, userId)
+        return loginLogUseCase.searchLoginLogsByUserId(userId, param, pageable)
     }
 }

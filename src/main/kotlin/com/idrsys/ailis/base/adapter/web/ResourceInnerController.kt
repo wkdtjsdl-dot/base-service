@@ -1,7 +1,7 @@
 package com.idrsys.ailis.base.adapter.web
 
 import com.idrsys.ailis.base.application.dto.response.ResourceAuthorityResponse
-import com.idrsys.ailis.base.application.usecase.ResourceQueryUseCase
+import com.idrsys.ailis.base.application.usecase.ResourceUseCase
 import io.swagger.v3.oas.annotations.Operation
 import io.swagger.v3.oas.annotations.tags.Tag
 import kotlinx.coroutines.flow.Flow
@@ -14,7 +14,7 @@ import org.springframework.web.bind.annotation.RestController
 @RequestMapping("/api/inner/resources")
 @Tag(name = "ResourceInnerController", description = "리소스 내부 Controller")
 class ResourceInnerController(
-    private val resourceQueryUseCase: ResourceQueryUseCase
+    private val resourceUseCase: ResourceUseCase
 ) {
 
     @GetMapping("/entry/all")
@@ -22,6 +22,6 @@ class ResourceInnerController(
     fun getResourceAuthorities(
         @RequestParam resourceType: String
     ): Flow<ResourceAuthorityResponse> {
-        return resourceQueryUseCase.getResourceAuthorities(resourceType)
+        return resourceUseCase.getResourceAuthorities(resourceType)
     }
 }

@@ -1,7 +1,7 @@
 package com.idrsys.ailis.base.adapter.repository
 
 import com.idrsys.ailis.base.application.dto.request.actionlog.ActionLogSearchParam
-import com.idrsys.ailis.base.application.dto.response.actionlog.ActionLogResponse
+import com.idrsys.ailis.base.application.dto.response.ActionLogResponse
 import com.idrsys.ailis.base.application.required.repository.ActionLogCustomRepository
 import com.idrsys.ailis.base.domain.model.ActionLog
 import com.idrsys.ailis.base.generated.jooq.tables.CcoUser
@@ -17,6 +17,7 @@ import org.springframework.data.domain.Pageable
 import org.springframework.data.repository.kotlin.CoroutineCrudRepository
 import org.springframework.r2dbc.core.DatabaseClient
 import org.springframework.stereotype.Repository
+import java.time.LocalDate
 import java.time.LocalDateTime
 
 @Repository
@@ -36,21 +37,22 @@ class ActionLogRepositoryImpl(
         return actionLogDataRepository.save(actionLog)
     }
 
-    override suspend fun findBySearchParam(param: ActionLogSearchParam, pageable: Pageable, userId: String): Page<ActionLogResponse> {
+    override suspend fun findBySearchParam(param: ActionLogSearchParam, pageable: Pageable): Page<ActionLogResponse> {
         val conditions = mutableListOf<Condition>()
 
-        // 검색 조건 추가
         param.userNm?.takeIf { it.isNotBlank() }?.let {
             conditions.add(CCO_USER.USER_NM.likeIgnoreCase("%${it}%"))
         }
         param.startDate?.takeIf { it.isNotBlank() }?.let {
-            conditions.add(CSY_ACTION_LOG.CREATE_DTIME.greaterOrEqual(LocalDateTime.parse(it + "T00:00:00")))
+            val start = LocalDate.parse(it).atStartOfDay()
+            conditions.add(CSY_ACTION_LOG.CREATE_DTIME.greaterOrEqual(start))
         }
         param.endDate?.takeIf { it.isNotBlank() }?.let {
-            conditions.add(CSY_ACTION_LOG.CREATE_DTIME.lessOrEqual(LocalDateTime.parse(it + "T23:59:59")))
+            val endDateTime = LocalDate.parse(it).atTime(23, 59, 59, 999999999)
+            conditions.add(CSY_ACTION_LOG.CREATE_DTIME.lessOrEqual(endDateTime))
         }
         param.scrnNm?.takeIf { it.isNotBlank() }?.let {
-            conditions.add(CSY_ACTION_LOG.PROGRAM_PATH.likeIgnoreCase("%${it}%")) // 화면명은 program_path로 매핑
+            conditions.add(CSY_ACTION_LOG.PROGRAM_PATH.likeIgnoreCase("%${it}%"))
         }
 
         val selectFields = listOf(
@@ -69,14 +71,14 @@ class ActionLogRepositoryImpl(
             CSY_ACTION_LOG.CREATE_DTIME,
             // CcoUser 조인 필드
             CCO_USER.DEPT_CD.`as`("deptCd"),
-            CCO_USER.DEPT_CD.`as`("deptNm"), // DEPT_NM 필드가 없으므로 DEPT_CD를 대신 사용
+            CCO_USER.DEPT_CD.`as`("deptNm"),
             CCO_USER.USER_ID.`as`("userId"),
             CCO_USER.USER_NM.`as`("userNm")
         )
 
         val baseQuery = dslContext.select(selectFields)
             .from(CSY_ACTION_LOG)
-            .leftJoin(CCO_USER).on(CSY_ACTION_LOG.CREATOR.eq(CCO_USER.USER_ID)) // CREATOR와 USER_ID 조인
+            .leftJoin(CCO_USER).on(CSY_ACTION_LOG.CREATOR.eq(CCO_USER.USER_ID))
             .where(conditions)
 
         // Total Count Query
@@ -135,8 +137,8 @@ class ActionLogRepositoryImpl(
             deptNm = row["deptNm"] as String?,
             userId = row["userId"] as String,
             userNm = row["userNm"] as String?,
-            scrnId = row["program_id"]?.toString(), // program_id를 scrnId로 매핑
-            scrnNm = row["program_path"] as String? // program_path를 scrnNm으로 매핑
+            scrnId = row["program_id"]?.toString(),
+            scrnNm = row["program_path"] as String?
         )
     }
 }

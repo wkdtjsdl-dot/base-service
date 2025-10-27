@@ -616,6 +616,7 @@ CREATE TABLE base_scm.cco_dept (
                                    zipcd            VARCHAR(10)  NULL,
                                    addr1            VARCHAR(500) NULL,
                                    addr2            VARCHAR(500) NULL,
+                                   bzoffi_cd        VARCHAR(10),
                                    use_yn           BOOLEAN      NOT NULL DEFAULT true,
                                    creator          VARCHAR(50)  NOT NULL,
                                    create_dtime     TIMESTAMP  NOT NULL,
@@ -642,6 +643,7 @@ COMMENT ON COLUMN base_scm.cco_dept.fax_no IS '팩스번호';
 COMMENT ON COLUMN base_scm.cco_dept.zipcd IS '우편번호';
 COMMENT ON COLUMN base_scm.cco_dept.addr1 IS '주소1';
 COMMENT ON COLUMN base_scm.cco_dept.addr2 IS '주소2';
+COMMENT ON COLUMN base_scm.cco_dept.bzoffi_cd IS '영업소코드';
 COMMENT ON COLUMN base_scm.cco_dept.use_yn IS '사용여부';
 COMMENT ON COLUMN base_scm.cco_dept.creator IS '생성자';
 COMMENT ON COLUMN base_scm.cco_dept.create_dtime IS '생성일시';
