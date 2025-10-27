@@ -1,6 +1,6 @@
-package com.idrsys.ailis.base.application.dto.request.notification
+package com.idrsys.ailis.base.application.dto.request.userNotification
 
-data class NotificationSearchParam (
+data class UserNotificationSearchParam (
     val readYn: Boolean? = null,
     val creator: String? = null,
     val startDate: String? = null,

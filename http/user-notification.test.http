@@ -19,12 +19,12 @@ Accept: application/json
     client.log("global 쿠키: accessToken="+client.global.get("accessToken") + "\n          refreshToken="+ client.global.get("refreshToken"));
 %}
 
-### Get Notifications
+### Get UserNotifications
 GET {{api-service}}/api/base/users/ntcn?page=0&size=10&readYn=false
 Content-Type: application/json
 Cookie: accessToken={{accessToken}}; refreshToken={{refreshToken}}
 
-### Create Notification
+### Create UserNotification
 POST {{api-service}}/api/base/users/ntcn
 Content-Type: application/json
 Cookie: accessToken={{accessToken}}; refreshToken={{refreshToken}}

@@ -1,9 +1,9 @@
 package com.idrsys.ailis.base.adapter.web
 
-import com.idrsys.ailis.base.application.dto.request.notification.NotificationRegisterCommand
-import com.idrsys.ailis.base.application.dto.request.notification.NotificationSearchParam
-import com.idrsys.ailis.base.application.dto.response.NotificationResponse
-import com.idrsys.ailis.base.application.usecase.NotificationUseCase
+import com.idrsys.ailis.base.application.dto.request.userNotification.UserNotificationRegisterCommand
+import com.idrsys.ailis.base.application.dto.request.userNotification.UserNotificationSearchParam
+import com.idrsys.ailis.base.application.dto.response.UserNotificationResponse
+import com.idrsys.ailis.base.application.usecase.UserNotificationUseCase
 import com.idrsys.ailis.base.shared.vo.AuthenticationAdmin
 import com.idrsys.web.annotation.JwtAuthorization
 import io.swagger.v3.oas.annotations.Operation
@@ -18,26 +18,26 @@ import org.springframework.web.bind.annotation.*
 @RestController
 @RequestMapping("/api/users/ntcn")
 @Tag(name = "NotificationController", description = "알림 Controller")
-class NotificationController(
-    private val notificationUseCase: NotificationUseCase
+class UserNotificationController(
+    private val userNotificationUseCase: UserNotificationUseCase
 ) {
     @GetMapping
     @Operation(summary = "notification Page", description = "알림 목록 조회")
-    suspend fun getNotificationList(
-        @ParameterObject param: NotificationSearchParam,
+    suspend fun getUserNotificationList(
+        @ParameterObject param: UserNotificationSearchParam,
         @PageableDefault(page = 0, size = 15) pageable: Pageable,
         @JwtAuthorization auth: AuthenticationAdmin // Add auth parameter
-    ): Page<NotificationResponse> {
-        return notificationUseCase.searchNotifications(param, pageable, auth.adminId)
+    ): Page<UserNotificationResponse> {
+        return userNotificationUseCase.searchUserNotifications(param, pageable, auth.adminId)
     }
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     @Operation(summary = "registerNotification", description = "알림 등록")
-    suspend fun registerNotification(
-        @RequestBody command: NotificationRegisterCommand, @JwtAuthorization auth: AuthenticationAdmin
-    ): NotificationResponse {
-        return notificationUseCase.registerNotification(command, auth.adminId)
+    suspend fun registerUserNotification(
+        @RequestBody command: UserNotificationRegisterCommand, @JwtAuthorization auth: AuthenticationAdmin
+    ): UserNotificationResponse {
+        return userNotificationUseCase.registerUserNotification(command, auth.adminId)
     }
 
     @PutMapping("/{userNtcnId}")
@@ -46,8 +46,8 @@ class NotificationController(
     suspend fun markAsRead(
         @PathVariable userNtcnId: Long,
         @JwtAuthorization auth: AuthenticationAdmin
-    ): NotificationResponse {
-        return notificationUseCase.markAsRead(userNtcnId, auth.adminId)
+    ): UserNotificationResponse {
+        return userNotificationUseCase.markAsRead(userNtcnId, auth.adminId)
     }
 
     @PutMapping // New endpoint for marking all as read
@@ -56,7 +56,7 @@ class NotificationController(
     suspend fun markAllAsRead(
         @JwtAuthorization auth: AuthenticationAdmin
     ): Long {
-        return notificationUseCase.markAllAsRead(auth.adminId)
+        return userNotificationUseCase.markAllAsRead(auth.adminId)
     }
 
     @GetMapping("/unread-count")
@@ -64,6 +64,6 @@ class NotificationController(
     suspend fun getUnreadCount(
         @JwtAuthorization auth: AuthenticationAdmin
     ): Long {
-        return notificationUseCase.getUnreadCount(auth.adminId)
+        return userNotificationUseCase.getUnreadCount(auth.adminId)
     }
 }

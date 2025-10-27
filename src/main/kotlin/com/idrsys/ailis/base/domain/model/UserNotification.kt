@@ -8,7 +8,7 @@ import org.springframework.data.relational.core.mapping.Table
 import java.time.LocalDateTime
 
 @Table("base_scm.cco_user_ntcn")
-class Notification(
+class UserNotification(
     userNtcnId: Long = 0L,
     userId: String,
     ntcnType: String,

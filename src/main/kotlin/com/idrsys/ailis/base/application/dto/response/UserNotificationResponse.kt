@@ -2,7 +2,7 @@ package com.idrsys.ailis.base.application.dto.response
 
 import java.time.LocalDateTime
 
-data class NotificationResponse(
+data class UserNotificationResponse(
     val userNtcnId: Long,
     val userId: String,
     val ntcnType: String,

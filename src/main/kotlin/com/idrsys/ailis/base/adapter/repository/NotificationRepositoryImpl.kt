@@ -1,8 +1,8 @@
 package com.idrsys.ailis.base.adapter.repository
 
-import com.idrsys.ailis.base.application.dto.request.notification.NotificationSearchParam
-import com.idrsys.ailis.base.application.required.repository.NotificationCustomRepository
-import com.idrsys.ailis.base.domain.model.Notification
+import com.idrsys.ailis.base.application.dto.request.userNotification.UserNotificationSearchParam
+import com.idrsys.ailis.base.application.required.repository.UserNotificationCustomRepository
+import com.idrsys.ailis.base.domain.model.UserNotification
 import com.idrsys.ailis.base.generated.jooq.Tables.CCO_USER_NTCN
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.reactive.asFlow
@@ -18,23 +18,23 @@ import java.time.LocalDate
 import java.time.LocalDateTime
 
 @Repository
-interface NotificationDataRepository : CoroutineCrudRepository<Notification, Long>
+interface UserNotificationDataRepository : CoroutineCrudRepository<UserNotification, Long>
 
 @Repository
 class NotificationRepositoryImpl(
-    private val notificationDataRepository: NotificationDataRepository ,
+    private val userNotificationDataRepository: UserNotificationDataRepository,
     private val dslContext: DSLContext,
     private val databaseClient: DatabaseClient
-) : NotificationCustomRepository {
-    override suspend fun save(notification: Notification): Notification {
-        return notificationDataRepository.save(notification)
+) : UserNotificationCustomRepository {
+    override suspend fun save(userNotification: UserNotification): UserNotification {
+        return userNotificationDataRepository.save(userNotification)
     }
 
-    override suspend fun findById(userNtcnId: Long): Notification? {
-        return notificationDataRepository.findById(userNtcnId)
+    override suspend fun findById(userNtcnId: Long): UserNotification? {
+        return userNotificationDataRepository.findById(userNtcnId)
     }
 
-    override suspend fun findBySearchParam(param: NotificationSearchParam, pageable: Pageable, userId: String): Page<Notification> {
+    override suspend fun findBySearchParam(param: UserNotificationSearchParam, pageable: Pageable, userId: String): Page<UserNotification> {
         val condition = listOfNotNull(
             CCO_USER_NTCN.USER_ID.eq(userId),
             CCO_USER_NTCN.USE_YN.isTrue,
@@ -79,7 +79,7 @@ class NotificationRepositoryImpl(
             statement = statement.bind(index, value)
         }
 
-        val content: List<Notification> = statement.fetch()
+        val content: List<UserNotification> = statement.fetch()
             .all()
             .map { row -> toNotification(row) }
             .asFlow()
@@ -107,10 +107,10 @@ class NotificationRepositoryImpl(
             ?.get("count") as? Number)?.toLong() ?: 0L
     }
 
-    override suspend fun markAsRead(userNtcnId: Long, userId: String): Notification? {
-        val notification = notificationDataRepository.findById(userNtcnId)?.takeIf { it.userId == userId }
+    override suspend fun markAsRead(userNtcnId: Long, userId: String): UserNotification? {
+        val notification = userNotificationDataRepository.findById(userNtcnId)?.takeIf { it.userId == userId }
         notification?.read()
-        return notification?.let { notificationDataRepository.save(it) }
+        return notification?.let { userNotificationDataRepository.save(it) }
     }
 
     override suspend fun markAllAsRead(userId: String): Long {
@@ -126,8 +126,8 @@ class NotificationRepositoryImpl(
         return updateStatement.fetch().rowsUpdated().awaitFirstOrNull() ?: 0
     }
 
-    private fun toNotification(row: Map<String, Any>): Notification {
-        return Notification(
+    private fun toNotification(row: Map<String, Any>): UserNotification {
+        return UserNotification(
             userNtcnId = row["user_ntcn_id"] as Long,
             userId = row["user_id"] as String,
             ntcnType = row["ntcn_type"] as String,
