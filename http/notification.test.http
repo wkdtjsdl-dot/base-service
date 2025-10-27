@@ -1,50 +1,51 @@
-
-### 관리자 Login 요청
-POST {{api-service}}/api/auth/adminLogin
+### 공지사항 목록 조회
+GET {{api-service}}/api/base/notifications
 Content-Type: application/json
-Accept: application/json
+
+### 공지사항 상세 조회
+GET {{api-service}}/api/base/notifications/2
+Content-Type: application/json
+
+### 공지사항 등록
+POST {{api-service}}/api/base/notifications
+Content-Type: application/json
 
 {
-  "adminId": "TEST002",
-  "passwd": "test1234"
-}
-
-> {%
-    client.global.set("accessToken", response.headers.valuesOf("Set-Cookie")
-        .find(function(cookie) { return (cookie.split(";")[0].split("=")[0] === "accessToken"); } ).split(";")[0].split("=")[1]
-    );
-    client.global.set("refreshToken", response.headers.valuesOf("Set-Cookie")
-        .find(cookie => cookie.split(";")[0].split("=")[0] === "refreshToken").split(";")[0].split("=")[1]
-    );
-    client.log("global 쿠키: accessToken="+client.global.get("accessToken") + "\n          refreshToken="+ client.global.get("refreshToken"));
-%}
-
-### Get Notifications
-GET {{api-service}}/api/base/users/ntcn?page=0&size=10&readYn=false
-Content-Type: application/json
-Cookie: accessToken={{accessToken}}; refreshToken={{refreshToken}}
-
-### Create Notification
-POST {{api-service}}/api/base/users/ntcn
-Content-Type: application/json
-Cookie: accessToken={{accessToken}}; refreshToken={{refreshToken}}
-
-{
-  "userId": "TEST002",
-  "ntcnType": "",
-  "ntcnTitle": "General Notification",
-  "ntcnCont": "This is a test notification.",
-  "ntcn_link": "",
-  "readYn": false,
+  "notiTypeCd": "SYS",
+  "notiTitle": "시스템 점검 안내",
+  "notiCont": "10/30 00:00~01:00 점검",
+  "putupYn": true,
+  "popNotiYn": true,
+  "topPutupStartDt": "2025-10-27",
+  "topPutupEndDt": "2025-10-31",
+  "rprsImgFileGrupNo": 101,
+  "notiAtchFileGrupNo": 202,
   "useYn": true
 }
 
-### Mark as Read
-PUT {{api-service}}/api/base/users/ntcn/9
+### 공지사항 수정
+PUT {{api-service}}/api/base/notifications/2
 Content-Type: application/json
-Cookie: accessToken={{accessToken}}; refreshToken={{refreshToken}}
 
-### Get Unread Count
-GET {{api-service}}/api/base/users/ntcn/unread-count
+{
+  "notiTypeCd": "SYS(1)",
+  "notiTitle": "시스템 점검 안내",
+  "notiCont": "10/30 00:00~01:00 점검",
+  "putupYn": true,
+  "popNotiYn": true,
+  "topPutupStartDt": "2025-10-27",
+  "topPutupEndDt": "2025-10-31",
+  "rprsImgFileGrupNo": 101,
+  "notiAtchFileGrupNo": 202,
+  "useYn": true
+}
+
+### 공지사항 삭제
+DELETE {{api-service}}/api/base/notifications/2
 Content-Type: application/json
-Cookie: accessToken={{accessToken}}; refreshToken={{refreshToken}}
+
+### 공지사항 팝업 목록 조회
+GET {{api-service}}/api/base/notifications/popups
+Content-Type: application/jsong
+
+

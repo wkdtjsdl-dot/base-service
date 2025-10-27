@@ -134,7 +134,6 @@ class DepartmentService(
     override suspend fun getUsersByDepartment(departmentId: String, pageable: Pageable): Page<UserResponse> {
         val allDepartments = departmentRepository.findAll().toList()
         val departmentsByParent = allDepartments.groupBy { if (it.upDeptCd.isNullOrBlank()) null else it.upDeptCd }
-        val departmentMap = allDepartments.associateBy { it.deptCd }
 
         val descendantIds = mutableListOf<String>()
         fun findDescendantIds(parentId: String) {
@@ -148,17 +147,14 @@ class DepartmentService(
         val departmentIds = descendantIds + departmentId
 
         val searchParam = UserSearchParam(deptCds = departmentIds)
-        val users = userRepository.findUsers(searchParam, pageable)
+        val users = userRepository.findUsersWithDept(searchParam, pageable)
 
         val total = userRepository.countUsers(searchParam)
 
-        val responses = users.map { user ->
-            val department = user.deptCd?.let { departmentMap[it] }
-            userMapper.toResponse(user).copy(
-                deptNm = department?.deptNm,
-                bzoffiCd = department?.bzoffiCd
-            )
-        }
+        val responses = users.map { (user, dept) ->
+            val deptResponse = dept?.let(departmentMapper::toDetailResponse)
+            userMapper.toResponse(user).copy(dept = deptResponse)
+        }.toList()
 
         return PageImpl(responses, pageable, total)
     }
