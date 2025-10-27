@@ -88,7 +88,9 @@ class BzStndCodeRepositoryImpl(
             cateNm = row["cate_nm"] as String,
             bzDivCd = row["bz_div_cd"] as String,
             cateDesc = row["cate_desc"] as String?,
-            confVal = pgJsonToListBzStndConfTypeConverter.convert(row["conf_val"] as Json),
+            confVal = row["conf_val"]?.let {
+                pgJsonToListBzStndConfTypeConverter.convert(it as Json)
+            },
             useYn = row["use_yn"] as Boolean,
             creator = row["creator"] as String,
             createDtime = row["create_dtime"] as LocalDateTime,

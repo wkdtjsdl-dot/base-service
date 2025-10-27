@@ -84,7 +84,7 @@ class BaseConfig {
         private val objectMapper: ObjectMapper
     ) : Converter<Json, List<BzStndConfType>> {
         override fun convert(source: Json): List<BzStndConfType>? =
-            objectMapper.readValue(source.asString(), object : TypeReference<List<BzStndConfType>>() {})
+            if (source != null) objectMapper.readValue(source.asString(), object : TypeReference<List<BzStndConfType>>() {}) else null
     }
 
     /**
@@ -96,7 +96,7 @@ class BaseConfig {
     class ListBzStndConfTypeToPgJsonConverter(
         private val objectMapper: ObjectMapper
     ) : Converter<List<BzStndConfType>, Json> {
-        override fun convert(source: List<BzStndConfType>): Json =
-            Json.of(objectMapper.writeValueAsString(source))
+        override fun convert(source: List<BzStndConfType>): Json? =
+            if (source != null) Json.of(objectMapper.writeValueAsString(source)) else null
     }
 }
