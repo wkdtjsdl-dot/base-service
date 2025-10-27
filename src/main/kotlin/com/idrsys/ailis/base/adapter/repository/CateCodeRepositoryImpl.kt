@@ -40,14 +40,8 @@ class CateCodeRepositoryImpl(
     }
 
     override suspend fun findBySearchParam(param: CateCodeSearchParam, pageable: Pageable): Page<CateCode> {
-        val condition = listOfNotNull(
-            param.cateCd?.takeIf { it.isNotBlank() }?.let { CSY_CATE_CODE.CATE_CD.likeIgnoreCase("%$it%") },
-            param.cateNm?.takeIf { it.isNotBlank() }?.let { CSY_CATE_CODE.CATE_NM .likeIgnoreCase("%$it%") },
-            param.useYN?.let { CSY_CATE_CODE.USE_YN.eq(true) }
-        )
-
+        val condition = buildCondition(param)
         val totalElements = countCateCodes(param)
-
         val query = dslContext.selectFrom(CSY_CATE_CODE)
             .where(condition)
             .orderBy(CSY_CATE_CODE.CREATE_DTIME.desc())
@@ -76,15 +70,9 @@ class CateCodeRepositoryImpl(
             .where(buildCondition(searchParam))
 
         var bindQuery = databaseClient.sql(countQuery.sql)
-            .bind("useYn", true)
-
-        searchParam.cateNm?.let { cateNm ->
-            bindQuery = bindQuery.bind("cateNm", "%$cateNm%")
-        }
-
-        searchParam.cateCd?.let { cateCd ->
-            bindQuery = bindQuery.bind("cateCd", cateCd)
-        }
+        searchParam.cateNm?.let { cateNm -> bindQuery = bindQuery.bind("cateNm", "%$cateNm%") }
+        searchParam.cateCd?.let { cateCd -> bindQuery = bindQuery.bind("cateCd", cateCd) }
+        searchParam.useYn?.let { useYnValue -> bindQuery = bindQuery.bind("useYn", useYnValue) }
 
         return bindQuery
             .fetch()
@@ -93,13 +81,16 @@ class CateCodeRepositoryImpl(
     }
 
     private fun buildCondition(searchParam: CateCodeSearchParam): Condition {
-        var conditions = CSY_CATE_CODE.USE_YN.eq(DSL.param("useYn", true))
+        var conditions: Condition = DSL.trueCondition()
+
+        searchParam.useYn?.let { useYn ->
+            conditions = conditions.and(CSY_CATE_CODE.USE_YN.eq(DSL.param("useYn", useYn)))
+        }
 
         searchParam.cateNm?.let { cateNm ->
             conditions =
                 conditions.and(CSY_CATE_CODE.CATE_NM.like(DSL.param("cateNm", "%$cateNm%")))
         }
-
         searchParam.cateCd?.let { cateCd ->
             conditions = conditions.and(CSY_CATE_CODE.CATE_CD.eq(DSL.param("cateCd", cateCd)))
         }
