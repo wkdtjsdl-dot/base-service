@@ -15,7 +15,7 @@ class BzStndCode(
     cateNm: String,
     bzDivCd: String,
     cateDesc: String?,
-    confVal: JsonNode?,
+    confVal: List<BzStndConfType>?,
     useYn: Boolean,
     creator: String,
     createDtime: LocalDateTime,
@@ -40,7 +40,7 @@ class BzStndCode(
         private set
 
     @Column("conf_val")
-    var confVal: JsonNode? = confVal
+    var confVal: List<BzStndConfType>? = confVal
         private set
 
     @Column("use_yn")
@@ -89,3 +89,13 @@ class BzStndCode(
         this.updateDtime = LocalDateTime.now()
     }
 }
+
+data class BzStndConfType(
+    val colName: String,
+    val type: String,
+    val size: Int,
+    val useYn: Boolean,
+    val requiredYn: Boolean,
+    val searchable: Boolean,
+    val orderNum: Int
+)

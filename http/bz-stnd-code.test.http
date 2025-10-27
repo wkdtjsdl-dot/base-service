@@ -29,16 +29,21 @@ Content-Type: application/json
 Cookie: accessToken={{accessToken}}; refreshToken={{refreshToken}}
 
 {
-  "cateCd": "TEST6",
+  "cateCd": "TEST7",
   "cateNm": "업무 기준 코드 테스트",
   "bzDivCd": "test01",
   "cateDesc": "테스트용 업무 기준 코드 설명",
-  "confVal": {
-    "provider": "kcp",
-    "retry": 3,
-    "features": ["card","vbank"],
-    "flags": {"sandbox": true}
-  },
+  "confVal": [
+    {
+      "colName": "검사방법코드",
+      "type": "NUMBER",
+      "size": 50,
+      "useYn": true,
+      "requiredYn": true,
+      "searchable": true,
+      "orderNum": 1
+    }
+  ],
   "useYn": true
 }
 

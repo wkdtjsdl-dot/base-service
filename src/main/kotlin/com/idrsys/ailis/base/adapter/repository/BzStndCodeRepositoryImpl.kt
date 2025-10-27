@@ -1,14 +1,20 @@
 package com.idrsys.ailis.base.adapter.repository
 
+import com.fasterxml.jackson.core.type.TypeReference
 import com.fasterxml.jackson.databind.JsonNode
+import com.fasterxml.jackson.databind.ObjectMapper
 import com.idrsys.ailis.base.application.dto.request.bzstnd.BzStndCodeSearchParam
 import com.idrsys.ailis.base.application.required.repository.BzStndCodeRepository
 import com.idrsys.ailis.base.domain.model.BzStndCode
+import com.idrsys.ailis.base.domain.model.BzStndConfType
 import com.idrsys.ailis.base.generated.jooq.Tables.CCO_BZ_STND_CD
+import com.idrsys.ailis.base.infrastructure.config.BaseConfig
+import io.r2dbc.postgresql.codec.Json
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.reactive.asFlow
 import org.jooq.Condition
 import org.jooq.DSLContext
+import org.springframework.core.convert.converter.Converter
 import org.springframework.data.repository.kotlin.CoroutineCrudRepository
 import org.springframework.r2dbc.core.DatabaseClient
 import org.springframework.stereotype.Repository
@@ -21,7 +27,8 @@ interface BzStndCodeDataRepository : CoroutineCrudRepository<BzStndCode, String>
 class BzStndCodeRepositoryImpl(
     private val bzStndCodeDataRepository: BzStndCodeDataRepository,
     private val dslContext: DSLContext,
-    private val databaseClient: DatabaseClient
+    private val databaseClient: DatabaseClient,
+    private val pgJsonToListBzStndConfTypeConverter: Converter<Json, List<BzStndConfType>>
 ) : BzStndCodeRepository {
     override suspend fun save(bzStndCode: BzStndCode): BzStndCode {
         return bzStndCodeDataRepository.save(bzStndCode)
@@ -53,6 +60,7 @@ class BzStndCodeRepositoryImpl(
                 CCO_BZ_STND_CD.CATE_NM,
                 CCO_BZ_STND_CD.BZ_DIV_CD,
                 CCO_BZ_STND_CD.CATE_DESC,
+                CCO_BZ_STND_CD.CONF_VAL,
                 CCO_BZ_STND_CD.USE_YN,
                 CCO_BZ_STND_CD.CREATOR,
                 CCO_BZ_STND_CD.CREATE_DTIME,
@@ -80,7 +88,7 @@ class BzStndCodeRepositoryImpl(
             cateNm = row["cate_nm"] as String,
             bzDivCd = row["bz_div_cd"] as String,
             cateDesc = row["cate_desc"] as String?,
-            confVal = row["conf_val"] as JsonNode?,
+            confVal = pgJsonToListBzStndConfTypeConverter.convert(row["conf_val"] as Json),
             useYn = row["use_yn"] as Boolean,
             creator = row["creator"] as String,
             createDtime = row["create_dtime"] as LocalDateTime,
