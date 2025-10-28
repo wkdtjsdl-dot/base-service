@@ -120,6 +120,7 @@ class UserRepositoryImpl(
                 .or(CCO_USER.DEPT_CD.likeIgnoreCase(like))
         }
 
+        searchParam.userId?.takeIf { it.isNotBlank() }?.let { conds += CCO_USER.USER_ID.likeIgnoreCase("%$it%") }
         searchParam.userNm?.takeIf { it.isNotBlank() }?.let { conds += CCO_USER.USER_NM.likeIgnoreCase("%$it%") }
         searchParam.emailAddr?.takeIf { it.isNotBlank() }?.let { conds += CCO_USER.EMAIL_ADDR.likeIgnoreCase("%$it%") }
         searchParam.deptCd?.takeIf { it.isNotBlank() }?.let { conds += CCO_USER.DEPT_CD.likeIgnoreCase("%$it%") }
