@@ -18,6 +18,10 @@ Content-Type: application/json
 GET {{api-service}}/api/base/users?userNm=박 *규&page=0&size=3
 Content-Type: application/json
 
+### 사용자 목록 조회 (사용자ID 검색)
+GET {{api-service}}/api/base/users?userId=00219912&page=0&size=3
+Content-Type: application/json
+
 ### 사용자 목록 조회 (부서코드 검색)
 GET {{api-service}}/api/base/users?deptCd=255&page=0&size=10
 Content-Type: application/json
