@@ -8,6 +8,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.reactive.asFlow
 import org.jooq.Condition
 import org.jooq.DSLContext
+import org.jooq.impl.DSL
 import org.springframework.data.repository.kotlin.CoroutineCrudRepository
 import org.springframework.r2dbc.core.DatabaseClient
 import org.springframework.stereotype.Repository
@@ -35,16 +36,17 @@ class BzStndCodeRepositoryImpl(
     }
 
     override suspend fun findAll(searchParam: BzStndCodeSearchParam): Flow<BzStndCode> {
-        val finalUseYn: Boolean = searchParam.useYN ?: true
-
         val searchConditions = listOfNotNull(
             searchParam.cateCd?.takeIf { it.isNotBlank() }?.let { CCO_BZ_STND_CD.CATE_CD.likeIgnoreCase("%$it%") },
             searchParam.cateNm?.takeIf { it.isNotBlank() }?.let { CCO_BZ_STND_CD.CATE_NM.likeIgnoreCase("%$it%") },
             searchParam.bzDivCd?.takeIf { it.isNotBlank() }?.let { CCO_BZ_STND_CD.BZ_DIV_CD.likeIgnoreCase("%$it%") },
-            CCO_BZ_STND_CD.USE_YN.eq(finalUseYn)
+            searchParam.useYn?.let { CCO_BZ_STND_CD.USE_YN.eq(it) }
         )
 
-        val combinedCondition: Condition = searchConditions.reduce { acc, condition -> acc.and(condition) }
+        val combinedCondition: Condition = when {
+            searchConditions.isEmpty() -> DSL.noCondition()
+            else -> searchConditions.reduce { acc, condition -> acc.and(condition) }
+        }
 
         val query = dslContext
             .select(

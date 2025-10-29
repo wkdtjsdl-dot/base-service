@@ -4,5 +4,5 @@ data class BzStndCodeSearchParam (
     val cateCd: String? = null,
     val cateNm: String? = null,
     val bzDivCd: String? = null,
-    val useYN: Boolean? = null
+    val useYn: Boolean? = null
 )
