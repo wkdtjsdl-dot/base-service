@@ -1,6 +1,5 @@
 package com.idrsys.ailis.base.domain.model
 
-import com.fasterxml.jackson.databind.JsonNode
 import com.idrsys.ailis.base.application.dto.request.bzstnd.BzStndCodeUpdateCommand
 import org.springframework.data.annotation.Id
 import org.springframework.data.annotation.Transient
@@ -15,7 +14,7 @@ class BzStndCode(
     cateNm: String,
     bzDivCd: String,
     cateDesc: String?,
-    confVal: List<BzStndConfType>?,
+//    confVal: Any?,
     useYn: Boolean,
     creator: String,
     createDtime: LocalDateTime,
@@ -39,9 +38,8 @@ class BzStndCode(
     var cateDesc: String? = cateDesc
         private set
 
-    @Column("conf_val")
-    var confVal: List<BzStndConfType>? = confVal
-        private set
+//    @Column("conf_val")
+//    var confVal: String? = null
 
     @Column("use_yn")
     var useYn: Boolean = useYn
@@ -89,13 +87,3 @@ class BzStndCode(
         this.updateDtime = LocalDateTime.now()
     }
 }
-
-data class BzStndConfType(
-    val colName: String,
-    val type: String,
-    val size: Int,
-    val useYn: Boolean,
-    val requiredYn: Boolean,
-    val searchable: Boolean,
-    val orderNum: Int
-)
