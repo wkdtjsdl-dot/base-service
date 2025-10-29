@@ -9,13 +9,13 @@ import org.springframework.http.HttpStatus
 import org.springframework.web.bind.annotation.*
 
 @RestController
-@RequestMapping("/api")
+@RequestMapping("/api/inner")
 @Tag(name = "LoginLogInnerController", description = "로그인 로그 내부 Controller")
 class LoginLogInnerController(
     private val loginLogUseCase: LoginLogUseCase
 ) {
 
-    @PostMapping("/inner/users/login-succ")
+    @PostMapping("/users/login-succ")
     @ResponseStatus(HttpStatus.CREATED)
     @Operation(summary = "registerLoginLog", description = "접속로그 등록")
     suspend fun registerLoginLog(
