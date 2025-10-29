@@ -19,7 +19,7 @@ class BatchJobInfo(
     runSche: String?,
     picId: String?,
     dupRunYn: Boolean = true,
-    useYn: Boolean = true,
+    useYn: Boolean,
     creator: String,
     createDtime: LocalDateTime,
     updater: String,
