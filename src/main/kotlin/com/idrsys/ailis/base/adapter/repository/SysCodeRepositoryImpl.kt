@@ -6,13 +6,15 @@ import com.idrsys.ailis.base.domain.model.SysCode
 import com.idrsys.ailis.base.generated.jooq.Tables.CSY_SYSTEM_CODE
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.reactive.asFlow
-import kotlinx.coroutines.reactive.awaitFirstOrNull
+import org.jooq.Condition
 import org.jooq.DSLContext
+import org.jooq.impl.DSL
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.PageImpl
 import org.springframework.data.domain.Pageable
 import org.springframework.data.repository.kotlin.CoroutineCrudRepository
 import org.springframework.r2dbc.core.DatabaseClient
+import org.springframework.r2dbc.core.awaitSingle
 import org.springframework.stereotype.Repository
 import java.time.LocalDateTime
 
@@ -39,20 +41,8 @@ class SysCodeRepositoryImpl(
 
 
     override suspend fun findBySearchParam(param: SysCodeSearchParam, pageable: Pageable): Page<SysCode> {
-        val condition = listOfNotNull(
-            param.cd?.takeIf { it.isNotBlank() }?.let { CSY_SYSTEM_CODE.CD.likeIgnoreCase("%$it%") },
-            param.cdNm?.takeIf { it.isNotBlank() }?.let { CSY_SYSTEM_CODE.CD_NM .likeIgnoreCase("%$it%") },
-            param.cateCd?.takeIf { it.isNotBlank() }?.let { CSY_SYSTEM_CODE.CATE_CD.likeIgnoreCase("%$it%") },
-            param.useYN?.let { CSY_SYSTEM_CODE.USE_YN.eq(true) }
-        )
-
-        val total: Long = dslContext
-            .selectCount()
-            .from(CSY_SYSTEM_CODE)
-            .where(condition)
-            .awaitFirstOrNull()
-            ?.value1()?.toLong() ?: 0L
-
+        val condition = buildCondition(param)
+        val totalElements = countSysCodeWhere(param)
         val query = dslContext.selectFrom(CSY_SYSTEM_CODE)
             .where(condition)
             .orderBy(CSY_SYSTEM_CODE.CREATE_DTIME.desc())
@@ -71,18 +61,13 @@ class SysCodeRepositoryImpl(
             .asFlow()
             .toList()
 
-        return PageImpl(content, pageable, total)
+        return PageImpl(content, pageable, totalElements)
     }
 
     override suspend fun findByCateCode(cateCd: String, pageable: Pageable): Page<SysCode> {
         val condition = CSY_SYSTEM_CODE.CATE_CD.eq(cateCd)
 
-        val total: Long = dslContext
-            .selectCount()
-            .from(CSY_SYSTEM_CODE)
-            .where(condition)
-            .awaitFirstOrNull()
-            ?.value1()?.toLong() ?: 0L
+        val totalElements = countSysCodes()
 
         val query = dslContext.selectFrom(CSY_SYSTEM_CODE)
             .where(condition)
@@ -102,7 +87,79 @@ class SysCodeRepositoryImpl(
             .asFlow()
             .toList()
 
-        return PageImpl(content, pageable, total)
+        return PageImpl(content, pageable, totalElements)
+    }
+
+    private suspend fun countSysCodes(): Long {
+        val countQuery = dslContext
+            .selectCount()
+            .from(CSY_SYSTEM_CODE)
+
+        val bindQuery = databaseClient.sql(countQuery.sql)
+
+        return bindQuery
+            .fetch()
+            .awaitSingle()
+            .get("count").toString().toLong()
+    }
+
+    private suspend fun countSysCodeWhere(searchParam: SysCodeSearchParam): Long {
+        val countQuery = dslContext
+            .selectCount()
+            .from(CSY_SYSTEM_CODE)
+            .where(buildCondition(searchParam))
+
+        var bindQuery = databaseClient.sql(countQuery.sql)
+        searchParam.cd?.let { cd -> bindQuery = bindQuery.bind("cd", cd) }
+        searchParam.cdNm?.let { cateNm -> bindQuery = bindQuery.bind("cateNm", "%$cateNm%") }
+        searchParam.cateCd?.let { cateCd -> bindQuery = bindQuery.bind("cateCd", cateCd) }
+        searchParam.useYn?.let { useYnValue -> bindQuery = bindQuery.bind("useYn", useYnValue) }
+
+        return bindQuery
+            .fetch()
+            .awaitSingle()
+            .get("count").toString().toLong()
+    }
+
+    private fun buildCondition(searchParam: SysCodeSearchParam): Condition {
+        var conditions: Condition = DSL.trueCondition()
+
+        searchParam.cd?.let { cd ->
+            conditions = conditions.and(CSY_SYSTEM_CODE.CD.like(DSL.param("cdNm", cd)))
+        }
+        searchParam.cdNm?.let { cdNm ->
+            conditions = conditions.and(CSY_SYSTEM_CODE.CD_NM.like(DSL.param("cdNm", "%$cdNm%")))
+        }
+        searchParam.cateCd?.let { cateCd ->
+            conditions = conditions.and(CSY_SYSTEM_CODE.CATE_CD.eq(DSL.param("cateCd", cateCd)))
+        }
+        searchParam.useYn?.let { useYnValue ->
+            conditions = conditions.and(CSY_SYSTEM_CODE.USE_YN.eq(DSL.param("useYn", useYnValue)))
+        }
+
+        return conditions
+    }
+
+    override suspend fun findByCateCds(cateCds: List<String>): List<SysCode> {
+        if (cateCds.isEmpty()) return emptyList()
+
+        val condition = CSY_SYSTEM_CODE.CATE_CD.`in`(cateCds)
+
+        val query = dslContext.selectFrom(CSY_SYSTEM_CODE)
+            .where(condition)
+            .orderBy(CSY_SYSTEM_CODE.CATE_CD.asc(), CSY_SYSTEM_CODE.SORT_ORDER.asc())
+
+        var statement = databaseClient.sql(query.sql)
+
+        query.bindValues.forEachIndexed { index, value ->
+            statement = statement.bind(index, value)
+        }
+
+        return statement.fetch()
+            .all()
+            .map { row -> toSysCode(row) }
+            .asFlow()
+            .toList()
     }
 
     private fun toSysCode(row: Map<String, Any>): SysCode {

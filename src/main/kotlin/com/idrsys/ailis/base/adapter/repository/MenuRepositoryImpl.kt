@@ -37,6 +37,33 @@ class MenuRepositoryImpl(
             .asFlow()
     }
 
+    override fun findMenuTreeByAuthCodes(authCodes: List<String>): Flow<Map<String, Any>> {
+        val query = dslContext.select(CSY_MENU.asterisk(), CSY_RESOURCE.PATH, CSY_RESOURCE.AUTH_CD)
+            .from(CSY_MENU)
+            .leftJoin(CSY_RESOURCE).on(CSY_MENU.RESOURCE_ID.eq(CSY_RESOURCE.RESOURCE_ID).and(CSY_RESOURCE.USE_YN.isTrue))
+            .where(
+                CSY_MENU.USE_YN.isTrue
+                    .and(
+                        // 리소스가 없는 메뉴(폴더형) 또는
+                        CSY_MENU.RESOURCE_ID.isNull
+                            // 리소스의 권한이 사용자 권한에 포함되거나
+                            .or(CSY_RESOURCE.AUTH_CD.`in`(authCodes))
+                            // 리소스의 권한이 설정되지 않은 경우(공개 메뉴)
+                            .or(CSY_RESOURCE.AUTH_CD.isNull)
+                    )
+            )
+            .orderBy(CSY_MENU.DEPTH.asc(), CSY_MENU.SORT_ORDER.asc())
+
+        var statement = databaseClient.sql(query.sql)
+        query.bindValues.forEachIndexed { index, value ->
+            statement = statement.bind(index, value!!)
+        }
+
+        return statement.fetch()
+            .all()
+            .asFlow()
+    }
+
     override fun findByIdWithDetails(menuId: Long): Flow<Map<String, Any>> {
         val query = dslContext.select(CSY_MENU.asterisk(), CSY_RESOURCE.PATH, CSY_RESOURCE.AUTH_CD)
             .from(CSY_MENU)

@@ -1,0 +1,26 @@
+
+
+### 사용자 선택 팝업용 조회
+GET {{api-service}}/api/base/roles
+Content-Type: application/json
+
+### 사용자 목록 조회 (기본)
+POST {{api-service}}/api/base/roles
+Content-Type: application/json
+
+{
+  "roleCd": "TEST",
+  "roleDivCd": "",
+  "roleTypeCd": "BASC",
+  "authCdList": [
+    "AU_BS",
+    "AU_CSM",
+    "AU_RM",
+    "AU_SM",
+    "AU_DM",
+    "AU_CHM",
+    "AU_CMM",
+    "AU_TTM"
+  ]
+}
+

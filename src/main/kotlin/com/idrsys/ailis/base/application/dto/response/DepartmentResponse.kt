@@ -14,7 +14,7 @@ data class DepartmentResponse(
 data class DepartmentListResponse(
     val deptCd: String,
     val deptNm: String,
-    val deptHeadNm: String?, // 부서장 이름 (추후 구현)
+    val deptHeadNm: String?,
     val useYn: Boolean
 )
 
@@ -37,6 +37,7 @@ data class DepartmentDetailResponse(
     val zipcd: String?,
     val addr1: String?,
     val addr2: String?,
+    val bzoffiCd: String?,
     val useYn: Boolean
 )
 

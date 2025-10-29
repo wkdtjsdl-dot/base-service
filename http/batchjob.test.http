@@ -31,9 +31,9 @@ Cookie: accessToken={{accessToken}}; refreshToken={{refreshToken}}
   "batchTypeCd": "TEST_TYPE_CD",
   "runSche": "0 0 0 * * ?",
   "picId": "admin",
-  "dupRunYn": false,
-  "useYn": false
+  "dupRunYn": false
 }
+###
 
 ### BatchJobInfo 수정
 PUT {{api-service}}/api/base/batch-jobs/3
@@ -64,7 +64,7 @@ Content-Type: application/json
 Cookie: accessToken={{accessToken}}; refreshToken={{refreshToken}}
 
 ### BatchRunResult 전체 목록 조회 API 테스트
-GET {{api-service}}/api/base/batch-jobs/result?batchJobId=3
+GET {{api-service}}/api/base/batch-jobs/result?startDtime=2025-10-14&endDtime=2025-10-28&page=0&size=20
 Content-Type: application/json
 Cookie: accessToken={{accessToken}}; refreshToken={{refreshToken}}
 
@@ -107,9 +107,15 @@ Cookie: accessToken={{accessToken}}; refreshToken={{refreshToken}}
 #  "batchTypeCd": "TEST"
 #}
 
-
 ### BatchJobInfo 페이지 조회
-GET {{api-service}}/api/base/batch-jobs?q=bzDivCd%3DSETTLEMENT&page=1&size=10
+GET {{api-service}}/api/base/batch-jobs?bzDivCd=SETTLEMENT&page=0&size=10
+Content-Type: application/json
+Cookie: accessToken={{accessToken}}; refreshToken={{refreshToken}}
+pageUrl: /system/batchJobInfo
+
+
+### BatchJobInfo Excel download
+GET {{api-service}}/api/base/batch-jobs/excel?bzDivCd=SETTLEMENT
 Content-Type: application/json
 Cookie: accessToken={{accessToken}}; refreshToken={{refreshToken}}
 #pageUrl: /system/batchJobInfo

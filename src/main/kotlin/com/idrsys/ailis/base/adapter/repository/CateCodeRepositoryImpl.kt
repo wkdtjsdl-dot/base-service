@@ -6,13 +6,15 @@ import com.idrsys.ailis.base.domain.model.CateCode
 import com.idrsys.ailis.base.generated.jooq.Tables.CSY_CATE_CODE
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.reactive.asFlow
-import kotlinx.coroutines.reactive.awaitFirstOrNull
+import org.jooq.Condition
 import org.jooq.DSLContext
+import org.jooq.impl.DSL
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.PageImpl
 import org.springframework.data.domain.Pageable
 import org.springframework.data.repository.kotlin.CoroutineCrudRepository
 import org.springframework.r2dbc.core.DatabaseClient
+import org.springframework.r2dbc.core.awaitSingle
 import org.springframework.stereotype.Repository
 import java.time.LocalDateTime
 
@@ -38,19 +40,8 @@ class CateCodeRepositoryImpl(
     }
 
     override suspend fun findBySearchParam(param: CateCodeSearchParam, pageable: Pageable): Page<CateCode> {
-        val condition = listOfNotNull(
-            param.cateCd?.takeIf { it.isNotBlank() }?.let { CSY_CATE_CODE.CATE_CD.likeIgnoreCase("%$it%") },
-            param.cateNm?.takeIf { it.isNotBlank() }?.let { CSY_CATE_CODE.CATE_NM .likeIgnoreCase("%$it%") },
-            param.useYN?.let { CSY_CATE_CODE.USE_YN.eq(true) }
-        )
-
-        val total: Long = dslContext
-            .selectCount()
-            .from(CSY_CATE_CODE)
-            .where(condition)
-            .awaitFirstOrNull()
-            ?.value1()?.toLong() ?: 0L
-
+        val condition = buildCondition(param)
+        val totalElements = countCateCodes(param)
         val query = dslContext.selectFrom(CSY_CATE_CODE)
             .where(condition)
             .orderBy(CSY_CATE_CODE.CREATE_DTIME.desc())
@@ -69,7 +60,42 @@ class CateCodeRepositoryImpl(
             .asFlow()
             .toList()
 
-        return PageImpl(content, pageable, total)
+        return PageImpl(content, pageable, totalElements)
+    }
+
+    private suspend fun countCateCodes(searchParam: CateCodeSearchParam): Long {
+        val countQuery = dslContext
+            .selectCount()
+            .from(CSY_CATE_CODE)
+            .where(buildCondition(searchParam))
+
+        var bindQuery = databaseClient.sql(countQuery.sql)
+        searchParam.cateNm?.let { cateNm -> bindQuery = bindQuery.bind("cateNm", "%$cateNm%") }
+        searchParam.cateCd?.let { cateCd -> bindQuery = bindQuery.bind("cateCd", cateCd) }
+        searchParam.useYn?.let { useYnValue -> bindQuery = bindQuery.bind("useYn", useYnValue) }
+
+        return bindQuery
+            .fetch()
+            .awaitSingle()
+            .get("count").toString().toLong()
+    }
+
+    private fun buildCondition(searchParam: CateCodeSearchParam): Condition {
+        var conditions: Condition = DSL.trueCondition()
+
+        searchParam.useYn?.let { useYn ->
+            conditions = conditions.and(CSY_CATE_CODE.USE_YN.eq(DSL.param("useYn", useYn)))
+        }
+
+        searchParam.cateNm?.let { cateNm ->
+            conditions =
+                conditions.and(CSY_CATE_CODE.CATE_NM.like(DSL.param("cateNm", "%$cateNm%")))
+        }
+        searchParam.cateCd?.let { cateCd ->
+            conditions = conditions.and(CSY_CATE_CODE.CATE_CD.eq(DSL.param("cateCd", cateCd)))
+        }
+
+        return conditions
     }
 
     private fun toCateCode(row: Map<String, Any>): CateCode {

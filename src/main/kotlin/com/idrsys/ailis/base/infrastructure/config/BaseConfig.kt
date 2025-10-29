@@ -8,6 +8,7 @@ import com.idrsys.common.kor2dbc.datasource.CustomDatabaseProperties
 import com.idrsys.common.kor2dbc.datasource.DatabaseProperties
 import com.idrsys.common.kor2dbc.generator.UuidIdGeneratorCallback
 import io.r2dbc.postgresql.codec.Json
+import com.idrsys.reactive.excel.EnableReactiveExcel
 import org.apache.poi.ss.formula.functions.T
 import org.springframework.boot.context.properties.ConfigurationProperties
 import org.springframework.context.annotation.Bean
@@ -28,6 +29,7 @@ import org.springframework.security.crypto.password.PasswordEncoder
     basePackages = ["com.idrsys.ailis.base.adapter.repository"],
     entityOperationsRef = "r2dbcEntityTemplate"
 )
+@EnableReactiveExcel
 class BaseConfig {
 
     @Bean

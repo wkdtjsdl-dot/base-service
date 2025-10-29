@@ -2,61 +2,78 @@ package com.idrsys.ailis.base.application.service
 
 import com.idrsys.ailis.base.application.dto.request.notification.NotificationRegisterCommand
 import com.idrsys.ailis.base.application.dto.request.notification.NotificationSearchParam
+import com.idrsys.ailis.base.application.dto.request.notification.NotificationUpdateCommand
 import com.idrsys.ailis.base.application.dto.response.NotificationResponse
 import com.idrsys.ailis.base.application.required.repository.NotificationCustomRepository
 import com.idrsys.ailis.base.application.usecase.NotificationUseCase
-import com.idrsys.ailis.base.domain.model.Notification
 import com.idrsys.ailis.base.shared.exception.NotFoundException
 import com.idrsys.ailis.base.shared.mapper.NotificationMapper
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.toList
 import org.springframework.data.domain.Page
+import org.springframework.data.domain.PageImpl
 import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
+import org.springframework.transaction.annotation.Transactional
 import java.time.LocalDateTime
 
 @Service
+@Transactional(readOnly = true)
 class NotificationService(
     private val notificationRepository: NotificationCustomRepository,
-    private val notificationMapper: NotificationMapper
+    private val notificationMapper: NotificationMapper,
 ) : NotificationUseCase {
-    override suspend fun searchNotifications(searchParam: NotificationSearchParam, pageable: Pageable, userId: String): Page<NotificationResponse> {
-        return notificationRepository.findBySearchParam(searchParam, pageable, userId).map { notification ->
-            notificationMapper.toResponse(notification)
-        }
+    override suspend fun getById(id: Long): NotificationResponse {
+        val notification = notificationRepository.findById(id)
+            ?: throw NotFoundException("공지사항을 찾을 수 없습니다: $id")
+        return notificationMapper.toResponse(notification)
     }
 
+    override suspend fun search(searchParam: NotificationSearchParam, pageable: Pageable): Page<NotificationResponse> {
+        val total = notificationRepository.countNotifications(searchParam)
+        if (total == 0L) return PageImpl(emptyList(), pageable, 0)
+
+        val users = notificationRepository.findNotifications(searchParam, pageable).toList()
+        val responses = users.map(notificationMapper::toResponse)
+
+        return PageImpl(responses, pageable, total)
+    }
+
+    override fun popups(searchParam: NotificationSearchParam): Flow<NotificationResponse> {
+        return notificationRepository.findNotifications(searchParam, Pageable.unpaged())
+            .map(notificationMapper::toResponse)
+    }
+
+    @Transactional(readOnly = false)
     override suspend fun registerNotification(command: NotificationRegisterCommand, creator: String): NotificationResponse {
         val now = LocalDateTime.now()
 
-        val newNotification = Notification(
-            userNtcnId = 0L,
-            userId = command.userId,
-            ntcnType = command.ntcnType,
-            ntcnTitle = command.ntcnTitle,
-            ntcnCont = command.ntcnCont,
-            ntcnLink = command.ntcnLink,
-            readYn = false,
-            creator = creator,
-            createDtime = now,
-            updater = creator,
-            updateDtime = now,
-            useYn = command.useYn
-        ).apply { setAsNew() }
+        val newNotification = notificationMapper.toDomain(command, creator, now)
 
-        val notification = notificationRepository.save(newNotification)
+        val regiNotification = notificationRepository.save(newNotification)
 
-        return notificationMapper.toResponse(notification)
+        return notificationMapper.toResponse(regiNotification)
+    }
+    @Transactional(readOnly = false)
+    override suspend fun update(id: Long, command: NotificationUpdateCommand, updater: String): NotificationResponse {
+        val current = notificationRepository.findById(id)
+            ?: throw NotFoundException("공지사항을 찾을 수 없습니다: $id")
+
+        current.update(command, updater)
+
+        val saved = notificationRepository.save(current)
+        return notificationMapper.toResponse(saved)
     }
 
-    override suspend fun markAsRead(userNtcnId: Long, userId: String): NotificationResponse {
-        val notification = notificationRepository.markAsRead(userNtcnId, userId) ?: throw NotFoundException(userNtcnId.toString())
-        return notificationMapper.toResponse(notification)
-    }
+    @Transactional(readOnly = false)
+    override suspend fun delete(id: Long, updater: String) {
+        val current = notificationRepository.findById(id)
+            ?: throw NotFoundException("공지사항을 찾을 수 없습니다: $id")
 
-    override suspend fun getUnreadCount(userId: String): Long {
-        return notificationRepository.countUnread(userId)
-    }
+        current.delete(updater)
 
-    override suspend fun markAllAsRead(userId: String): Unit {
-        return notificationRepository.markAllAsRead(userId)
+        notificationRepository.save(current) // useYn=false 반영
     }
 }
+

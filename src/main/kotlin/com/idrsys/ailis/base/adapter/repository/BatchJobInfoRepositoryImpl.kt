@@ -10,10 +10,12 @@ import com.idrsys.ailis.base.generated.jooq.Tables.CSY_BATCH_RUN_RSLT
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.reactive.asFlow
-import kotlinx.coroutines.reactive.awaitFirstOrNull
 import org.jooq.Condition
 import org.jooq.DSLContext
+import org.jooq.Record14
+import org.jooq.SelectSeekStep1
 import org.jooq.impl.DSL
+import org.jooq.impl.DSL.noCondition
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.PageImpl
 import org.springframework.data.domain.Pageable
@@ -40,25 +42,26 @@ class BatchJobInfoRepositoryImpl(
     override suspend fun existsById(batchJobId: Long): Boolean = batchJobInfoDataRepository.existsById(batchJobId)
 
     override suspend fun searchBatchRunResultsPaged(param: BatchRunResultSearchParam, pageable: Pageable): Page<BatchRunResult> {
-        val condition = listOfNotNull(param.batchJobId?.let { CSY_BATCH_RUN_RSLT.BATCH_JOB_ID.eq(it) })
+        val condition = buildBatchRunResultCondition(param)
 
-        val total: Long = dslContext
-            .selectCount()
-            .from(CSY_BATCH_RUN_RSLT)
-            .where(condition)
-            .awaitFirstOrNull()
-            ?.value1()?.toLong() ?: 0L
+        val totalElement = countBatchRunResults(param)
 
         val query = dslContext.selectFrom(CSY_BATCH_RUN_RSLT)
             .where(condition)
             .orderBy(CSY_BATCH_RUN_RSLT.CREATE_DTIME.desc())
-            .limit(pageable.pageSize)
-            .offset(pageable.offset.toInt())
+            .limit(DSL.inline(pageable.pageSize))
+            .offset(DSL.inline(pageable.offset.toInt()))
 
         var statement = databaseClient.sql(query.sql)
 
-        query.bindValues.forEachIndexed { index, value ->
-            statement = statement.bind(index, value)
+        param.startDtime?.let { startDate ->
+            val startDateTime = startDate.atStartOfDay()
+            statement = statement.bind("startTime", startDateTime)
+        }
+
+        param.endDtime?.let { endDate ->
+            val adjustedEndDateTime = endDate.plusDays(1).atStartOfDay()
+            statement = statement.bind("endTime", adjustedEndDateTime)
         }
 
         val content: List<BatchRunResult> = statement.fetch()
@@ -67,15 +70,68 @@ class BatchJobInfoRepositoryImpl(
             .asFlow()
             .toList()
 
-        return PageImpl(content, pageable, total)
+        return PageImpl(content, pageable, totalElement)
+    }
+
+    private suspend fun countBatchRunResults(searchParam: BatchRunResultSearchParam): Long {
+        val countQuery = dslContext
+            .selectCount()
+            .from(CSY_BATCH_RUN_RSLT)
+            .where(buildBatchRunResultCondition(searchParam))
+
+        var bindQuery = databaseClient.sql(countQuery.sql)
+
+        searchParam.startDtime?.let { startDate ->
+            val startDateTime = startDate.atStartOfDay()
+            bindQuery = bindQuery.bind("startTime", startDateTime)
+        }
+
+        searchParam.endDtime?.let { endDate ->
+            val adjustedEndDateTime = endDate.plusDays(1).atStartOfDay()
+            bindQuery = bindQuery.bind("endTime", adjustedEndDateTime)
+        }
+
+        return bindQuery
+            .fetch()
+            .awaitSingle()
+            .get("count").toString().toLong()
+    }
+
+    private fun buildBatchRunResultCondition(searchParam: BatchRunResultSearchParam): Condition {
+        var conditions: Condition = noCondition()
+
+        searchParam.batchJobId?.let { batchJobId ->
+            conditions =
+                conditions.and(CSY_BATCH_RUN_RSLT.BATCH_JOB_ID.cast(String::class.java)
+                    .like(DSL.inline("%$batchJobId%")))
+        }
+
+        searchParam.startDtime?.let { startDate ->
+            val startDateTime = startDate.atStartOfDay()
+            conditions = conditions.and(
+                CSY_BATCH_RUN_RSLT.START_DTIME.greaterOrEqual(DSL.param("startTime", startDateTime))
+            )
+        }
+
+        searchParam.endDtime?.let { endDate ->
+            val adjustedEndDateTime = endDate.plusDays(1).atStartOfDay()
+            conditions = conditions.and(
+                CSY_BATCH_RUN_RSLT.START_DTIME.lessThan(DSL.param("endTime", adjustedEndDateTime))
+            )
+        }
+
+        return conditions
     }
 
     override suspend fun searchBatchJobInfosPaged(searchParam: BatchJobInfoSearchParam, pageable: Pageable): Page<BatchJobInfo> {
         val totalElements = countBatchJobInfos(searchParam)
-        val content = searchBatchJobInfos(searchParam, pageable).toList()
+        val content = selectBatchJobInfos(searchParam, pageable).toList()
 
         return PageImpl(content, pageable, totalElements)
     }
+
+    override suspend fun searchBatchJobInfos(searchParam: BatchJobInfoSearchParam): Flow<BatchJobInfo> =
+        selectBatchJobInfos(searchParam)
 
     private suspend fun countBatchJobInfos(searchParam: BatchJobInfoSearchParam): Long {
         val countQuery = dslContext
@@ -84,7 +140,6 @@ class BatchJobInfoRepositoryImpl(
             .where(buildCondition(searchParam))
 
         var bindQuery = databaseClient.sql(countQuery.sql)
-            .bind("useYn", true)
 
         // 파라미터 바인딩
         searchParam.batchJobNm?.let { batchJobNm ->
@@ -105,32 +160,16 @@ class BatchJobInfoRepositoryImpl(
             .get("count").toString().toLong()
     }
 
-    private fun searchBatchJobInfos(searchParam: BatchJobInfoSearchParam, pageable: Pageable): Flow<BatchJobInfo> {
-        val query = dslContext
-            .select(
-                CSY_BATCH_JOB_INFO.BATCH_JOB_ID,
-                CSY_BATCH_JOB_INFO.BATCH_JOB_NM,
-                CSY_BATCH_JOB_INFO.BZ_DIV_CD,
-                CSY_BATCH_JOB_INFO.BATCH_JOB_DESC,
-                CSY_BATCH_JOB_INFO.JOB_ID,
-                CSY_BATCH_JOB_INFO.BATCH_TYPE_CD,
-                CSY_BATCH_JOB_INFO.RUN_SCHE,
-                CSY_BATCH_JOB_INFO.PIC_ID,
-                CSY_BATCH_JOB_INFO.DUP_RUN_YN,
-                CSY_BATCH_JOB_INFO.USE_YN,
-                CSY_BATCH_JOB_INFO.CREATOR,
-                CSY_BATCH_JOB_INFO.CREATE_DTIME,
-                CSY_BATCH_JOB_INFO.UPDATER,
-                CSY_BATCH_JOB_INFO.UPDATE_DTIME
-            )
-            .from(CSY_BATCH_JOB_INFO)
-            .where(buildCondition(searchParam))
-            .orderBy(CSY_BATCH_JOB_INFO.BATCH_JOB_ID.desc())
-            .limit(DSL.param("pageSize", pageable.pageSize))
-            .offset(DSL.param("pageOffset", pageable.offset.toInt()))
+    private fun selectBatchJobInfos(searchParam: BatchJobInfoSearchParam, pageable: Pageable? = null): Flow<BatchJobInfo> {
+        val query = if (pageable != null) {
+            makeSelectQuery(searchParam)
+                .limit(DSL.param("pageSize", pageable.pageSize))
+                .offset(DSL.param("pageOffset", pageable.offset.toInt()))
+        } else {
+            makeSelectQuery(searchParam)
+        }
 
         var bindQuery = databaseClient.sql(query.sql)
-            .bind("useYn", true)
 
         // 파라미터 바인딩
         searchParam.batchJobNm?.let { batchJobNm ->
@@ -145,9 +184,13 @@ class BatchJobInfoRepositoryImpl(
             bindQuery = bindQuery.bind("batchTypeCd", batchTypeCd)
         }
 
+        if (pageable != null) {
+            bindQuery = bindQuery
+                .bind("pageSize", pageable.pageSize)
+                .bind("pageOffset", pageable.offset.toInt())
+        }
+
         return bindQuery
-            .bind("pageSize", pageable.pageSize)
-            .bind("pageOffset", pageable.offset.toInt())
             .fetch()
             .all()
             .map { row ->
@@ -171,9 +214,31 @@ class BatchJobInfoRepositoryImpl(
             .asFlow()
     }
 
+    private fun makeSelectQuery(searchParam: BatchJobInfoSearchParam): SelectSeekStep1<Record14<Long?, String?, String?, String?, String?, String?, String?, String?, Boolean?, Boolean?, String?, LocalDateTime?, String?, LocalDateTime?>?, Long?> =
+        dslContext
+            .select(
+                CSY_BATCH_JOB_INFO.BATCH_JOB_ID,
+                CSY_BATCH_JOB_INFO.BATCH_JOB_NM,
+                CSY_BATCH_JOB_INFO.BZ_DIV_CD,
+                CSY_BATCH_JOB_INFO.BATCH_JOB_DESC,
+                CSY_BATCH_JOB_INFO.JOB_ID,
+                CSY_BATCH_JOB_INFO.BATCH_TYPE_CD,
+                CSY_BATCH_JOB_INFO.RUN_SCHE,
+                CSY_BATCH_JOB_INFO.PIC_ID,
+                CSY_BATCH_JOB_INFO.DUP_RUN_YN,
+                CSY_BATCH_JOB_INFO.USE_YN,
+                CSY_BATCH_JOB_INFO.CREATOR,
+                CSY_BATCH_JOB_INFO.CREATE_DTIME,
+                CSY_BATCH_JOB_INFO.UPDATER,
+                CSY_BATCH_JOB_INFO.UPDATE_DTIME
+            )
+            .from(CSY_BATCH_JOB_INFO)
+            .where(buildCondition(searchParam))
+            .orderBy(CSY_BATCH_JOB_INFO.BATCH_JOB_ID.asc())
+
     private fun buildCondition(searchParam: BatchJobInfoSearchParam): Condition {
         // 기본 조건 설정
-        var conditions = CSY_BATCH_JOB_INFO.USE_YN.eq(DSL.param("useYn", true))
+        var conditions = noCondition()
 
         // 검색 조건 추가
         searchParam.batchJobNm?.let { batchJobNm ->

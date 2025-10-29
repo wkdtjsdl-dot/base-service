@@ -1,8 +1,6 @@
-package com.idrsys.ailis.base.application.dto.request.notification
+package com.idrsys.ailis.base.application.dto.request.userNotification
 
-import java.time.LocalDateTime
-
-data class NotificationRegisterCommand(
+data class UserNotificationRegisterCommand(
     val userId: String,
     val ntcnType: String,
     val ntcnTitle: String,

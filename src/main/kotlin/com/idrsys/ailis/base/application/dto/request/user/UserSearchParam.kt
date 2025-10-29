@@ -1,8 +1,11 @@
 package com.idrsys.ailis.base.application.dto.request.user
 
 data class UserSearchParam(
+    val q: String? = null,
+    val userId: String? = null,
     val userNm: String? = null,
     val emailAddr: String? = null,
+    val deptCd: String? = null,
     val deptCds: List<String>? = null,
-    val useYN: Boolean? = null
+    val useYn: Boolean? = null
 )

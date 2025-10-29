@@ -53,7 +53,7 @@ CREATE TABLE base_scm.csy_system_code (
     etc2         VARCHAR(200)  NULL,
     etc3         VARCHAR(200)  NULL,
     remark       VARCHAR(1000) NULL,
-    use_yn       CHAR(1)       NOT NULL DEFAULT 'Y',
+    use_yn       BOOLEAN       NOT NULL DEFAULT true,,
     creator      VARCHAR(50)   NOT NULL,
     create_dtime TIMESTAMP     NOT NULL,
     updater      VARCHAR(50)   NOT NULL,
@@ -90,7 +90,7 @@ CREATE TABLE base_scm.csy_cate_code (
     etc2         VARCHAR(200)  NULL,
     etc3         VARCHAR(200)  NULL,
     remark       VARCHAR(1000) NULL,
-    use_yn       CHAR(1)       NOT NULL DEFAULT 'Y',
+    use_yn       BOOLEAN       NOT NULL DEFAULT true,
     creator      VARCHAR(50)   NOT NULL,
     create_dtime TIMESTAMP     NOT NULL,
     updater      VARCHAR(50)   NOT NULL,
@@ -135,7 +135,7 @@ CREATE TABLE base_scm.cco_company (
     bizrno               VARCHAR(50)   NULL,
     comp_logo_img_path   VARCHAR(500)  NULL,
     hp_url               VARCHAR(500)  NULL,
-    use_yn               CHAR(1)       NOT NULL DEFAULT 'Y',
+    use_yn               BOOLEAN       NOT NULL DEFAULT true,,
     creator              VARCHAR(50)   NOT NULL,
     create_dtime         TIMESTAMP     NOT NULL,
     updater              VARCHAR(50)   NOT NULL,
@@ -173,8 +173,8 @@ CREATE TABLE base_scm.csy_holy_stnd (
     holy_id      BIGSERIAL    NOT NULL PRIMARY KEY,
     holy_nm      VARCHAR(100) NOT NULL,
     holy_dt      DATE         NOT NULL,
-    solar_yn     CHAR(1)      NULL,
-    use_yn       CHAR(1)      NOT NULL DEFAULT 'Y',
+    solar_yn     BOOLEAN      NULL,
+    use_yn       BOOLEAN      NOT NULL DEFAULT true,
     creator      VARCHAR(50)  NOT NULL,
     create_dtime TIMESTAMP    NOT NULL,
     updater      VARCHAR(50)  NOT NULL,
@@ -199,7 +199,7 @@ CREATE TABLE base_scm.csy_holy_year (
     holy_nm      VARCHAR(100) NOT NULL,
     holy_dt      DATE         NOT NULL,
     apply_year   VARCHAR(4)   NOT NULL,
-    use_yn       CHAR(1)      NOT NULL DEFAULT 'Y',
+    use_yn       BOOLEAN      NOT NULL DEFAULT true,,
     creator      VARCHAR(50)  NOT NULL,
     create_dtime TIMESTAMP    NOT NULL,
     updater      VARCHAR(50)  NOT NULL,
@@ -226,8 +226,8 @@ CREATE TABLE base_scm.cco_user_ntcn (
     ntcn_title   VARCHAR(200)  NOT NULL,
     ntcn_cont    VARCHAR(1000) NULL,
     link_type    VARCHAR(50)   NULL,
-    read_yn      BOOLEAN      NOT NULL DEFAULT false,
-    use_yn       BOOLEAN      NOT NULL DEFAULT true,
+    read_yn      BOOLEAN       NOT NULL DEFAULT false,
+    use_yn       BOOLEAN       NOT NULL DEFAULT true,
     creator      VARCHAR(50)   NOT NULL,
     create_dtime TIMESTAMP     NOT NULL,
     updater      VARCHAR(50)   NOT NULL,
@@ -256,7 +256,7 @@ CREATE TABLE base_scm.cco_bz_stnd_cd (
     bz_div_cd    VARCHAR(100)  NOT NULL,
     cate_desc    JSONB         NULL,
     conf_val     TEXT          NULL,
-    use_yn       CHAR(1)       NOT NULL DEFAULT 'Y',
+    use_yn       BOOLEAN       NOT NULL DEFAULT true,,
     creator      VARCHAR(50)   NOT NULL,
     create_dtime TIMESTAMP     NOT NULL,
     updater      VARCHAR(50)   NOT NULL,
@@ -330,7 +330,7 @@ CREATE TABLE base_scm.cco_noti (
     read_cnt                 INT           NULL,
     rprs_img_file_grup_no    INT           NULL,
     noti_atch_file_grup_no   INT           NULL,
-    use_yn                   CHAR(1)       NOT NULL DEFAULT 'Y',
+    use_yn                   BOOLEAN       NOT NULL DEFAULT true,,
     creator                  VARCHAR(50)   NOT NULL,
     create_dtime             TIMESTAMP     NOT NULL,
     updater                  VARCHAR(50)   NOT NULL,
@@ -362,7 +362,7 @@ CREATE TABLE base_scm.csy_sms_email_tmpl_mgmt (
     tmpl_div_cd  VARCHAR(50)  NULL,
     tmpl_title   VARCHAR(200) NULL,
     tmpl_cont    TEXT         NULL,
-    use_yn       BOOLEAN       NOT NULL DEFAULT true,
+    use_yn       BOOLEAN      NOT NULL DEFAULT true,
     creator      VARCHAR(50)  NOT NULL,
     create_dtime TIMESTAMP    NOT NULL,
     updater      VARCHAR(50)  NOT NULL,
@@ -471,7 +471,7 @@ COMMENT ON COLUMN base_scm.csy_auth_resource_access.update_dtime IS '수정일�
 -- 첨부파일
 CREATE TABLE base_scm.csy_atch_file (
     atch_file_id   VARCHAR(50) PRIMARY KEY,  -- 첨부파일아이디
-    atch_grup_no   INT NOT NULL,        -- 첨부그룹번호
+    atch_grup_id   VARCHAR(50) NOT NULL,     -- 첨부그룹번호
     file_type_cd   VARCHAR(50) NOT NULL, -- 파일유형코드
     file_path      VARCHAR(200),        -- 파일경로
     file_nm        VARCHAR(200) NOT NULL, -- 파일명
@@ -488,7 +488,7 @@ CREATE TABLE base_scm.csy_atch_file (
 
 COMMENT ON TABLE base_scm.csy_atch_file IS '첨부파일';
 COMMENT ON COLUMN base_scm.csy_atch_file.atch_file_id IS '첨부파일아이디';
-COMMENT ON COLUMN base_scm.csy_atch_file.atch_grup_no IS '첨부그룹번호';
+COMMENT ON COLUMN base_scm.csy_atch_file.atch_grup_id IS '첨부그룹번호';
 COMMENT ON COLUMN base_scm.csy_atch_file.file_type_cd IS '파일유형코드';
 COMMENT ON COLUMN base_scm.csy_atch_file.file_path IS '파일경로';
 COMMENT ON COLUMN base_scm.csy_atch_file.file_nm IS '파일명';
@@ -616,6 +616,7 @@ CREATE TABLE base_scm.cco_dept (
                                    zipcd            VARCHAR(10)  NULL,
                                    addr1            VARCHAR(500) NULL,
                                    addr2            VARCHAR(500) NULL,
+                                   bzoffi_cd        VARCHAR(10),
                                    use_yn           BOOLEAN      NOT NULL DEFAULT true,
                                    creator          VARCHAR(50)  NOT NULL,
                                    create_dtime     TIMESTAMP  NOT NULL,
@@ -642,6 +643,7 @@ COMMENT ON COLUMN base_scm.cco_dept.fax_no IS '팩스번호';
 COMMENT ON COLUMN base_scm.cco_dept.zipcd IS '우편번호';
 COMMENT ON COLUMN base_scm.cco_dept.addr1 IS '주소1';
 COMMENT ON COLUMN base_scm.cco_dept.addr2 IS '주소2';
+COMMENT ON COLUMN base_scm.cco_dept.bzoffi_cd IS '영업소코드';
 COMMENT ON COLUMN base_scm.cco_dept.use_yn IS '사용여부';
 COMMENT ON COLUMN base_scm.cco_dept.creator IS '생성자';
 COMMENT ON COLUMN base_scm.cco_dept.create_dtime IS '생성일시';

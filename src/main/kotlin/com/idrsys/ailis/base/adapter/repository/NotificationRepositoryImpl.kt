@@ -1,124 +1,93 @@
 package com.idrsys.ailis.base.adapter.repository
 
+import com.idrsys.ailis.base.adapter.persistence.mapper.toNotification
 import com.idrsys.ailis.base.application.dto.request.notification.NotificationSearchParam
 import com.idrsys.ailis.base.application.required.repository.NotificationCustomRepository
 import com.idrsys.ailis.base.domain.model.Notification
-import com.idrsys.ailis.base.generated.jooq.Tables.CCO_USER_NTCN
-import kotlinx.coroutines.flow.toList
+import com.idrsys.ailis.base.generated.jooq.Tables.CCO_NOTI
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.reactive.asFlow
-import kotlinx.coroutines.reactive.awaitFirstOrNull
+import kotlinx.coroutines.reactive.awaitSingle
+import org.jooq.Condition
 import org.jooq.DSLContext
-import org.springframework.data.domain.Page
-import org.springframework.data.domain.PageImpl
+import org.jooq.Query
 import org.springframework.data.domain.Pageable
 import org.springframework.data.repository.kotlin.CoroutineCrudRepository
 import org.springframework.r2dbc.core.DatabaseClient
 import org.springframework.stereotype.Repository
-import java.time.LocalDate
-import java.time.Instant
-import java.time.LocalDateTime
-import java.time.ZoneOffset
 
 @Repository
 interface NotificationDataRepository : CoroutineCrudRepository<Notification, Long>
 
 @Repository
 class NotificationRepositoryImpl(
-    private val notificationDataRepository: NotificationDataRepository ,
+    private val notificationDataRepository: NotificationDataRepository,
     private val dslContext: DSLContext,
     private val databaseClient: DatabaseClient
 ) : NotificationCustomRepository {
+
     override suspend fun save(notification: Notification): Notification {
         return notificationDataRepository.save(notification)
     }
 
-    override suspend fun findById(userNtcnId: Long): Notification? {
-        return notificationDataRepository.findById(userNtcnId)
+    override suspend fun findById(id: Long): Notification? {
+        return notificationDataRepository.findById(id)
     }
 
-    override suspend fun findBySearchParam(param: NotificationSearchParam, pageable: Pageable, userId: String): Page<Notification> {
-        val condition = listOfNotNull(
-            CCO_USER_NTCN.USER_ID.eq(userId),
-            CCO_USER_NTCN.USE_YN.isTrue,
-            param.readYn?.let { CCO_USER_NTCN.READ_YN.eq(it) },
-            param.creator?.let { CCO_USER_NTCN.CREATOR.eq(it) },
-            param.startDate?.takeIf { it.isNotBlank() }?.let {
-                val startDateTime = LocalDate.parse(it).atStartOfDay()
-                CCO_USER_NTCN.CREATE_DTIME.greaterOrEqual(startDateTime)
-            },
-            param.endDate?.takeIf { it.isNotBlank() }?.let {
-                val endDateTime = LocalDate.parse(it).atTime(23, 59, 59, 999999999)
-                CCO_USER_NTCN.CREATE_DTIME.lessOrEqual(endDateTime)
-            }
-        )
+    override suspend fun countNotifications(searchParam: NotificationSearchParam): Long {
+        val conditions = buildConditions(searchParam)
+        val query = dslContext.selectCount()
+            .from(CCO_NOTI)
+            .where(conditions)
 
-        val total: Long = dslContext
-            .selectCount()
-            .from(CCO_USER_NTCN)
-            .where(condition)
-            .awaitFirstOrNull()
-            ?.value1()?.toLong() ?: 0L
+        var sql = databaseClient.sql(query.sql)
+        query.bindValues.forEachIndexed { i, v -> sql = sql.bind(i, v) }
 
-        val query = dslContext.selectFrom(CCO_USER_NTCN)
-            .where(condition)
-            .orderBy(CCO_USER_NTCN.CREATE_DTIME.desc())
-            .limit(pageable.pageSize)
-            .offset(pageable.offset.toInt())
+        return sql
+            .map { row, _ -> row.get(0, java.lang.Long::class.java)!!.toLong() }
+            .one()
+            .awaitSingle()
+    }
 
-        var statement = databaseClient.sql(query.sql)
+    override fun findNotifications(searchParam: NotificationSearchParam, pageable: Pageable): Flow<Notification> {
+        val conditions = buildConditions(searchParam)
 
-        query.bindValues.forEachIndexed { index, value ->
-            statement = statement.bind(index, value)
+        val query = dslContext.selectFrom(CCO_NOTI)
+            .where(conditions)
+            .orderBy(CCO_NOTI.NOTI_ID.asc())
+            .let { applyPaging(it, pageable) }
+
+        var sql = databaseClient.sql(query.sql)
+        query.bindValues.forEachIndexed { i, v -> sql = sql.bind(i, v) }
+
+        return sql
+            .map { row, _ -> row.toNotification() }
+            .all()
+            .asFlow()
+    }
+
+    private fun applyPaging(q: org.jooq.SelectLimitStep<out org.jooq.Record>, pageable: Pageable): Query {
+        if(pageable.isUnpaged) return q
+        else return q.limit(pageable.pageSize).offset(pageable.offset)
+    }
+
+    private fun buildConditions(param: NotificationSearchParam): List<Condition> {
+        val conds = mutableListOf<Condition>()
+
+        // 통합검색: 제목/내용
+        param.q?.takeIf { it.isNotBlank() }?.let {
+            conds += CCO_NOTI.NOTI_TITLE.likeIgnoreCase("%${it.trim()}%")
+                .or(CCO_NOTI.NOTI_CONT.likeIgnoreCase("%${it.trim()}%"))
         }
 
-        val content: List<Notification> = statement.fetch()
-            .all()
-            .map { row -> toNotification(row) }
-            .asFlow()
-            .toList()
+        param.notiTypeCd?.takeIf { it.isNotBlank() }?.let { conds += CCO_NOTI.NOTI_TYPE_CD.eq(it) }
+        param.putupYn?.let { conds += CCO_NOTI.PUTUP_YN.eq(it) }
+        param.popNotiYn?.let { conds += CCO_NOTI.POP_NOTI_YN.eq(it) }
+        param.useYn?.let { conds += CCO_NOTI.USE_YN.eq(it) }
+        param.startDate?.let { from -> conds += CCO_NOTI.TOP_PUTUP_START_DT.ge(from).or(CCO_NOTI.TOP_PUTUP_START_DT.isNull) }
+        param.endDate?.let { to -> conds += CCO_NOTI.TOP_PUTUP_END_DT.le(to).or(CCO_NOTI.TOP_PUTUP_END_DT.isNull) }
 
-        return PageImpl(content, pageable, total)
-    }
-
-    override suspend fun countUnread(userId: String): Long {
-        return dslContext
-            .selectCount()
-            .from(CCO_USER_NTCN)
-            .where(CCO_USER_NTCN.READ_YN.isFalse)
-            .and(CCO_USER_NTCN.USER_ID.eq(userId))
-            .awaitFirstOrNull()
-            ?.value1()?.toLong() ?: 0L
-    }
-
-    override suspend fun markAsRead(userNtcnId: Long, userId: String): Notification? {
-        val notification = notificationDataRepository.findById(userNtcnId)?.takeIf { it.userId == userId }
-        notification?.read()
-        return notification?.let { notificationDataRepository.save(it) }
-    }
-
-    override suspend fun markAllAsRead(userId: String): Unit {
-        dslContext.update(CCO_USER_NTCN)
-            .set(CCO_USER_NTCN.READ_YN, true)
-            .where(CCO_USER_NTCN.USER_ID.eq(userId))
-            .and(CCO_USER_NTCN.READ_YN.isFalse)
-            .awaitFirstOrNull()
-        return Unit
-    }
-
-    private fun toNotification(row: Map<String, Any>): Notification {
-        return Notification(
-            userNtcnId = row["user_ntcn_id"] as Long,
-            userId = row["user_id"] as String,
-            ntcnType = row["ntcn_type"] as String,
-            ntcnTitle = row["ntcn_title"] as String,
-            ntcnCont = row["ntcn_cont"] as String,
-            ntcnLink = row["ntcn_link"] as String?,
-            readYn = row["read_yn"] as Boolean,
-            creator = row["creator"] as String,
-            createDtime = row["create_dtime"] as LocalDateTime,
-            updater = row["updater"] as String,
-            updateDtime = row["update_dtime"] as LocalDateTime,
-            useYn = row["use_yn"] as Boolean
-        )
+        return conds
     }
 }
+
