@@ -4,5 +4,5 @@ data class SysCodeSearchParam(
     val cdNm: String? = null,
     val cd: String? = null,
     val cateCd: String? = null,
-    val useYN: Boolean? = null
+    val useYn: Boolean? = null
 )
