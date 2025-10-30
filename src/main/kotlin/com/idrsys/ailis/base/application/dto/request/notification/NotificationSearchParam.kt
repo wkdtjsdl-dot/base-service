@@ -4,7 +4,7 @@ import org.springframework.format.annotation.DateTimeFormat
 import java.time.LocalDate
 
 data class NotificationSearchParam(
-    val q: String? = null,                  // 제목/내용 통합검색
+    val notiTitle: String? = null,
     val notiTypeCd: String? = null,
     val putupYn: Boolean? = null,
     val popNotiYn: Boolean? = null,
@@ -15,4 +15,5 @@ data class NotificationSearchParam(
 
     @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
     val endDate: LocalDate? = null,
+    val creator: String? = null,
 )

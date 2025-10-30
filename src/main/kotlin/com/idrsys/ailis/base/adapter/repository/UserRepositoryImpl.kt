@@ -11,12 +11,10 @@ import com.idrsys.ailis.base.generated.jooq.tables.CcoUser.CCO_USER
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.reactive.asFlow
 import kotlinx.coroutines.reactive.awaitSingle
+import kotlinx.coroutines.reactor.awaitSingleOrNull
 import org.jooq.Condition
 import org.jooq.DSLContext
 import org.jooq.Query
-import org.jooq.impl.DSL
-import org.jooq.impl.DSL.jsonObject
-import org.jooq.impl.DSL.key
 import org.springframework.data.domain.Pageable
 import org.springframework.data.repository.kotlin.CoroutineCrudRepository
 import org.springframework.r2dbc.core.DatabaseClient
@@ -38,6 +36,31 @@ class UserRepositoryImpl(
 
     override suspend fun findById(userId: String): User? {
         return userDataRepository.findById(userId)
+    }
+
+    override suspend fun findUserWithDeptById(userId: String): Pair<User, Department?>? {
+        val query = dslContext
+            .select(
+                CCO_USER.asterisk(),
+                CCO_DEPT.asterisk()
+            )
+            .from(CCO_USER)
+            .leftJoin(CCO_DEPT).on(CCO_USER.DEPT_CD.eq(CCO_DEPT.DEPT_CD))
+            .where(CCO_USER.USER_ID.eq(userId))
+
+        var sql = databaseClient.sql(query.sql)
+        query.bindValues.forEachIndexed { i, v -> sql = sql.bind(i, v) }
+
+        return sql
+            .map { row, _ ->
+                val user = row.toUser()
+                val deptCd = row.get(CCO_DEPT.DEPT_CD.name, CCO_DEPT.DEPT_CD.dataType.type)
+                val dept = if (deptCd != null) row.toDepartment() else null
+                user to dept
+            }
+            .one()
+            .awaitSingleOrNull()
+
     }
 
     override suspend fun existsById(userId: String): Boolean {
@@ -129,4 +152,3 @@ class UserRepositoryImpl(
         return conds
     }
 }
-

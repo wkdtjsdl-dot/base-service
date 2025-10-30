@@ -27,12 +27,14 @@ data class UserRegisterCommand(
     val offcExtnTelNo: String? = null,
     val emplDivCd: String,
     val userStat: UserStatEnum,
-    val pswd: String,
+    val pswd: String? = "test1234",
     val ecnyDt: LocalDate,
     val lcnyDt: LocalDate? = null,
     val basicRoleCd: String,
     val addRoleLst: String? = null,
-    val remark: String? = null
+    val remark: String? = null,
+    val loginPossYn: Boolean,
+    val useYn: Boolean? = true
 )
 data class UserUpdateCommand(
     val userNm: String,
@@ -50,7 +52,6 @@ data class UserUpdateCommand(
     val offcExtnTelNo: String?,
     val emplDivCd: String,
     val userStat: UserStatEnum,
-    val pswd: String,
     val ecnyDt: LocalDate,
     val lcnyDt: LocalDate?,
     val basicRoleCd: String,

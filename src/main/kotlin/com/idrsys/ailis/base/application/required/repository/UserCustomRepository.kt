@@ -12,6 +12,8 @@ interface UserCustomRepository {
 
     suspend fun findById(userId: String): User?
 
+    suspend fun findUserWithDeptById(userId: String): Pair<User, Department?>?
+
     suspend fun existsById(userId: String): Boolean
 
     suspend fun countUsers(searchParam: UserSearchParam): Long
@@ -20,4 +22,3 @@ interface UserCustomRepository {
 
     fun findUsersWithDept(searchParam: UserSearchParam, pageable: Pageable): Flow<Pair<User, Department?>>
 }
-

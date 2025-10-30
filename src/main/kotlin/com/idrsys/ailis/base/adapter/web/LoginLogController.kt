@@ -1,17 +1,14 @@
 package com.idrsys.ailis.base.adapter.web
 
-import com.idrsys.ailis.base.application.dto.request.userlog.LoginLogCommand
 import com.idrsys.ailis.base.application.dto.request.userlog.LoginLogSearchParam
 import com.idrsys.ailis.base.application.dto.response.LoginLogResponse
 import com.idrsys.ailis.base.application.usecase.LoginLogUseCase
-import com.idrsys.ailis.base.domain.model.LoginLog
 import io.swagger.v3.oas.annotations.Operation
 import io.swagger.v3.oas.annotations.tags.Tag
 import org.springdoc.core.annotations.ParameterObject
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.data.web.PageableDefault
-import org.springframework.http.HttpStatus
 import org.springframework.web.bind.annotation.*
 
 @RestController
@@ -28,15 +25,6 @@ class LoginLogController(
         @PageableDefault(page = 0, size = 15) pageable: Pageable
     ): Page<LoginLogResponse> {
         return loginLogUseCase.searchLoginLogs(param, pageable)
-    }
-
-    @PostMapping("/inner/users/login-succ")
-    @ResponseStatus(HttpStatus.CREATED)
-    @Operation(summary = "registerLoginLog", description = "접속로그 등록")
-    suspend fun registerLoginLog(
-        @RequestBody command: LoginLogCommand,
-    ): LoginLog {
-        return loginLogUseCase.registerLoginLog(command)
     }
 
     @GetMapping("/login-logs/users/{userId}")
