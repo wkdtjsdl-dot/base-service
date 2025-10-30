@@ -25,8 +25,8 @@ class ActionLogService(
         val newActionLog = ActionLog(
             menuId = null,
             programId = null,
-            programPath = command.requestUrl,
-            apiUrl = command.pageUrl,
+            programPath = command.pageUrl,
+            apiUrl = command.requestUrl,
             apiMethod = command.apiMethod,
             reqParam = command.reqParam,
             accessIpAddr = command.accessIpAddr,
