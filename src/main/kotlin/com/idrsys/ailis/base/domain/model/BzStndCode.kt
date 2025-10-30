@@ -1,6 +1,5 @@
 package com.idrsys.ailis.base.domain.model
 
-import com.fasterxml.jackson.databind.JsonNode
 import com.idrsys.ailis.base.application.dto.request.bzstnd.BzStndCodeUpdateCommand
 import org.springframework.data.annotation.Id
 import org.springframework.data.annotation.Transient
@@ -78,7 +77,7 @@ class BzStndCode(
         this.cateNm = command.cateNm
         this.bzDivCd = command.bzDivCd
         this.cateDesc = command.cateDesc
-//        this.confVal = command.confVal
+        this.confVal = command.confVal
         this.updater = updater
         this.updateDtime = LocalDateTime.now()
     }

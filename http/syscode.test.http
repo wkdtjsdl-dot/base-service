@@ -23,8 +23,14 @@ GET {{api-service}}/api/base/system-codes
 Content-Type: application/json
 Cookie: accessToken={{accessToken}}; refreshToken={{refreshToken}}
 
+### 시스템 코드 목록 조회 (기본)
+GET {{api-service}}/api/base/system-codes/by-cates?cateCds=AU
+Content-Type: application/json
+Cookie: accessToken={{accessToken}}; refreshToken={{refreshToken}}
+
+
 ### 시스템 분류 코드 목록 조회 (페이징)
-GET {{api-service}}/api/base/system-codes?cateCd=RO&page=1&size=5
+GET {{api-service}}/api/base/system-codes?cateCd=CSMT&page=0&size=10
 Content-Type: application/json
 Cookie: accessToken={{accessToken}}; refreshToken={{refreshToken}}
 
