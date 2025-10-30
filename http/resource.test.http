@@ -30,6 +30,52 @@ Content-Type: application/json
 Accept: application/json
 Cookie: accessToken={{accessToken}}; refreshToken={{refreshToken}}
 
+### Resource 권한 목록 조회(q)
+GET {{api-service}}/api/base/resources?q=account
+Content-Type: application/json
+Accept: application/json
+Cookie: accessToken={{accessToken}}; refreshToken={{refreshToken}}
+
+### Resource 권한 목록 조회(path)
+GET {{api-service}}/api/base/resources?path=account
+Content-Type: application/json
+Accept: application/json
+Cookie: accessToken={{accessToken}}; refreshToken={{refreshToken}}
+
+### Resource 권한 목록 조회(resourceNm)
+GET {{api-service}}/api/base/resources?resourceNm=사용자
+Content-Type: application/json
+Accept: application/json
+Cookie: accessToken={{accessToken}}; refreshToken={{refreshToken}}
+
+### Resource 권한 목록 조회(authCd)
+GET {{api-service}}/api/base/resources?authCd=AU_SY
+Content-Type: application/json
+Accept: application/json
+Cookie: accessToken={{accessToken}}; refreshToken={{refreshToken}}
+
+### Resource 권한 조회
+GET {{api-service}}/api/base/resources/1
+Content-Type: application/json
+Accept: application/json
+Cookie: accessToken={{accessToken}}; refreshToken={{refreshToken}}
+
+### Resource 권한 수정
+PUT {{api-service}}/api/base/resources/1
+Content-Type: application/json
+Accept: application/json
+Cookie: accessToken={{accessToken}}; refreshToken={{refreshToken}}
+
+{
+  "resourceNm": "API 최상위 PATH",
+  "resourceTypeCd": "API",
+  "path": "/api/**",
+  "depth": 1,
+  "method": "GET",
+  "authCd": "NOBODY_ACSS",
+  "useYn": true
+}
+
 ### Resource 권한 목록 조회
 GET {{api-service}}/api/base/resources/search?resourceNm=이메일
 Content-Type: application/json

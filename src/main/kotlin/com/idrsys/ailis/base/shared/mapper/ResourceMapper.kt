@@ -1,6 +1,8 @@
 package com.idrsys.ailis.base.shared.mapper
 
 import com.idrsys.ailis.base.application.dto.request.ResourceCreateCommand
+import com.idrsys.ailis.base.application.dto.request.ResourceUpdateCommand
+import com.idrsys.ailis.base.application.dto.response.ResourceResponse
 import com.idrsys.ailis.base.domain.model.Resource
 import org.mapstruct.Mapper
 import org.mapstruct.Mapping
@@ -17,4 +19,5 @@ interface ResourceMapper {
         Mapping(target = "updateDtime", source = "crDtime")
     )
     fun toDomain(command: ResourceCreateCommand, creator: String, crDtime: LocalDateTime): Resource
+    fun toResponse(model: Resource): ResourceResponse
 }
