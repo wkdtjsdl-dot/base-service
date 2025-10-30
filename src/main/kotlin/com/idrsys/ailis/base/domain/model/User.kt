@@ -222,11 +222,6 @@ class User(
         this.loginPossYn = command.loginPossYn
         this.useYn = command.useYn
     }
-    fun changePassword(encoded: String, now: LocalDateTime) {
-        this.pswd = encoded
-        this.pswdChngDtime = now
-        this.pswdIntlYn = false
-    }
     fun resetPassword(encoded: String, now: LocalDateTime) {
         this.pswd = encoded
         this.pswdChngDtime = now

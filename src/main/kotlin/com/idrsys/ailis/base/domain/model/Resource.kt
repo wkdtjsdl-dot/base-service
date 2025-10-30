@@ -1,5 +1,6 @@
 package com.idrsys.ailis.base.domain.model
 
+import com.idrsys.ailis.base.application.dto.request.ResourceUpdateCommand
 import org.springframework.data.annotation.Id
 import org.springframework.data.relational.core.mapping.Column
 import org.springframework.data.relational.core.mapping.Table
@@ -77,5 +78,21 @@ class Resource(
         this.useYn = false
         this.updater = updater
         this.updateDtime = LocalDateTime.now()
+    }
+
+    fun update(command: ResourceUpdateCommand) {
+        this.resourceNm = command.resourceNm
+        this.resourceTypeCd = command.resourceTypeCd
+        this.path = command.path
+        this.depth = command.depth
+        this.selector = command.selector
+        this.method = command.method
+        this.authCd = command.authCd
+        this.useYn = command.useYn
+    }
+
+    fun auditUpdate(updater: String, now: LocalDateTime) {
+        this.updater = updater
+        this.updateDtime = now
     }
 }
