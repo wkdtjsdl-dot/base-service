@@ -41,15 +41,8 @@ class SysCodeRepositoryImpl(
 
 
     override suspend fun findBySearchParam(param: SysCodeSearchParam, pageable: Pageable): Page<SysCode> {
-        val condition = listOfNotNull(
-            param.cd?.takeIf { it.isNotBlank() }?.let { CSY_SYSTEM_CODE.CD.likeIgnoreCase("%$it%") },
-            param.cdNm?.takeIf { it.isNotBlank() }?.let { CSY_SYSTEM_CODE.CD_NM .likeIgnoreCase("%$it%") },
-            param.cateCd?.takeIf { it.isNotBlank() }?.let { CSY_SYSTEM_CODE.CATE_CD.likeIgnoreCase("%$it%") },
-            param.useYN?.let { CSY_SYSTEM_CODE.USE_YN.eq(true) }
-        )
-
+        val condition = buildCondition(param)
         val totalElements = countSysCodeWhere(param)
-
         val query = dslContext.selectFrom(CSY_SYSTEM_CODE)
             .where(condition)
             .orderBy(CSY_SYSTEM_CODE.CREATE_DTIME.desc())
@@ -103,7 +96,6 @@ class SysCodeRepositoryImpl(
             .from(CSY_SYSTEM_CODE)
 
         val bindQuery = databaseClient.sql(countQuery.sql)
-            .bind("useYn", true)
 
         return bindQuery
             .fetch()
@@ -118,19 +110,10 @@ class SysCodeRepositoryImpl(
             .where(buildCondition(searchParam))
 
         var bindQuery = databaseClient.sql(countQuery.sql)
-            .bind("useYn", true)
-
-        searchParam.cd?.let { cd ->
-            bindQuery = bindQuery.bind("cd", cd)
-        }
-
-        searchParam.cdNm?.let { cateNm ->
-            bindQuery = bindQuery.bind("cateNm", "%$cateNm%")
-        }
-
-        searchParam.cateCd?.let { cateCd ->
-            bindQuery = bindQuery.bind("cateCd", cateCd)
-        }
+        searchParam.cd?.let { cd -> bindQuery = bindQuery.bind("cd", cd) }
+        searchParam.cdNm?.let { cateNm -> bindQuery = bindQuery.bind("cateNm", "%$cateNm%") }
+        searchParam.cateCd?.let { cateCd -> bindQuery = bindQuery.bind("cateCd", cateCd) }
+        searchParam.useYn?.let { useYnValue -> bindQuery = bindQuery.bind("useYn", useYnValue) }
 
         return bindQuery
             .fetch()
@@ -139,20 +122,19 @@ class SysCodeRepositoryImpl(
     }
 
     private fun buildCondition(searchParam: SysCodeSearchParam): Condition {
-        var conditions = CSY_SYSTEM_CODE.USE_YN.eq(DSL.param("useYn", true))
+        var conditions: Condition = DSL.trueCondition()
 
         searchParam.cd?.let { cd ->
-            conditions =
-                conditions.and(CSY_SYSTEM_CODE.CD.like(DSL.param("cdNm", cd)))
+            conditions = conditions.and(CSY_SYSTEM_CODE.CD.like(DSL.param("cdNm", cd)))
         }
-
         searchParam.cdNm?.let { cdNm ->
-            conditions =
-                conditions.and(CSY_SYSTEM_CODE.CD_NM.like(DSL.param("cdNm", "%$cdNm%")))
+            conditions = conditions.and(CSY_SYSTEM_CODE.CD_NM.like(DSL.param("cdNm", "%$cdNm%")))
         }
-
         searchParam.cateCd?.let { cateCd ->
             conditions = conditions.and(CSY_SYSTEM_CODE.CATE_CD.eq(DSL.param("cateCd", cateCd)))
+        }
+        searchParam.useYn?.let { useYnValue ->
+            conditions = conditions.and(CSY_SYSTEM_CODE.USE_YN.eq(DSL.param("useYn", useYnValue)))
         }
 
         return conditions
@@ -162,7 +144,6 @@ class SysCodeRepositoryImpl(
         if (cateCds.isEmpty()) return emptyList()
 
         val condition = CSY_SYSTEM_CODE.CATE_CD.`in`(cateCds)
-            .and(CSY_SYSTEM_CODE.USE_YN.eq(true))
 
         val query = dslContext.selectFrom(CSY_SYSTEM_CODE)
             .where(condition)

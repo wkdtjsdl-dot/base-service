@@ -1,14 +1,21 @@
 package com.idrsys.ailis.base.infrastructure.config
 
+import com.fasterxml.jackson.core.type.TypeReference
+import com.fasterxml.jackson.databind.ObjectMapper
+import com.idrsys.ailis.base.domain.model.BzStndConfType
 import com.idrsys.common.kor2dbc.config.EnableCommOnMstSlvDataSource
 import com.idrsys.common.kor2dbc.datasource.CustomDatabaseProperties
 import com.idrsys.common.kor2dbc.datasource.DatabaseProperties
 import com.idrsys.common.kor2dbc.generator.UuidIdGeneratorCallback
+import io.r2dbc.postgresql.codec.Json
 import com.idrsys.reactive.excel.EnableReactiveExcel
 import org.apache.poi.ss.formula.functions.T
 import org.springframework.boot.context.properties.ConfigurationProperties
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
+import org.springframework.core.convert.converter.Converter
+import org.springframework.data.convert.ReadingConverter
+import org.springframework.data.convert.WritingConverter
 import org.springframework.data.r2dbc.mapping.event.BeforeSaveCallback
 import org.springframework.data.r2dbc.repository.config.EnableR2dbcRepositories
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder
@@ -60,4 +67,38 @@ class BaseConfig {
 
     @Bean
     fun beforeSaveCallback(): BeforeSaveCallback<T> = UuidIdGeneratorCallback()
+
+    @Bean
+    fun pgJsonToListBzStndConfTypeConverter(om: ObjectMapper): Converter<Json, List<BzStndConfType>> =
+        PgJsonToListBzStndConfTypeConverter(om)
+
+    @Bean
+    fun listBzStndConfTypeToPgJsonConverter(om: ObjectMapper): Converter<List<BzStndConfType>, Json> =
+        ListBzStndConfTypeToPgJsonConverter(om)
+
+    /**
+     * PostgreSQL JSONB → 객체 변환
+     *
+     * TypeReference를 사용하여 List<T>, Map<K,V> 같은 복잡한 제네릭 타입 지원
+     */
+    @ReadingConverter
+    class PgJsonToListBzStndConfTypeConverter(
+        private val objectMapper: ObjectMapper
+    ) : Converter<Json, List<BzStndConfType>> {
+        override fun convert(source: Json): List<BzStndConfType>? =
+            if (source != null) objectMapper.readValue(source.asString(), object : TypeReference<List<BzStndConfType>>() {}) else null
+    }
+
+    /**
+     * 객체 → PostgreSQL JSONB 변환
+     *
+     * 모든 타입의 객체를 JSON 문자열로 직렬화
+     */
+    @WritingConverter
+    class ListBzStndConfTypeToPgJsonConverter(
+        private val objectMapper: ObjectMapper
+    ) : Converter<List<BzStndConfType>, Json> {
+        override fun convert(source: List<BzStndConfType>): Json? =
+            if (source != null) Json.of(objectMapper.writeValueAsString(source)) else null
+    }
 }
