@@ -29,6 +29,14 @@ class UserService(
     private val userMapper: UserMapper,
     private val departmentMapper: DepartmentMapper
 ) : UserUseCase {
+    override suspend fun getUser(id: String): UserResponse {
+        val (user, dept) = userRepository.findUserWithDeptById(id)
+            ?: throw NotFoundException("사용자를 찾을 수 없습니다: $id")
+
+        val deptResponse = dept?.let(departmentMapper::toDetailResponse)
+        return userMapper.toResponse(user).copy(dept = deptResponse)
+    }
+
     override fun getUsersWithDept(searchParam: UserSearchParam): Flow<UserResponse> {
         return userRepository.findUsersWithDept(searchParam, Pageable.unpaged())
             .map { (user, dept) ->
@@ -41,10 +49,13 @@ class UserService(
         val total = userRepository.countUsers(searchParam)
         if (total == 0L) return PageImpl(emptyList(), pageable, 0)
 
-        val users = userRepository.findUsers(searchParam, pageable).toList()
-        val responses = users.map(userMapper::toResponse)
+        val users = userRepository.findUsersWithDept(searchParam, pageable)
+            .map { (user, dept) ->
+                val deptResponse = dept?.let(departmentMapper::toDetailResponse)
+                userMapper.toResponse(user).copy(dept = deptResponse)
+            }.toList()
 
-        return PageImpl(responses, pageable, total)
+        return PageImpl(users, pageable, total)
     }
 
     @Transactional(readOnly = false)
@@ -54,9 +65,7 @@ class UserService(
         }
         val now = LocalDateTime.now()
         val encoded = passwordEncoder.encode(command.pswd)
-
         val newUser = userMapper.toDomain(command, creator, now, encoded).apply { setNew() }
-
         val regiUser = userRepository.save(newUser)
 
         return userMapper.toResponse(regiUser)
@@ -69,7 +78,6 @@ class UserService(
 
         val now = LocalDateTime.now()
         user.update(command)
-        user.changePassword(passwordEncoder.encode(command.pswd), now)
         user.auditUpdate(updater, now)
 
         val updateUser = userRepository.save(user)
@@ -103,4 +111,3 @@ class UserService(
             userRepository.save(this)
         } ?: throw IllegalArgumentException("존재하지 않는 사용자 ID입니다: $adminId")
 }
-

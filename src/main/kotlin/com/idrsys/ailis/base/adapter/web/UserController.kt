@@ -24,6 +24,13 @@ import org.springframework.web.bind.annotation.*
 class UserController(
     private val userUseCase: UserUseCase
 ) {
+    @GetMapping("/{userId}")
+    @Operation(summary = "user", description = "사용자 조회")
+    suspend fun getUser(
+        @PathVariable userId: String,
+    ): UserResponse {
+        return userUseCase.getUser(userId)
+    }
 
     @GetMapping
     @Operation(summary = "userPage", description = "사용자 목록 조회")
