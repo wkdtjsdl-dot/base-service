@@ -9,10 +9,14 @@ import com.idrsys.ailis.base.domain.model.LoginLog
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
+import org.springframework.transaction.annotation.Transactional
+import java.time.LocalDateTime
 
 @Service
+@Transactional(readOnly = true)
 class LoginLogService(
-    private val loginLogRepository: LoginLogCustomRepository
+    private val loginLogRepository: LoginLogCustomRepository,
+    private val userService: UserService
 ) : LoginLogUseCase {
 
     override suspend fun searchLoginLogs(searchParam: LoginLogSearchParam, pageable: Pageable): Page<LoginLogResponse> {
@@ -23,22 +27,24 @@ class LoginLogService(
         return loginLogRepository.findAllByUserId(userId, searchParam, pageable)
     }
 
+    @Transactional(readOnly = false)
     override suspend fun registerLoginLog(command: LoginLogCommand): LoginLog {
-        val newLoginLog = LoginLog(
-            userId = command.reqUser,
-            deptNm = null,
-            userNm = null,
-            accessIpAddr = command.accessIpAddr,
-            macAddr = null,
-            loginDtime = command.timestamp,
-            logoutDtime = null,
-            creator = command.reqUser,
-            createDtime = command.timestamp,
-            updater = command.reqUser,
-            updateDtime = command.timestamp
-        ).apply { setAsNew() }
-
-        return loginLogRepository.save(newLoginLog)
+        return loginLogRepository.save(
+            LoginLog(
+                userId = command.adminId,
+                deptNm = null,
+                userNm = null,
+                accessIpAddr = command.accessIp,
+                macAddr = null,
+                loginDtime = command.loginDtime,
+                logoutDtime = null,
+                creator = command.adminId,
+                createDtime = LocalDateTime.now(),
+                updater = command.adminId,
+                updateDtime = LocalDateTime.now()
+            )
+        ).apply {
+            userService.clearLoginFailNum(command.adminId)
+        }
     }
-
 }

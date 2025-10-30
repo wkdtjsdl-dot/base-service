@@ -8,7 +8,7 @@ Accept: application/json
   "passwd": "test1234"
 }
 
-> {% 
+> {%
     client.global.set("accessToken", response.headers.valuesOf("Set-Cookie")
         .find(function(cookie) { return (cookie.split(";")[0].split("=")[0] === "accessToken"); } ).split(";")[0].split("=")[1]
     );
@@ -24,17 +24,14 @@ Content-Type: application/json
 Cookie: accessToken={{accessToken}}; refreshToken={{refreshToken}}
 
 ### 접속로그 등록
-POST {{base-service}}/api/inner/users/login-succ
+POST {{base-service}}/api/inner/admin/login-succ
 Content-Type: application/json
 Cookie: accessToken={{accessToken}}; refreshToken={{refreshToken}}
 
 {
-  "userId": "TEST004",
-  "deptNm": "동길동",
-  "userNm": "테스트유저",
-  "macAddr": "00:00:00:00:00:00",
-  "loginDtime": "2025-10-22T10:00:00",
-  "logoutDtime": "2025-10-22T10:30:00"
+  "adminId": "TEST004",
+  "accessIp": "127.0.0.1",
+  "loginDtime": "2025-10-22T10:00:00"
 }
 
 ### 접속로그 사용자별 목록 조회 (특정 사용자)

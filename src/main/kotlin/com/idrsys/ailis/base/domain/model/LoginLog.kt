@@ -8,10 +8,10 @@ import org.springframework.data.relational.core.mapping.Table
 import java.time.LocalDateTime
 
 @Table("base_scm.csy_login_log")
-class LoginLog(
+data class LoginLog(
     @Id
     @Column("login_log_id")
-    var loginLogId: Long? = null,
+    val loginLogId: Long? = null,
 
     @Column("user_id")
     val userId: String,
@@ -45,17 +45,4 @@ class LoginLog(
 
     @Column("update_dtime")
     val updateDtime: LocalDateTime
-
-) : Persistable<Long> {
-
-    @Transient
-    private var _isNew: Boolean = false
-
-    fun setAsNew() {
-        this._isNew = true
-    }
-
-    override fun getId(): Long? = loginLogId
-
-    override fun isNew(): Boolean = _isNew
-}
+)

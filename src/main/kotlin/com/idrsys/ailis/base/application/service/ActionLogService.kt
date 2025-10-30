@@ -35,7 +35,7 @@ class ActionLogService(
             downFileNm = null,
             creator = command.reqUser,
             createDtime = command.timestamp
-        ).apply { setAsNew() }
+        )
 
         return actionLogRepository.save(newActionLog)
     }

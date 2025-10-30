@@ -2,13 +2,6 @@ package com.idrsys.ailis.base.application.dto.request.user
 
 import com.idrsys.ailis.base.domain.enums.UserStatEnum
 import java.time.LocalDate
-import java.time.LocalDateTime
-
-data class AdminLoginLogCommand(
-    val adminId: String,
-    val accessIp: String,
-    val loginDtm: LocalDateTime
-)
 
 data class UserRegisterCommand(
     val userId: String,

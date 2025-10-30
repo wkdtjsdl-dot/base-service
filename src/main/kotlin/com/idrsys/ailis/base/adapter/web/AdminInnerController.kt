@@ -1,12 +1,11 @@
 package com.idrsys.ailis.base.adapter.web
 
-import com.idrsys.ailis.base.application.dto.request.user.AdminLoginLogCommand
+import com.idrsys.ailis.base.application.dto.request.userlog.LoginLogCommand
 import com.idrsys.ailis.base.application.dto.response.AdminInfoResponse
 import com.idrsys.ailis.base.application.dto.response.UserDetailsResponse
-import com.idrsys.ailis.base.application.usecase.AdminLoginLogUseCase
 import com.idrsys.ailis.base.application.usecase.AdminQueryUseCase
+import com.idrsys.ailis.base.application.usecase.LoginLogUseCase
 import com.idrsys.ailis.base.application.usecase.UserUseCase
-import com.idrsys.ailis.base.domain.model.LoginLog
 import io.swagger.v3.oas.annotations.Operation
 import io.swagger.v3.oas.annotations.tags.Tag
 import org.springframework.http.HttpStatus
@@ -16,7 +15,7 @@ import org.springframework.web.bind.annotation.*
 @RequestMapping("/api/inner/admin")
 @Tag(name = "AdminInnerController", description = "관리자 내부 Controller")
 class AdminInnerController(
-    private val adminLoginLogUseCase: AdminLoginLogUseCase,
+    private val loginLogUseCase: LoginLogUseCase,
     private val adminQueryUseCase: AdminQueryUseCase,
     private val userUseCase: UserUseCase
 ) {
@@ -24,9 +23,8 @@ class AdminInnerController(
     @PostMapping("/login-succ")
     @ResponseStatus(HttpStatus.OK)
     @Operation(summary = "insertLoginLog", description = "관리자 로그인 로그 저장")
-    suspend fun insertLoginLog(@RequestBody loginLog: AdminLoginLogCommand) {
-        adminLoginLogUseCase.saveAdminLoginLog(loginLog)
-        userUseCase.clearLoginFailNum(loginLog.adminId)
+    suspend fun insertLoginLog(@RequestBody loginLog: LoginLogCommand) {
+        loginLogUseCase.registerLoginLog(loginLog)
     }
 
     @PutMapping("/pwdwrong/{adminId}/increment")
