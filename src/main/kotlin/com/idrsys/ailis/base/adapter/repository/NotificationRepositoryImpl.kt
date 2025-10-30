@@ -11,10 +11,13 @@ import kotlinx.coroutines.reactive.awaitSingle
 import org.jooq.Condition
 import org.jooq.DSLContext
 import org.jooq.Query
+import org.jooq.impl.DSL
 import org.springframework.data.domain.Pageable
 import org.springframework.data.repository.kotlin.CoroutineCrudRepository
 import org.springframework.r2dbc.core.DatabaseClient
 import org.springframework.stereotype.Repository
+import java.time.LocalDate
+import java.time.LocalDateTime
 
 @Repository
 interface NotificationDataRepository : CoroutineCrudRepository<Notification, Long>
@@ -70,22 +73,34 @@ class NotificationRepositoryImpl(
         if(pageable.isUnpaged) return q
         else return q.limit(pageable.pageSize).offset(pageable.offset)
     }
-
+        /* ModifyByWJS 20251028 , Front의 검색조건은 등록일, 하지만 백엔드 where은 putupDT여서 변경 */
     private fun buildConditions(param: NotificationSearchParam): List<Condition> {
         val conds = mutableListOf<Condition>()
-
-        // 통합검색: 제목/내용
-        param.q?.takeIf { it.isNotBlank() }?.let {
-            conds += CCO_NOTI.NOTI_TITLE.likeIgnoreCase("%${it.trim()}%")
-                .or(CCO_NOTI.NOTI_CONT.likeIgnoreCase("%${it.trim()}%"))
-        }
 
         param.notiTypeCd?.takeIf { it.isNotBlank() }?.let { conds += CCO_NOTI.NOTI_TYPE_CD.eq(it) }
         param.putupYn?.let { conds += CCO_NOTI.PUTUP_YN.eq(it) }
         param.popNotiYn?.let { conds += CCO_NOTI.POP_NOTI_YN.eq(it) }
+        param.creator?.takeIf { it.isNotBlank() }?.let { conds += CCO_NOTI.CREATOR.eq(it) }
         param.useYn?.let { conds += CCO_NOTI.USE_YN.eq(it) }
-        param.startDate?.let { from -> conds += CCO_NOTI.TOP_PUTUP_START_DT.ge(from).or(CCO_NOTI.TOP_PUTUP_START_DT.isNull) }
-        param.endDate?.let { to -> conds += CCO_NOTI.TOP_PUTUP_END_DT.le(to).or(CCO_NOTI.TOP_PUTUP_END_DT.isNull) }
+        param.notiTitle?.takeIf { it.isNotBlank() }?.let { conds += CCO_NOTI.NOTI_TITLE.containsIgnoreCase(it) }
+
+        val fromLdt: LocalDateTime? = when (val s = param.startDate) {
+            is LocalDate -> s.atStartOfDay()
+            else -> null
+        }
+        val toLdtExclusive: LocalDateTime? = when (val e = param.endDate) {
+            is LocalDate -> e.plusDays(1).atStartOfDay()
+            else -> null
+        }
+
+        fromLdt?.let { conds += CCO_NOTI.CREATE_DTIME.ge(it) }
+        toLdtExclusive?.let { end ->
+            conds += CCO_NOTI.CREATE_DTIME.lt(end)
+        }
+
+        if (fromLdt != null && toLdtExclusive != null && fromLdt >= toLdtExclusive) {
+            conds += DSL.falseCondition()
+        }
 
         return conds
     }

@@ -3,11 +3,11 @@ package com.idrsys.ailis.base.application.dto.request.userlog
 import java.time.LocalDateTime
 
 data class LoginLogCommand(
-    val userId: String,
-    val deptNm: String?,
-    val userNm: String?,
+    val pageUrl: String,
+    val requestUrl: String,
+    val apiMethod: String,
+    val reqParam: String?,
     val accessIpAddr: String?,
-    val macAddr: String?,
-    val loginDtime: LocalDateTime,
-    val logoutDtime: LocalDateTime?
+    val timestamp: LocalDateTime,
+    val reqUser: String
 )

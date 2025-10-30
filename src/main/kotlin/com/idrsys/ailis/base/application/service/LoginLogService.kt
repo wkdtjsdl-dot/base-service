@@ -9,7 +9,6 @@ import com.idrsys.ailis.base.domain.model.LoginLog
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
-import java.time.LocalDateTime
 
 @Service
 class LoginLogService(
@@ -25,20 +24,18 @@ class LoginLogService(
     }
 
     override suspend fun registerLoginLog(command: LoginLogCommand): LoginLog {
-        val now = LocalDateTime.now()
-
         val newLoginLog = LoginLog(
-            userId = command.userId,
-            deptNm = command.deptNm,
-            userNm = command.userNm,
+            userId = command.reqUser,
+            deptNm = null,
+            userNm = null,
             accessIpAddr = command.accessIpAddr,
-            macAddr = command.macAddr,
-            loginDtime = command.loginDtime,
-            logoutDtime = command.logoutDtime,
-            creator = command.userId, // command.userId를 creator로 사용
-            createDtime = now,
-            updater = command.userId, // command.userId를 updater로 사용
-            updateDtime = now
+            macAddr = null,
+            loginDtime = command.timestamp,
+            logoutDtime = null,
+            creator = command.reqUser,
+            createDtime = command.timestamp,
+            updater = command.reqUser,
+            updateDtime = command.timestamp
         ).apply { setAsNew() }
 
         return loginLogRepository.save(newLoginLog)
