@@ -208,7 +208,6 @@ Content-Type: application/json
   "offcExtnTelNo": "1234",
   "emplDivCd": "ED_RE",
   "userStat": "ES_CW",
-  "pswd": "test1234!",
   "ecnyDt": "2024-01-15",
   "lcnyDt": null,
   "basicRoleCd": "SLSO_MGMT",
