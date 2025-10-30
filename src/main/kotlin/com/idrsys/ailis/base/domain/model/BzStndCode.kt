@@ -14,7 +14,7 @@ class BzStndCode(
     cateNm: String,
     bzDivCd: String,
     cateDesc: String?,
-//    confVal: Any?,
+    confVal: List<BzStndConfType>?,
     useYn: Boolean,
     creator: String,
     createDtime: LocalDateTime,
@@ -38,8 +38,9 @@ class BzStndCode(
     var cateDesc: String? = cateDesc
         private set
 
-//    @Column("conf_val")
-//    var confVal: String? = null
+    @Column("conf_val")
+    var confVal: List<BzStndConfType>? = confVal
+        private set
 
     @Column("use_yn")
     var useYn: Boolean = useYn
@@ -76,7 +77,7 @@ class BzStndCode(
         this.cateNm = command.cateNm
         this.bzDivCd = command.bzDivCd
         this.cateDesc = command.cateDesc
-//        this.confVal = command.confVal
+        this.confVal = command.confVal
         this.updater = updater
         this.updateDtime = LocalDateTime.now()
     }
@@ -87,3 +88,13 @@ class BzStndCode(
         this.updateDtime = LocalDateTime.now()
     }
 }
+
+data class BzStndConfType(
+    val colName: String,
+    val type: String,
+    val size: Int,
+    val useYn: Boolean,
+    val requiredYn: Boolean,
+    val searchable: Boolean,
+    val orderNum: Int
+)

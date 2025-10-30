@@ -1,6 +1,5 @@
 package com.idrsys.ailis.base.application.dto.response
 
-import com.fasterxml.jackson.databind.JsonNode
 import com.idrsys.ailis.base.domain.model.BzStndConfType
 import java.time.LocalDateTime
 

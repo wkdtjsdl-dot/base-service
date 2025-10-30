@@ -19,7 +19,7 @@ Accept: application/json
 %}
 
 ### 업무 기준 코드 목록 리스트 조회 (기본)
-GET {{api-service}}/api/base/business-codes
+GET {{api-service}}/api/base/business-codes?cateNm=&useYn=false
 Content-Type: application/json
 Cookie: accessToken={{accessToken}}; refreshToken={{refreshToken}}
 
@@ -29,7 +29,7 @@ Content-Type: application/json
 Cookie: accessToken={{accessToken}}; refreshToken={{refreshToken}}
 
 {
-  "cateCd": "TEST7",
+  "cateCd": "TEST8",
   "cateNm": "업무 기준 코드 테스트",
   "bzDivCd": "test01",
   "cateDesc": "테스트용 업무 기준 코드 설명",
