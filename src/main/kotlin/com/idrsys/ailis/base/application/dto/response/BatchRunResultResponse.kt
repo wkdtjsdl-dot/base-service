@@ -5,6 +5,8 @@ import java.time.LocalDateTime
 data class BatchRunResultResponse (
     val batchJobRunId: Long,
     val batchJobId: Long,
+    val jobName: String? = null,
+    val bzDivCd: String? = null,
     val batchStatCd: String,
     val startDtime: LocalDateTime?,
     val endDtime: LocalDateTime?,

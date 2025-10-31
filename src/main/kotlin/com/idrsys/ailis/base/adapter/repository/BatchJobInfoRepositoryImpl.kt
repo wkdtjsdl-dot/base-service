@@ -2,9 +2,9 @@ package com.idrsys.ailis.base.adapter.repository
 
 import com.idrsys.ailis.base.application.dto.request.batchjob.BatchJobInfoSearchParam
 import com.idrsys.ailis.base.application.dto.request.batchjob.BatchRunResultSearchParam
+import com.idrsys.ailis.base.application.dto.response.BatchRunResultResponse
 import com.idrsys.ailis.base.application.required.repository.BatchJobInfoRepository
 import com.idrsys.ailis.base.domain.model.BatchJobInfo
-import com.idrsys.ailis.base.domain.model.BatchRunResult
 import com.idrsys.ailis.base.generated.jooq.Tables.CSY_BATCH_JOB_INFO
 import com.idrsys.ailis.base.generated.jooq.Tables.CSY_BATCH_RUN_RSLT
 import kotlinx.coroutines.flow.Flow
@@ -41,34 +41,46 @@ class BatchJobInfoRepositoryImpl(
 
     override suspend fun existsById(batchJobId: Long): Boolean = batchJobInfoDataRepository.existsById(batchJobId)
 
-    override suspend fun searchBatchRunResultsPaged(param: BatchRunResultSearchParam, pageable: Pageable): Page<BatchRunResult> {
+    override suspend fun searchBatchRunResultsPaged(param: BatchRunResultSearchParam, pageable: Pageable): Page<BatchRunResultResponse> {
         val condition = buildBatchRunResultCondition(param)
 
-        val totalElement = countBatchRunResults(param)
+        val selectFields = listOf(
+            CSY_BATCH_RUN_RSLT.BATCH_JOB_RUN_ID,
+            CSY_BATCH_RUN_RSLT.BATCH_JOB_ID,
+            CSY_BATCH_JOB_INFO.BATCH_JOB_NM.`as`("jobName"), // Alias for jobName
+            CSY_BATCH_JOB_INFO.BZ_DIV_CD,
+            CSY_BATCH_RUN_RSLT.BATCH_STAT_CD,
+            CSY_BATCH_RUN_RSLT.START_DTIME,
+            CSY_BATCH_RUN_RSLT.END_DTIME,
+            CSY_BATCH_RUN_RSLT.PROC_CNT,
+            CSY_BATCH_RUN_RSLT.BATCH_RUN_RSLT,
+            CSY_BATCH_RUN_RSLT.CREATOR,
+            CSY_BATCH_RUN_RSLT.CREATE_DTIME,
+            CSY_BATCH_RUN_RSLT.UPDATER,
+            CSY_BATCH_RUN_RSLT.UPDATE_DTIME
+        )
 
-        val query = dslContext.selectFrom(CSY_BATCH_RUN_RSLT)
+        val query = dslContext.select(selectFields)
+            .from(CSY_BATCH_JOB_INFO) // Driving table
+            .innerJoin(CSY_BATCH_RUN_RSLT).on(CSY_BATCH_JOB_INFO.BATCH_JOB_ID.eq(CSY_BATCH_RUN_RSLT.BATCH_JOB_ID))
             .where(condition)
             .orderBy(CSY_BATCH_RUN_RSLT.CREATE_DTIME.desc())
-            .limit(DSL.inline(pageable.pageSize))
-            .offset(DSL.inline(pageable.offset.toInt()))
+            .limit(pageable.pageSize)
+            .offset(pageable.offset.toInt())
 
         var statement = databaseClient.sql(query.sql)
 
-        param.startDtime?.let { startDate ->
-            val startDateTime = startDate.atStartOfDay()
-            statement = statement.bind("startTime", startDateTime)
+        query.bindValues.forEachIndexed { index, value ->
+            statement = statement.bind(index, value)
         }
 
-        param.endDtime?.let { endDate ->
-            val adjustedEndDateTime = endDate.plusDays(1).atStartOfDay()
-            statement = statement.bind("endTime", adjustedEndDateTime)
-        }
-
-        val content: List<BatchRunResult> = statement.fetch()
+        val content: List<BatchRunResultResponse> = statement.fetch() // Changed type
             .all()
-            .map { row -> toBatchRunResult(row) }
+            .map { row -> toBatchRunResultResponse(row) } // Use new mapping function
             .asFlow()
             .toList()
+
+        val totalElement = countBatchRunResults(param)
 
         return PageImpl(content, pageable, totalElement)
     }
@@ -76,19 +88,14 @@ class BatchJobInfoRepositoryImpl(
     private suspend fun countBatchRunResults(searchParam: BatchRunResultSearchParam): Long {
         val countQuery = dslContext
             .selectCount()
-            .from(CSY_BATCH_RUN_RSLT)
+            .from(CSY_BATCH_JOB_INFO)
+            .innerJoin(CSY_BATCH_RUN_RSLT).on(CSY_BATCH_JOB_INFO.BATCH_JOB_ID.eq(CSY_BATCH_RUN_RSLT.BATCH_JOB_ID))
             .where(buildBatchRunResultCondition(searchParam))
 
         var bindQuery = databaseClient.sql(countQuery.sql)
 
-        searchParam.startDtime?.let { startDate ->
-            val startDateTime = startDate.atStartOfDay()
-            bindQuery = bindQuery.bind("startTime", startDateTime)
-        }
-
-        searchParam.endDtime?.let { endDate ->
-            val adjustedEndDateTime = endDate.plusDays(1).atStartOfDay()
-            bindQuery = bindQuery.bind("endTime", adjustedEndDateTime)
+        countQuery.bindValues.forEachIndexed { index, value ->
+            bindQuery = bindQuery.bind(index, value)
         }
 
         return bindQuery
@@ -103,7 +110,15 @@ class BatchJobInfoRepositoryImpl(
         searchParam.batchJobId?.let { batchJobId ->
             conditions =
                 conditions.and(CSY_BATCH_RUN_RSLT.BATCH_JOB_ID.cast(String::class.java)
-                    .like(DSL.inline("%$batchJobId%")))
+                    .like(DSL.inline("%%$batchJobId%%")))
+        }
+
+        searchParam.bzDivCd?.let { bzDivCd ->
+            conditions = conditions.and(CSY_BATCH_JOB_INFO.BZ_DIV_CD.eq(DSL.param("bzDivCd", bzDivCd)))
+        }
+
+        searchParam.picId?.let { picId ->
+            conditions = conditions.and(CSY_BATCH_JOB_INFO.PIC_ID.eq(DSL.param("picId", picId)))
         }
 
         searchParam.startDtime?.let { startDate ->
@@ -256,10 +271,12 @@ class BatchJobInfoRepositoryImpl(
         return conditions
     }
 
-    private fun toBatchRunResult(row: Map<String, Any>): BatchRunResult {
-        return BatchRunResult(
-            batchJobRunId = (row["batch_job_run_id"] as? Long),
+    private fun toBatchRunResultResponse(row: Map<String, Any>): BatchRunResultResponse {
+        return BatchRunResultResponse(
+            batchJobRunId = (row["batch_job_run_id"] as Long),
             batchJobId = (row["batch_job_id"] as Long),
+            jobName = (row["jobName"] as? String),
+            bzDivCd = (row["bz_div_cd"] as? String),
             batchStatCd = (row["batch_stat_cd"] as String),
             startDtime = (row["start_dtime"] as? LocalDateTime),
             endDtime = (row["end_dtime"] as? LocalDateTime),
