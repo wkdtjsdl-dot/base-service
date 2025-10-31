@@ -26,7 +26,6 @@ import java.time.LocalDateTime
 class BatchJobInfoService(
     private val batchJobInfoRepository: BatchJobInfoRepository,
     private val batchJobInfoMapper: BatchJobInfoMapper,
-    private val batchRunResultMapper: BatchRunResultMapper
 ) : BatchJobInfoUseCase {
     private val log = KotlinLogging.logger {}
 
@@ -44,10 +43,8 @@ class BatchJobInfoService(
     }
 
     override suspend fun searchBatchJobResultsPaged(param: BatchRunResultSearchParam, pageable: Pageable): Page<BatchRunResultResponse> {
-        val pagedResult = batchJobInfoRepository.searchBatchRunResultsPaged(param, pageable)
-        return pagedResult.map { batchRunResult ->
-            batchRunResultMapper.toResponse(batchRunResult)
-        }
+        val pagedResult: Page<BatchRunResultResponse> = batchJobInfoRepository.searchBatchRunResultsPaged(param, pageable)
+        return pagedResult // No further mapping needed here as repository now returns DTO
     }
 
     override suspend fun searchBatchJobInfos(searchParam: BatchJobInfoSearchParam): Flow<BatchJobInfoResponse> =
