@@ -7,7 +7,7 @@ import org.springframework.data.repository.kotlin.CoroutineCrudRepository
 import org.springframework.stereotype.Repository
 
 @Repository
-interface RoleDataRepository : CoroutineCrudRepository<RoleAuthMapping, String>
+interface RoleDataRepository : CoroutineCrudRepository<RoleAuthMapping, Long>
 
 @Repository
 class RoleRepositoryImpl(

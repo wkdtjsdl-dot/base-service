@@ -41,14 +41,33 @@ Content-Type: application/json
 ### 사용자 조회
 GET {{api-service}}/api/base/users/TEST001
 Content-Type: application/json
+### 관리자 Login 요청
+POST {{api-service}}/api/auth/adminLogin
+Content-Type: application/json
+Accept: application/json
+
+{
+  "adminId": "TEST001",
+  "passwd": "test1234"
+}
+
+> {%
+    client.global.set("accessToken", response.headers.valuesOf("Set-Cookie")
+        .find(function(cookie) { return (cookie.split(";")[0].split("=")[0] === "accessToken"); } ).split(";")[0].split("=")[1]
+    );
+    client.global.set("refreshToken", response.headers.valuesOf("Set-Cookie")
+        .find(cookie => cookie.split(";")[0].split("=")[0] === "refreshToken").split(";")[0].split("=")[1]
+    );
+    client.log("global 쿠키: accessToken="+client.global.get("accessToken") + "\n          refreshToken="+ client.global.get("refreshToken"));
+%}
 
 ### 사용자 등록 (기본 필수 필드만)
 POST {{api-service}}/api/base/users
 Content-Type: application/json
 
 {
-  "userId": "SUNGTY_TEST",
-  "userNm": "테스트사용자001",
+  "userId": "jkh25",
+  "userNm": "진광희",
   "deptCd": null,
   "empNo": null,
   "langTypeCd": null,
@@ -216,6 +235,6 @@ Content-Type: application/json
 }
 
 ### 사용자 비밀번호 초기화
-POST {{api-service}}/api/base/users/SUNGTY_TEST/reset-password
+POST {{api-service}}/api/base/users/jkh25/reset-password
 Content-Type: application/json
 

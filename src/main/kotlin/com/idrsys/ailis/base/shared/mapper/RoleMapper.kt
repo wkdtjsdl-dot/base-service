@@ -12,9 +12,11 @@ import java.time.LocalDateTime
 )
 interface RoleMapper {
 
+    @Mapping(target = "roleAuthMpgId", source = "roleAuthMpgId")
     @Mapping(target = "authCdList", source = "authCdLst", qualifiedByName = ["splitCsv"])
     fun toResponse(model: RoleAuthMapping): RoleResponse
 
+    @Mapping(target = "roleAuthMpgId", source = "command.roleAuthMpgId")
     @Mapping(target = "creator",     source = "creator")
     @Mapping(target = "updater",     source = "creator")
     @Mapping(target = "createDtime", source = "crDtime")
