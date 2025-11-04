@@ -47,7 +47,7 @@ class BatchJobInfoRepositoryImpl(
         val selectFields = listOf(
             CSY_BATCH_RUN_RSLT.BATCH_JOB_RUN_ID,
             CSY_BATCH_RUN_RSLT.BATCH_JOB_ID,
-            CSY_BATCH_JOB_INFO.BATCH_JOB_NM.`as`("jobName"), // Alias for jobName
+            CSY_BATCH_JOB_INFO.BATCH_JOB_NM.`as`("jobName"),
             CSY_BATCH_JOB_INFO.BZ_DIV_CD,
             CSY_BATCH_RUN_RSLT.BATCH_STAT_CD,
             CSY_BATCH_RUN_RSLT.START_DTIME,
@@ -61,7 +61,7 @@ class BatchJobInfoRepositoryImpl(
         )
 
         val query = dslContext.select(selectFields)
-            .from(CSY_BATCH_JOB_INFO) // Driving table
+            .from(CSY_BATCH_JOB_INFO)
             .innerJoin(CSY_BATCH_RUN_RSLT).on(CSY_BATCH_JOB_INFO.BATCH_JOB_ID.eq(CSY_BATCH_RUN_RSLT.BATCH_JOB_ID))
             .where(condition)
             .orderBy(CSY_BATCH_RUN_RSLT.CREATE_DTIME.desc())
@@ -74,9 +74,9 @@ class BatchJobInfoRepositoryImpl(
             statement = statement.bind(index, value)
         }
 
-        val content: List<BatchRunResultResponse> = statement.fetch() // Changed type
+        val content: List<BatchRunResultResponse> = statement.fetch()
             .all()
-            .map { row -> toBatchRunResultResponse(row) } // Use new mapping function
+            .map { row -> toBatchRunResultResponse(row) }
             .asFlow()
             .toList()
 
@@ -169,6 +169,10 @@ class BatchJobInfoRepositoryImpl(
             bindQuery = bindQuery.bind("batchTypeCd", batchTypeCd)
         }
 
+        searchParam.useYn?.let { useYn ->
+            bindQuery = bindQuery.bind("useYn", useYn)
+        }
+
         return bindQuery
             .fetch()
             .awaitSingle()
@@ -197,6 +201,10 @@ class BatchJobInfoRepositoryImpl(
 
         searchParam.batchTypeCd?.let { batchTypeCd ->
             bindQuery = bindQuery.bind("batchTypeCd", batchTypeCd)
+        }
+
+        searchParam.useYn?.let { useYn ->
+            bindQuery = bindQuery.bind("useYn", useYn)
         }
 
         if (pageable != null) {
@@ -267,6 +275,10 @@ class BatchJobInfoRepositoryImpl(
 
         searchParam.batchTypeCd?.let { batchTypeCd ->
             conditions = conditions.and(CSY_BATCH_JOB_INFO.BATCH_TYPE_CD.eq(DSL.param("batchTypeCd", batchTypeCd)))
+        }
+
+        searchParam.useYn?.let { useYn ->
+            conditions = conditions.and(CSY_BATCH_JOB_INFO.USE_YN.eq(DSL.param("useYn", useYn)))
         }
         return conditions
     }

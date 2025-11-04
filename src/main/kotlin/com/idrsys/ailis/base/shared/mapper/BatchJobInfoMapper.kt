@@ -15,7 +15,8 @@ interface BatchJobInfoMapper {
         Mapping(target = "creator", source = "creator"),
         Mapping(target = "createDtime", source = "crDtime"),
         Mapping(target = "updater", source = "creator"),
-        Mapping(target = "updateDtime", source = "crDtime")
+        Mapping(target = "updateDtime", source = "crDtime"),
+        Mapping(target = "useYn", constant = "true")
     )
     fun toDomain(command: BatchJobInfoCreateCommand, creator: String, crDtime: LocalDateTime): BatchJobInfo
 
