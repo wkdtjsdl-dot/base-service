@@ -3,6 +3,7 @@ package com.idrsys.ailis.base.application.dto.response
 import java.time.LocalDateTime
 
 data class UserMenuAuthResponse(
+    val rowId: String,
     val userId: String,
     val userNm: String,
     val deptCd: String?,

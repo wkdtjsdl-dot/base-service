@@ -6,6 +6,7 @@ import java.time.LocalDateTime
 
 fun Row.toUserMenuAuthResponse(): UserMenuAuthResponse {
     return UserMenuAuthResponse(
+        rowId = this.get("row_id", String::class.java)!!,
         userId = this.get("user_id", String::class.java)!!,
         userNm = this.get("user_nm", String::class.java)!!,
         deptCd = this.get("dept_cd", String::class.java),

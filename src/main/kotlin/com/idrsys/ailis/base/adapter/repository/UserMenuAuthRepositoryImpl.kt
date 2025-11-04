@@ -5,7 +5,7 @@ import com.idrsys.ailis.base.application.dto.request.user.UserMenuAuthSearchPara
 import com.idrsys.ailis.base.application.dto.response.UserMenuAuthResponse
 import com.idrsys.ailis.base.application.required.repository.UserMenuAuthCustomRepository
 import com.idrsys.ailis.base.generated.jooq.Tables.*
-import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.reactive.asFlow
 import kotlinx.coroutines.reactive.awaitSingle
 import org.jooq.Condition
@@ -14,6 +14,8 @@ import org.jooq.Field
 import org.jooq.impl.DSL
 import org.jooq.impl.DSL.*
 import org.jooq.impl.SQLDataType
+import org.springframework.data.domain.Page
+import org.springframework.data.domain.PageImpl
 import org.springframework.data.domain.Pageable
 import org.springframework.r2dbc.core.DatabaseClient
 import org.springframework.stereotype.Repository
@@ -126,10 +128,12 @@ class UserMenuAuthRepositoryImpl(
             .awaitSingle()
     }
 
-    override fun findUserMenuAuthorizations(
+    override suspend fun findUserMenuAuthorizations(
         searchParam: UserMenuAuthSearchParam,
         pageable: Pageable
-    ): Flow<UserMenuAuthResponse> {
+    ): Page<UserMenuAuthResponse> {
+        val total = countUserMenuAuthorizations(searchParam)
+
         val roleArray = field(
             "array_remove(array_cat(ARRAY[NULLIF({0},'')], string_to_array(coalesce(nullif({1},''),''), ',')), NULL)",
             SQLDataType.VARCHAR.getArrayDataType(),
@@ -217,8 +221,14 @@ class UserMenuAuthRepositoryImpl(
             menuNmField = RWM_MENU_NM,
             param = searchParam
         )
+        val rowId = concat(
+            UR_USER_ID, inline("|"),
+            RWM_RES_ID, inline("|"),
+            UR_ROLE_CD
+        ).`as`("row_id")
 
         val base = dsl.select(
+            rowId,
             UR_USER_ID.`as`("user_id"),
             UR_USER_NM.`as`("user_nm"),
             UR_DEPT_CD.`as`("dept_cd"),
@@ -237,10 +247,13 @@ class UserMenuAuthRepositoryImpl(
         val finalQuery = if (pageable.isUnpaged) base else base.limit(pageable.pageSize).offset(pageable.offset.toInt())
         val sqlStr = dsl.renderInlined(finalQuery)
 
-        return databaseClient.sql(sqlStr)
+        val content: List<UserMenuAuthResponse> = databaseClient.sql(sqlStr)
             .map { row, _ -> row.toUserMenuAuthResponse() }
             .all()
             .asFlow()
+            .toList()
+
+        return PageImpl(content, pageable, total)
     }
 
     private fun buildConditions(
