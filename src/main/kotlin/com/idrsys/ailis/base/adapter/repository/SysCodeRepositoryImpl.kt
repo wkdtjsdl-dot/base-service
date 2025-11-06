@@ -39,29 +39,33 @@ class SysCodeRepositoryImpl(
         return sysCodeRepository.existsById(sysCd)
     }
 
-
     override suspend fun findBySearchParam(param: SysCodeSearchParam, pageable: Pageable): Page<SysCode> {
+        if (param.cateCd == "none") {
+            return PageImpl(emptyList(), pageable, 0)
+        }
+
         val condition = buildCondition(param)
+
         val totalElements = countSysCodeWhere(param)
         val query = dslContext.selectFrom(CSY_SYSTEM_CODE)
-            .where(condition)
-            .orderBy(CSY_SYSTEM_CODE.SORT_ORDER.asc())
-            .limit(pageable.pageSize)
-            .offset(pageable.offset.toInt())
+        .where(condition)
+        .orderBy(CSY_SYSTEM_CODE.SORT_ORDER.asc())
+        .limit(pageable.pageSize)
+        .offset(pageable.offset.toInt())
 
         var statement = databaseClient.sql(query.sql)
 
         query.bindValues.forEachIndexed { index, value ->
             statement = statement.bind(index, value)
-        }
+    }
 
-        val content: List<SysCode> = statement.fetch()
-            .all()
-            .map { row -> toSysCode(row) }
-            .asFlow()
-            .toList()
+    val content: List<SysCode> = statement.fetch()
+        .all()
+        .map { row -> toSysCode(row) }
+        .asFlow()
+        .toList()
 
-        return PageImpl(content, pageable, totalElements)
+    return PageImpl(content, pageable, totalElements)
     }
 
     override suspend fun findByCateCode(cateCd: String, pageable: Pageable): Page<SysCode> {
@@ -125,7 +129,7 @@ class SysCodeRepositoryImpl(
         var conditions: Condition = DSL.trueCondition()
 
         searchParam.cd?.let { cd ->
-            conditions = conditions.and(CSY_SYSTEM_CODE.CD.like(DSL.param("cdNm", cd)))
+            conditions = conditions.and(CSY_SYSTEM_CODE.CD.like(DSL.param("cd", cd)))
         }
         searchParam.cdNm?.let { cdNm ->
             conditions = conditions.and(CSY_SYSTEM_CODE.CD_NM.like(DSL.param("cdNm", "%$cdNm%")))

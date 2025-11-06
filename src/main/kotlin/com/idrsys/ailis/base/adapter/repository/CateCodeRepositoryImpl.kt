@@ -71,6 +71,7 @@ class CateCodeRepositoryImpl(
 
         var bindQuery = databaseClient.sql(countQuery.sql)
         searchParam.cateNm?.let { cateNm -> bindQuery = bindQuery.bind("cateNm", "%$cateNm%") }
+        searchParam.bizType?.let { bzDivCd -> bindQuery = bindQuery.bind("bzDivCd", "%$bzDivCd%") }
         searchParam.cateCd?.let { cateCd -> bindQuery = bindQuery.bind("cateCd", cateCd) }
         searchParam.useYn?.let { useYnValue -> bindQuery = bindQuery.bind("useYn", useYnValue) }
 
@@ -86,7 +87,10 @@ class CateCodeRepositoryImpl(
         searchParam.useYn?.let { useYn ->
             conditions = conditions.and(CSY_CATE_CODE.USE_YN.eq(DSL.param("useYn", useYn)))
         }
-
+        searchParam.bizType?.let { bzDivCd ->
+            conditions =
+                conditions.and(CSY_CATE_CODE.BZ_DIV_CD.like(DSL.param("bzDivCd", "%$bzDivCd%")))
+        }
         searchParam.cateNm?.let { cateNm ->
             conditions =
                 conditions.and(CSY_CATE_CODE.CATE_NM.like(DSL.param("cateNm", "%$cateNm%")))
