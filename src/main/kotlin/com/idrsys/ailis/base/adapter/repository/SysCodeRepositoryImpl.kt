@@ -45,7 +45,7 @@ class SysCodeRepositoryImpl(
         val totalElements = countSysCodeWhere(param)
         val query = dslContext.selectFrom(CSY_SYSTEM_CODE)
             .where(condition)
-            .orderBy(CSY_SYSTEM_CODE.CREATE_DTIME.desc())
+            .orderBy(CSY_SYSTEM_CODE.SORT_ORDER.asc())
             .limit(pageable.pageSize)
             .offset(pageable.offset.toInt())
 
