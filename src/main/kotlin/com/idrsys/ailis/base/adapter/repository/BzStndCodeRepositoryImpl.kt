@@ -5,14 +5,13 @@ import com.idrsys.ailis.base.application.required.repository.BzStndCodeRepositor
 import com.idrsys.ailis.base.domain.model.BzStndCode
 import com.idrsys.ailis.base.domain.model.BzStndConfType
 import com.idrsys.ailis.base.generated.jooq.Tables.CCO_BZ_STND_CD
-import com.idrsys.ailis.base.infrastructure.config.BaseConfig
 import io.r2dbc.postgresql.codec.Json
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.reactive.asFlow
 import org.jooq.Condition
 import org.jooq.DSLContext
-import org.springframework.core.convert.converter.Converter
 import org.jooq.impl.DSL
+import org.springframework.core.convert.converter.Converter
 import org.springframework.data.repository.kotlin.CoroutineCrudRepository
 import org.springframework.r2dbc.core.DatabaseClient
 import org.springframework.stereotype.Repository
@@ -44,7 +43,7 @@ class BzStndCodeRepositoryImpl(
         val searchConditions = listOfNotNull(
             searchParam.cateCd?.takeIf { it.isNotBlank() }?.let { CCO_BZ_STND_CD.CATE_CD.likeIgnoreCase("%$it%") },
             searchParam.cateNm?.takeIf { it.isNotBlank() }?.let { CCO_BZ_STND_CD.CATE_NM.likeIgnoreCase("%$it%") },
-            searchParam.bzDivCd?.takeIf { it.isNotBlank() }?.let { CCO_BZ_STND_CD.BZ_DIV_CD.likeIgnoreCase("%$it%") },
+            searchParam.bizType?.takeIf { it.isNotBlank() }?.let { CCO_BZ_STND_CD.BZ_DIV_CD.likeIgnoreCase("%$it%") },
             searchParam.useYn?.let { CCO_BZ_STND_CD.USE_YN.eq(it) }
         )
 
