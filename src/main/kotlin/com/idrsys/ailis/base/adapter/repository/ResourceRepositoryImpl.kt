@@ -117,11 +117,7 @@ class ResourceRepositoryImpl(
     }
 
     override fun searchResources(param: ResourceSearchParam): Flow<Resource> {
-        val conditions = mutableListOf(CSY_RESOURCE.USE_YN.isTrue)
-
-        param.path?.let { conditions.add(CSY_RESOURCE.PATH.likeIgnoreCase("%$it%")) }
-        param.resourceNm?.let { conditions.add(CSY_RESOURCE.RESOURCE_NM.likeIgnoreCase("%$it%")) }
-        param.authCd?.let { conditions.add(CSY_RESOURCE.AUTH_CD.likeIgnoreCase("%$it%")) }
+        val conditions = buildConditions(param)
 
         val query = dslContext
             .select(*CSY_RESOURCE.fields())
@@ -158,6 +154,7 @@ class ResourceRepositoryImpl(
     private fun buildConditions(searchParam: ResourceSearchParam): List<Condition> {
         val conds = mutableListOf<Condition>()
 
+        conds += CSY_RESOURCE.USE_YN.eq(true)
 
         if (!searchParam.q.isNullOrBlank()) {
             val like = "%${searchParam.q.trim()}%"
