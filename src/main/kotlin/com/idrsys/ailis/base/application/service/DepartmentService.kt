@@ -122,6 +122,11 @@ class DepartmentService(
         return departmentMapper.toDetailResponse(department)
     }
 
+    override fun findAllDepartmentsByDeptTypeCd(deptTypeCd: String): Flow<DepartmentDetailResponse> {
+        return departmentRepository.findByDeptTypeCd(deptTypeCd)
+            .map { departmentMapper.toDetailResponse(it) }
+    }
+
     override suspend fun deleteDepartment(departmentId: String, updater: String) {
         val department = departmentRepository.findById(departmentId)
             ?: throw DepartmentNotFoundException("부서를 찾을 수 없습니다: $departmentId")

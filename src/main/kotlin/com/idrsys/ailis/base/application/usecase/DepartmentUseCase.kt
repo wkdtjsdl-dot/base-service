@@ -20,4 +20,5 @@ interface DepartmentUseCase {
     suspend fun findDepartmentById(departmentId: String): DepartmentDetailResponse
     suspend fun deleteDepartment(departmentId: String, updater: String)
     suspend fun getUsersByDepartment(departmentId: String, pageable: Pageable): Page<UserResponse>
+    fun findAllDepartmentsByDeptTypeCd(deptTypeCd: String): Flow<DepartmentDetailResponse>
 }
