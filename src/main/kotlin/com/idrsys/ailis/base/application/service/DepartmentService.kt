@@ -152,15 +152,31 @@ class DepartmentService(
         val departmentIds = descendantIds + departmentId
 
         val searchParam = UserSearchParam(deptCds = departmentIds)
-        val users = userRepository.findUsersWithDept(searchParam, pageable)
 
-        val total = userRepository.countUsers(searchParam)
+        val actualPageable = if (pageable.isUnpaged || pageable.pageSize == Integer.MAX_VALUE) {
+            Pageable.unpaged()
+        } else {
+            pageable
+        }
 
-        val responses = users.map { (user, dept) ->
-            val deptResponse = dept?.let(departmentMapper::toDetailResponse)
-            userMapper.toResponse(user).copy(dept = deptResponse)
-        }.toList()
+        if (actualPageable.isUnpaged) {
+            val usersFlow = userRepository.findUsersWithDept(searchParam, actualPageable)
+            val usersList = usersFlow.map { (user, dept) ->
+                val deptResponse = dept?.let(departmentMapper::toDetailResponse)
+                userMapper.toResponse(user).copy(dept = deptResponse)
+            }.toList()
+            return PageImpl(usersList, Pageable.unpaged(), usersList.size.toLong())
+        } else {
+            val users = userRepository.findUsersWithDept(searchParam, actualPageable)
 
-        return PageImpl(responses, pageable, total)
+            val total = userRepository.countUsers(searchParam)
+
+            val responses = users.map { (user, dept) ->
+                val deptResponse = dept?.let(departmentMapper::toDetailResponse)
+                userMapper.toResponse(user).copy(dept = deptResponse)
+            }.toList()
+
+            return PageImpl(responses, actualPageable, total)
+        }
     }
 }
