@@ -55,7 +55,7 @@ Accept: application/json
 Cookie: accessToken={{accessToken}}; refreshToken={{refreshToken}}
 
 ### 부서 사용자 조회
-GET {{api-service}}/api/base/departments/80008981/users
+GET {{api-service}}/api/base/departments/90000000/users
 Content-Type: application/json
 Accept: application/json
 Cookie: accessToken={{accessToken}}; refreshToken={{refreshToken}}
