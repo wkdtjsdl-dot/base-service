@@ -29,6 +29,10 @@ class UserService(
     private val userMapper: UserMapper,
     private val departmentMapper: DepartmentMapper
 ) : UserUseCase {
+    override suspend fun getUsers(): Flow<UserResponse> {
+        return userRepository.findAll().map(userMapper::toResponse)
+    }
+
     override suspend fun getUser(id: String): UserResponse {
         val (user, dept) = userRepository.findUserWithDeptById(id)
             ?: throw NotFoundException("사용자를 찾을 수 없습니다: $id")

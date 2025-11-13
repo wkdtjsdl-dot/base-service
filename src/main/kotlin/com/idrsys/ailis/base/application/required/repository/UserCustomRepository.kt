@@ -8,6 +8,8 @@ import org.springframework.data.domain.Pageable
 
 interface UserCustomRepository {
 
+    fun findAll(): Flow<User>
+
     suspend fun save(user: User): User
 
     suspend fun findById(userId: String): User?

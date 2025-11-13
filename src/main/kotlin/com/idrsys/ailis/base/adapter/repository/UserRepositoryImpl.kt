@@ -29,6 +29,9 @@ class UserRepositoryImpl(
     private val dslContext: DSLContext,
     private val databaseClient: DatabaseClient
 ) : UserCustomRepository {
+    override fun findAll(): Flow<User> {
+        return userDataRepository.findAll()
+    }
 
     override suspend fun save(user: User): User {
         return userDataRepository.save(user)
