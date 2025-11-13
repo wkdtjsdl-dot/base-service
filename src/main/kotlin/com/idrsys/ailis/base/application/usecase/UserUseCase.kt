@@ -10,6 +10,7 @@ import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 
 interface UserUseCase {
+    suspend fun getUsers(): Flow<UserResponse>
     suspend fun getUser(id: String): UserResponse
     fun getUsersWithDept(searchParam: UserSearchParam): Flow<UserResponse>
     suspend fun getUserPage(searchParam: UserSearchParam, pageable: Pageable): Page<UserResponse>

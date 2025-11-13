@@ -40,22 +40,7 @@ class DepartmentService(
 ) : DepartmentUseCase {
 
     override suspend fun findAll(): Flow<DepartmentResponse> {
-        val allDepartments = departmentRepository.findAll().toList()
-        val departmentsByParent = allDepartments.groupBy { if (it.upDeptCd.isNullOrBlank()) null else it.upDeptCd }
-        val sortedList = mutableListOf<Department>()
-
-        // 메뉴 계층 구조순 나열
-        fun addChildren(parentId: String?) {
-            val children = departmentsByParent[parentId]?.sortedBy { it.sortOrder }
-            children?.forEach { child ->
-                sortedList.add(child)
-                addChildren(child.deptCd)
-            }
-        }
-
-        addChildren(null)
-
-        return sortedList.asFlow().map(departmentMapper::toResponse)
+        return departmentRepository.findAll().map(departmentMapper::toResponse)
     }
 
     override suspend fun findAllAsTree(): List<DepartmentTreeResponse> {
