@@ -99,6 +99,13 @@ Content-Type: application/json
 Accept: application/json
 Cookie: accessToken={{accessToken}}; refreshToken={{refreshToken}}
 
+
+### 부서목록 조회 inner
+GET {{base-service}}/api/inner/departments
+Content-Type: application/json
+Accept: application/json
+Cookie: accessToken={{accessToken}}; refreshToken={{refreshToken}}
+
 ### 부서 타입별 하위 부서목록 조회 inner
 GET {{base-service}}/api/inner/departments/by-deptType?deptTypeCd=DT_SO
 Content-Type: application/json

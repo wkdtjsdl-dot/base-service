@@ -9,7 +9,6 @@ import com.idrsys.ailis.base.domain.model.Department
 import kotlinx.coroutines.flow.Flow
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
-import org.springframework.data.domain.Sort
 
 interface DepartmentUseCase {
     suspend fun findAll(): Flow<DepartmentResponse>
