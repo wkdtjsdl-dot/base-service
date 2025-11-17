@@ -7,5 +7,6 @@ data class UserSearchParam(
     val emailAddr: String? = null,
     val deptCd: String? = null,
     val deptCds: List<String>? = null,
+    val basicRoleCd: String? = null,
     val useYn: Boolean? = null
 )
