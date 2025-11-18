@@ -38,7 +38,9 @@ data class DepartmentDetailResponse(
     val addr1: String?,
     val addr2: String?,
     val bzoffiCd: String?,
-    val useYn: Boolean
+    val useYn: Boolean,
+    val barcodeStartNo: String?,
+    val barcodeEndNo: String?
 )
 
 @JsonInclude(JsonInclude.Include.NON_EMPTY)

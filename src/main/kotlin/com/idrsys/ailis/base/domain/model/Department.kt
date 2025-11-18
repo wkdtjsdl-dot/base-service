@@ -31,6 +31,8 @@ class Department(
     addr2: String?,
     bzoffiCd: String?,
     useYn: Boolean,
+    barcodeStartNo: String?,
+    barcodeEndNo: String?,
     creator: String,
     createDtime: LocalDateTime,
     updater: String,
@@ -116,6 +118,14 @@ class Department(
     var useYn: Boolean = useYn
         private set
 
+    @Column("barcode_start_no")
+    var barcodeStartNo: String? = barcodeStartNo
+        private set
+
+    @Column("barcode_end_no")
+    var barcodeEndNo: String? = barcodeEndNo
+        private set
+
     @Column("creator")
     var creator: String = creator
         private set
@@ -163,6 +173,8 @@ class Department(
         this.addr2 = command.addr2
         this.bzoffiCd = command.bzoffiCd
         this.useYn = command.useYn
+        this.barcodeStartNo = command.barcodeStartNo
+        this.barcodeEndNo = command.barcodeEndNo
         this.updater = updater
         this.updateDtime = LocalDateTime.now()
     }
