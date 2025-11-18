@@ -10,7 +10,7 @@ data class NotificationUpdateCommand(
     val popNotiYn: Boolean,
     val topPutupStartDt: LocalDate?,
     val topPutupEndDt: LocalDate?,
-    val rprsImgFileGrupNo: Int?,
-    val notiAtchFileGrupNo: Int?,
+    val rprsImgFileGrupId: String?,
+    val notiAtchFileGrupId: String?,
     val useYn: Boolean
 )
