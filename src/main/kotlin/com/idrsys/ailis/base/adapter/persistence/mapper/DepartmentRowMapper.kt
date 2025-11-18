@@ -26,6 +26,8 @@ internal fun Row.toDepartment(): Department {
         addr2 = opt(CCO_DEPT.ADDR2),
         bzoffiCd = opt(CCO_DEPT.BZOFFI_CD),
         useYn = req(CCO_DEPT.USE_YN),
+        barcodeStartNo = opt(CCO_DEPT.BARCODE_START_NO),
+        barcodeEndNo = opt(CCO_DEPT.BARCODE_END_NO),
         creator = req(CCO_DEPT.CREATOR),
         createDtime = req(CCO_DEPT.CREATE_DTIME),
         updater = req(CCO_DEPT.UPDATER),

@@ -17,7 +17,7 @@ data class NotificationRegisterCommand(
     val popNotiYn: Boolean = false,
     val topPutupStartDt: LocalDate? = null,
     val topPutupEndDt: LocalDate? = null,
-    val rprsImgFileGrupNo: Int? = null,
-    val notiAtchFileGrupNo: Int? = null,
+    val rprsImgFileGrupId: String? = null,
+    val notiAtchFileGrupId: String? = null,
     val useYn: Boolean = true
 )

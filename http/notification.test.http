@@ -8,7 +8,7 @@ Content-Type: application/json
 Accept: application/json
 
 {
-  "adminId": "TEST002",
+  "adminId": "TEST001",
   "passwd": "test1234"
 }
 
@@ -37,8 +37,8 @@ Content-Type: application/json
   "popNotiYn": true,
   "topPutupStartDt": "2025-10-27",
   "topPutupEndDt": "2025-10-31",
-  "rprsImgFileGrupNo": 101,
-  "notiAtchFileGrupNo": 202,
+  "rprsImgFileGrupId": 101,
+  "notiAtchFileGrupId": 202,
   "useYn": true
 }
 
@@ -54,8 +54,8 @@ Content-Type: application/json
   "popNotiYn": true,
   "topPutupStartDt": "2025-10-27",
   "topPutupEndDt": "2025-10-31",
-  "rprsImgFileGrupNo": 101,
-  "notiAtchFileGrupNo": 202,
+  "rprsImgFileGrupId": 101,
+  "notiAtchFileGrupId": 202,
   "useYn": true
 }
 
