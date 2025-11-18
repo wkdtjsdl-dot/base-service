@@ -20,8 +20,8 @@ class Notification(
     topPutupStartDt: LocalDate? = null,
     topPutupEndDt: LocalDate? = null,
     readCnt: Int? = 0,
-    rprsImgFileGrupNo: Int? = null,
-    notiAtchFileGrupNo: Int? = null,
+    rprsImgFileGrupId: String? = null,
+    notiAtchFileGrupId: String? = null,
     useYn: Boolean = true,
     creator: String,
     createDtime: LocalDateTime,
@@ -65,12 +65,12 @@ class Notification(
     var readCnt: Int? = readCnt
         private set
 
-    @Column("rprs_img_file_grup_no")
-    var rprsImgFileGrupNo: Int? = rprsImgFileGrupNo
+    @Column("rprs_img_file_grup_id")
+    var rprsImgFileGrupId: String? = rprsImgFileGrupId
         private set
 
-    @Column("noti_atch_file_grup_no")
-    var notiAtchFileGrupNo: Int? = notiAtchFileGrupNo
+    @Column("noti_atch_file_grup_id")
+    var notiAtchFileGrupId: String? = notiAtchFileGrupId
         private set
 
     @Column("use_yn")
@@ -112,8 +112,8 @@ class Notification(
         this.popNotiYn = cmd.popNotiYn
         this.topPutupStartDt = cmd.topPutupStartDt
         this.topPutupEndDt = cmd.topPutupEndDt
-        this.rprsImgFileGrupNo = cmd.rprsImgFileGrupNo
-        this.notiAtchFileGrupNo = cmd.notiAtchFileGrupNo
+        this.rprsImgFileGrupId = cmd.rprsImgFileGrupId
+        this.notiAtchFileGrupId = cmd.notiAtchFileGrupId
         this.useYn = cmd.useYn
         this.updater = actor
         this.updateDtime = LocalDateTime.now()
@@ -121,19 +121,6 @@ class Notification(
 
     fun delete(actor: String) {
         this.useYn = false
-        this.updater = actor
-        this.updateDtime = LocalDateTime.now()
-    }
-
-    /** 조회수 증가 */
-    fun increaseReadCount() {
-        this.readCnt = (this.readCnt ?: 0) + 1
-        this.updateDtime = LocalDateTime.now()
-    }
-
-    /** 게시/비게시 토글 */
-    fun togglePutup(putup: Boolean, actor: String) {
-        this.putupYn = putup
         this.updater = actor
         this.updateDtime = LocalDateTime.now()
     }
