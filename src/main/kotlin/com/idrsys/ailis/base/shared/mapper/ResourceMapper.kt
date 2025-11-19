@@ -13,10 +13,12 @@ import java.time.LocalDateTime
 interface ResourceMapper {
 
     @Mappings(
+        Mapping(target = "resourceId", ignore = true),
         Mapping(target = "creator", source = "creator"),
         Mapping(target = "createDtime", source = "crDtime"),
         Mapping(target = "updater", source = "creator"),
-        Mapping(target = "updateDtime", source = "crDtime")
+        Mapping(target = "updateDtime", source = "crDtime"),
+        Mapping(target = "useYn", constant = "true")
     )
     fun toDomain(command: ResourceCreateCommand, creator: String, crDtime: LocalDateTime): Resource
     fun toResponse(model: Resource): ResourceResponse
