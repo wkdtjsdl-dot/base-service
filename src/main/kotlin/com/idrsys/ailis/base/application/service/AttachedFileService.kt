@@ -1,12 +1,10 @@
 package com.idrsys.ailis.base.application.service
 
-import com.idrsys.ailis.base.application.dto.request.attachedfile.AttachedFileCreateCommand
+import com.idrsys.ailis.base.application.dto.request.attachedfile.AttachedFileGroupCreateCommand
 import com.idrsys.ailis.base.application.required.repository.AttachedFileCustomRepository
 import com.idrsys.ailis.base.application.usecase.AttachedFileUseCase
 import com.idrsys.ailis.base.domain.enums.AttachedFileType
 import com.idrsys.ailis.base.domain.model.AttachedFile
-import com.idrsys.reactive.upload.AttachedFileDto
-import com.idrsys.reactive.upload.FileUploadException
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import java.time.LocalDateTime
@@ -20,29 +18,54 @@ class AttachedFileService(private val attachedFileRepository: AttachedFileCustom
     override suspend fun getAttachedFileListByIds(ids: List<String>): List<AttachedFile> =
         attachedFileRepository.findByIds(ids)
 
+    override suspend fun getAttachedFilesByGroupId(groupId: String): List<AttachedFile> =
+        attachedFileRepository.findByAttachedGroupId(groupId)
+
     @Transactional(readOnly = false)
-    override suspend fun saveAttachedFiles(attachedFiles: List<AttachedFileCreateCommand>, creator: String): String {
+    override suspend fun saveAttachedFiles(request: AttachedFileGroupCreateCommand, creator: String): String {
         val now = LocalDateTime.now()
         val newAttachedFileGroupId = UUID.randomUUID().toString()
 
-        attachedFiles.map {
-            val attachedFile = AttachedFile(
+        // 1. 기존 파일 재사용 (새 그룹 ID로 복사)
+        if (request.existingFileIds.isNotEmpty()) {
+            val existingFiles = attachedFileRepository.findByIds(request.existingFileIds)
+
+            // 요청된 파일 ID가 모두 존재하는지 검증
+            require(existingFiles.size == request.existingFileIds.size) {
+                "일부 파일을 찾을 수 없습니다. 요청: ${request.existingFileIds.size}, 조회: ${existingFiles.size}"
+            }
+
+            existingFiles.forEach { existing ->
+                val copiedFile = existing.copy(
+                    attachedFileId = null,  // 새 ID 자동 생성
+                    attachedFileGroupId = newAttachedFileGroupId,
+                    creator = creator,
+                    createDtime = now,
+                    updater = creator,
+                    updateDtime = now
+                )
+                attachedFileRepository.save(copiedFile)
+            }
+        }
+
+        // 2. 새 파일 저장
+        request.newFiles.forEach { command ->
+            val newFile = AttachedFile(
                 attachedFileGroupId = newAttachedFileGroupId,
-                fileType = AttachedFileType.valueOf(it.uploadType),
-                filePath = it.filePath ?: throw FileUploadException("File Upload가 실패하였습니다."),
-                fileName = it.realFileName ?: throw FileUploadException("File Upload가 실패하였습니다."),
-                orgFileName = it.orgFileName,
-                fileExtension = it.fileExtension,
-                fileSize = it.fileSize,
-                mimeType = it.mimeType,
-                useYn = it.useYn,
+                fileType = AttachedFileType.valueOf(command.uploadType),
+                filePath = command.filePath,
+                fileName = command.realFileName,
+                orgFileName = command.orgFileName,
+                fileExtension = command.fileExtension,
+                fileSize = command.fileSize,
+                mimeType = command.mimeType,
+                useYn = command.useYn,
                 creator = creator,
                 createDtime = now,
                 updater = creator,
                 updateDtime = now
             )
-
-            attachedFileRepository.save(attachedFile)
+            attachedFileRepository.save(newFile)
         }
 
         return newAttachedFileGroupId
