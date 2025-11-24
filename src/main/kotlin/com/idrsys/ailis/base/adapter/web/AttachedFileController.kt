@@ -1,6 +1,6 @@
 package com.idrsys.ailis.base.adapter.web
 
-import com.idrsys.ailis.base.application.dto.request.attachedfile.AttachedFileCreateCommand
+import com.idrsys.ailis.base.application.dto.request.attachedfile.AttachedFileGroupCreateCommand
 import com.idrsys.ailis.base.application.dto.response.AttachedFileResponse
 import com.idrsys.ailis.base.application.usecase.AttachedFileUseCase
 import com.idrsys.ailis.base.domain.enums.AttachedFileType
@@ -39,8 +39,9 @@ class AttachedFileController(private val uploader: ReactiveUploader, private val
     }
 
     @PostMapping
-    suspend fun saveAttachedFiles(@RequestBody attachedFiles: List<AttachedFileCreateCommand>, @JwtAuthorization @Parameter(hidden = true) auth: AuthenticationAdmin): ResponseEntity<AttachedFileResponse> {
-        val attachedFileGroupId = attachedFileUseCase.saveAttachedFiles(attachedFiles, auth.adminId)
+    @Operation(summary = "saveAttachedFiles", description = "첨부파일 그룹 생성 (기존 파일 재사용 + 새 파일 추가)")
+    suspend fun saveAttachedFiles(@RequestBody request: AttachedFileGroupCreateCommand, @JwtAuthorization @Parameter(hidden = true) auth: AuthenticationAdmin): ResponseEntity<AttachedFileResponse> {
+        val attachedFileGroupId = attachedFileUseCase.saveAttachedFiles(request, auth.adminId)
         return ResponseEntity.ok(AttachedFileResponse(attachedFileGroupId))
     }
 
