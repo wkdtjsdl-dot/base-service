@@ -3,6 +3,7 @@ package com.idrsys.ailis.base.application.usecase
 import com.idrsys.ailis.base.application.dto.request.department.DepartmentSearchParam
 import com.idrsys.ailis.base.application.dto.request.department.DepartmentRegisterCommand
 import com.idrsys.ailis.base.application.dto.request.department.DepartmentUpdateCommand
+import com.idrsys.ailis.base.application.dto.request.user.UserSearchParam
 import com.idrsys.ailis.base.application.dto.response.*
 import com.idrsys.ailis.base.application.dto.response.UserResponse
 import com.idrsys.ailis.base.domain.model.Department
@@ -18,6 +19,6 @@ interface DepartmentUseCase {
     suspend fun updateDepartment(departmentId: String, command: DepartmentUpdateCommand, updater: String): Department
     suspend fun findDepartmentById(departmentId: String): DepartmentDetailResponse
     suspend fun deleteDepartment(departmentId: String, updater: String)
-    suspend fun getUsersByDepartment(departmentId: String, pageable: Pageable): Page<UserResponse>
+    suspend fun getUsersByDepartment(departmentId: String, param: UserSearchParam, pageable: Pageable): Page<UserResponse>
     fun findAllDepartmentsByDeptTypeCd(deptTypeCd: String): Flow<DepartmentDetailResponse>
 }

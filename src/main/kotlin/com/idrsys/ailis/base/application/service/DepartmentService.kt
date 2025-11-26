@@ -121,9 +121,10 @@ class DepartmentService(
         departmentRepository.save(department)
     }
 
-    override suspend fun getUsersByDepartment(departmentId: String, pageable: Pageable): Page<UserResponse> {
+    override suspend fun getUsersByDepartment(departmentId: String, param: UserSearchParam, pageable: Pageable): Page<UserResponse> {
+        // TODO: 부서가 수천개 많아지게 된다면 로직 수정 필요
         val allDepartments = departmentRepository.findAll().toList()
-        val departmentsByParent = allDepartments.groupBy { if (it.upDeptCd.isNullOrBlank()) null else it.upDeptCd }
+        val departmentsByParent = allDepartments.groupBy { it.upDeptCd }
 
         val descendantIds = mutableListOf<String>()
         fun findDescendantIds(parentId: String) {
@@ -134,9 +135,9 @@ class DepartmentService(
         }
 
         findDescendantIds(departmentId)
-        val departmentIds = descendantIds + departmentId
+        val allDeptIds = descendantIds + departmentId
 
-        val searchParam = UserSearchParam(deptCds = departmentIds)
+        val finalSearchParam = param.copy(deptCds = (param.deptCds ?: emptyList()) + allDeptIds)
 
         val actualPageable = if (pageable.isUnpaged || pageable.pageSize == Integer.MAX_VALUE) {
             Pageable.unpaged()
@@ -145,16 +146,16 @@ class DepartmentService(
         }
 
         if (actualPageable.isUnpaged) {
-            val usersFlow = userRepository.findUsersWithDept(searchParam, actualPageable)
+            val usersFlow = userRepository.findUsersWithDept(finalSearchParam, actualPageable)
             val usersList = usersFlow.map { (user, dept) ->
                 val deptResponse = dept?.let(departmentMapper::toDetailResponse)
                 userMapper.toResponse(user).copy(dept = deptResponse)
             }.toList()
             return PageImpl(usersList, Pageable.unpaged(), usersList.size.toLong())
         } else {
-            val users = userRepository.findUsersWithDept(searchParam, actualPageable)
+            val users = userRepository.findUsersWithDept(finalSearchParam, actualPageable)
 
-            val total = userRepository.countUsers(searchParam)
+            val total = userRepository.countUsers(finalSearchParam)
 
             val responses = users.map { (user, dept) ->
                 val deptResponse = dept?.let(departmentMapper::toDetailResponse)
