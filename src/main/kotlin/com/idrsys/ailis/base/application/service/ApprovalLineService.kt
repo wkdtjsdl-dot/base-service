@@ -6,6 +6,7 @@ import com.idrsys.ailis.base.application.required.repository.ApprovalLineCustomR
 import com.idrsys.ailis.base.application.required.repository.ApprovalLineUserCustomRepository
 import com.idrsys.ailis.base.application.required.repository.UserCustomRepository
 import com.idrsys.ailis.base.application.usecase.ApprovalLineUseCase
+import com.idrsys.ailis.base.domain.model.ApprovalLine
 import com.idrsys.ailis.base.domain.model.ApprovalLineSearch
 import kotlinx.coroutines.flow.*
 import org.springframework.stereotype.Service
@@ -21,7 +22,7 @@ class ApprovalLineService (
     val requester = param.userId?.let { userRepository.findById(it) }
       ?: throw IllegalArgumentException("사용자 없음")
 
-    val baseApprovalLines: List<ApprovalLineSearch> =
+    val baseApprovalLines: List<ApprovalLine> =
       if (param.apprDocDtlNo == "1") {
         approvalLineRepository.findBy(param, requester).toList()
       } else {
@@ -39,7 +40,7 @@ class ApprovalLineService (
     )
 
     // 상세번호 0 → 사원이면 팀장 seq3 추가, 상세번호 1 → 사원일 때 팀장 seq3 추가
-    if (param.apprDocDtlNo == "0" || param.apprDocDtlNo == "1" && requester.jbpoCd == "JP_TM") {
+    if ((param.apprDocDtlNo == "0" || param.apprDocDtlNo == "1") && requester.jbpoCd == "JP_TM") {
       val teamLeader = requester.deptCd?.let { approvalLineUserRepository.findByJbpoCdAndDeptCd("JP_TL", it) }
       if (teamLeader != null) {
         result.add(

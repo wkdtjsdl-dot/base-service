@@ -10,7 +10,7 @@ import org.springframework.web.bind.annotation.*
 
 @RestController
 @RequestMapping("/api/inner/apprLine")
-class ApprovalLineController (
+class ApprovalLineInnerController (
   private val approvalLineUseCase: ApprovalLineUseCase
 ) {
   @GetMapping

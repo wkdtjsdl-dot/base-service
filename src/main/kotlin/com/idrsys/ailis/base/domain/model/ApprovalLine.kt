@@ -5,6 +5,9 @@ import org.springframework.data.relational.core.mapping.Column
 import org.springframework.data.relational.core.mapping.Table
 import java.time.LocalDateTime
 
+/**
+ * 검사 수가의 대한 결제 라인 조회를 위한 하나의 케이스만을 위한 비지니스 모델
+ * */
 @Table("mig_scm.cco_appr_line")
 class ApprovalLine(
   apprLineId: String,
