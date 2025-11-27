@@ -51,8 +51,3 @@ class ApprovalLine(
   var updateDtime: LocalDateTime = updateDtime
     private set
 }
-
-data class ApprovalLineSearch(
-  val apprSeq: Int,
-  val apprPersonEmpNo: String,
-)

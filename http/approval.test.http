@@ -19,6 +19,6 @@ Accept: application/json
 %}
 
 ### 업무 기준 코드 목록 리스트 조회 (기본)
-GET {{base-service}}/api/inner/apprLine?userId=240007&apprDocTypeCd=APDC_CC&apprDocDtlNo=1
+GET {{base-service}}/api/inner/apprLine?userId=218910&apprDocTypeCd=APDC_CC&apprDocDtlNo=0
 Content-Type: application/json
 Cookie: accessToken={{accessToken}}; refreshToken={{refreshToken}}
