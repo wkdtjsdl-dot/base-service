@@ -6,7 +6,8 @@ import com.idrsys.ailis.base.application.required.repository.ApprovalLineCustomR
 import com.idrsys.ailis.base.application.required.repository.DepartmentCustomRepository
 import com.idrsys.ailis.base.application.required.repository.UserCustomRepository
 import com.idrsys.ailis.base.application.usecase.ApprovalLineUseCase
-import com.idrsys.ailis.base.domain.model.ApprovalLine
+import com.idrsys.ailis.base.domain.model.Department
+import com.idrsys.ailis.base.domain.model.User
 import kotlinx.coroutines.flow.*
 import org.springframework.stereotype.Service
 
@@ -18,52 +19,65 @@ class ApprovalLineService (
 ) : ApprovalLineUseCase {
 
   override suspend fun findApprovalLines(param: ApprovalLineSearchParam): Flow<ApprovalLineResponse> {
-    val requester = param.userId?.let { userRepository.findById(it) }
-      ?: throw IllegalArgumentException("사용자 없음")
-    
-    val dept = requester.deptCd?.let { deptRepository.findById(it)}
-      ?: throw IllegalArgumentException("부서 없음")
+    val requester = getRequester(param.userId) // 사용자 조회
+    val dept = getDepartment(requester.deptCd) // 사용자 부서 조회
+    val deptHeadId = normalizeDeptHeadId(dept.deptheadId) ?: "" // 부서장 ID 포맷
 
-    // 문서 상세가 1인 경우 결제라인 테이블 조회, 0인 경우 빈 배열 리턴
-    val baseApprovalLines: List<ApprovalLine> =
+    // 기본 결재라인 조회 (문서 상세 번호 1일 때만)
+    val baseApprovalLines =
       if (param.apprDocDtlNo == "1") {
         approvalLineRepository.findBy(param, requester).toList()
-      } else {
-        emptyList()
-      }
+      } else emptyList()
 
+    // 조회한 결제라인 리스트에 추가
     val result = mutableListOf<ApprovalLineResponse>()
     result.addAll(
       baseApprovalLines.map {
         ApprovalLineResponse(
-          apprSeq = it.apprSeq,
-          apprPersonEmpNo = it.apprPersonEmpNo,
+          apprSeq = it.apprSeq, // 정렬용 원본 seq 추가
+          apprPersonEmpNo = it.apprPersonEmpNo
         )
       }
     )
 
-    // deptHeadId 앞 00 제거
-    val deptHeadId = dept.deptheadId
-      ?.let { if (it.length == 8 && it.startsWith("00")) it.substring(2) else it }
-
-    // 문서 상세 번호가 0인 경우(상신자 상관X), deptheadId를 0으로 추가
-    // 유저가 부서장이 아닌 경우, deptheadId를 0으로 추가
-    if(param.apprDocDtlNo == "0" || requester.userId != deptHeadId) {
+    // 문서 상세 번호가 0 or 상신자가 부서장이 아닐 때
+    // 부서장 ID 추가
+    if (param.apprDocDtlNo == "0" || requester.userId != deptHeadId) {
       result.add(
         ApprovalLineResponse(
-          apprSeq = 0,
-          apprPersonEmpNo = deptHeadId ?: "",
+          apprSeq = 0, // 정렬용 0 추가
+          apprPersonEmpNo = deptHeadId
         )
       )
     }
 
-     result.sortedBy { it.apprSeq }.mapIndexed { idx, it ->
-         ApprovalLineResponse(
-             apprSeq = idx + 1,
-             apprPersonEmpNo = it.apprPersonEmpNo
-         )
-     }
-
-    return result.sortedBy { it.apprSeq }.asFlow()
+    return resequence(result).asFlow()
   }
+
+  /** 사용자 조회 */
+  private suspend fun getRequester(userId: String?): User {
+    return userId?.let { userRepository.findById(it) }
+      ?: throw IllegalArgumentException("사용자 없음")
+  }
+
+  /** 부서 조회 */
+  private suspend fun getDepartment(deptCd: String?): Department {
+    return deptCd?.let { deptRepository.findById(it) }
+      ?: throw IllegalArgumentException("부서 없음")
+  }
+
+  /** 부서장 ID 포맷 (사번 앞 00 제거) */
+  private fun normalizeDeptHeadId(deptHeadId: String?): String? =
+    deptHeadId?.let {
+      if (it.length == 8 && it.startsWith("00")) it.substring(2) else it
+    }
+
+  /** 정렬 & 재배치 */
+  private fun resequence(
+    list: List<ApprovalLineResponse>
+  ): List<ApprovalLineResponse> =
+    list.sortedBy { it.apprSeq }
+      .mapIndexed { index, item ->
+        item.copy(apprSeq = index + 1)
+      }
 }
