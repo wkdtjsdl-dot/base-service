@@ -74,6 +74,7 @@ class UserRepositoryImpl(
         val conditions = buildConditions(searchParam)
         val query = dslContext.selectCount()
             .from(CCO_USER)
+            .leftJoin(CCO_DEPT).on(CCO_USER.DEPT_CD.eq(CCO_DEPT.DEPT_CD))
             .where(conditions)
 
         var sql = databaseClient.sql(query.sql)
@@ -143,13 +144,14 @@ class UserRepositoryImpl(
             conds += CCO_USER.USER_NM.likeIgnoreCase(like)
                 .or(CCO_USER.EMAIL_ADDR.likeIgnoreCase(like))
                 .or(CCO_USER.USER_ID.likeIgnoreCase(like))
-                .or(CCO_USER.DEPT_CD.likeIgnoreCase(like))
+                .or(CCO_DEPT.DEPT_NM.likeIgnoreCase(like))
         }
 
         searchParam.userId?.takeIf { it.isNotBlank() }?.let { conds += CCO_USER.USER_ID.likeIgnoreCase("%$it%") }
         searchParam.userNm?.takeIf { it.isNotBlank() }?.let { conds += CCO_USER.USER_NM.likeIgnoreCase("%$it%") }
         searchParam.emailAddr?.takeIf { it.isNotBlank() }?.let { conds += CCO_USER.EMAIL_ADDR.likeIgnoreCase("%$it%") }
         searchParam.deptCd?.takeIf { it.isNotBlank() }?.let { conds += CCO_USER.DEPT_CD.likeIgnoreCase("%$it%") }
+        searchParam.deptNm?.takeIf { it.isNotBlank() }?.let { conds += CCO_DEPT.DEPT_NM.likeIgnoreCase("%$it%") }
         searchParam.deptCds?.takeIf { it.isNotEmpty() }?.let { conds += CCO_USER.DEPT_CD.`in`(it) }
         searchParam.useYn?.let { conds += CCO_USER.USE_YN.eq(it) }
         return conds

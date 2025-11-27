@@ -2,6 +2,7 @@ package com.idrsys.ailis.base.adapter.web
 
 import com.idrsys.ailis.base.application.dto.request.department.DepartmentSearchParam
 import com.idrsys.ailis.base.application.dto.request.department.DepartmentUpdateCommand
+import com.idrsys.ailis.base.application.dto.request.user.UserSearchParam
 import com.idrsys.ailis.base.application.dto.response.DepartmentDetailResponse
 import com.idrsys.ailis.base.shared.vo.AuthenticationAdmin
 import com.idrsys.ailis.base.application.usecase.DepartmentUseCase
@@ -62,9 +63,10 @@ class DepartmentController(
     @Operation(summary = "findUsersByDepartmentId", description = "부서별 사용자 목록 조회")
     suspend fun findUsersByDepartmentId(
         @PathVariable departmentId: String,
+        @ParameterObject param: UserSearchParam,
         @PageableDefault(page = 0, size = 15) pageable: Pageable
     ): Page<UserResponse> {
-        return departmentUseCase.getUsersByDepartment(departmentId, pageable)
+        return departmentUseCase.getUsersByDepartment(departmentId, param, pageable)
     }
 
     @PostMapping
@@ -76,6 +78,7 @@ class DepartmentController(
     ): Department {
         return departmentUseCase.registerDepartment(command, auth.adminId)
     }
+
 
     @PutMapping("/{departmentId}")
     @ResponseStatus(HttpStatus.OK)
