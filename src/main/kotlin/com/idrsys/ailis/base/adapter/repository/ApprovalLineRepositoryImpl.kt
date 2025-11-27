@@ -22,7 +22,7 @@ class ApprovalLineRepositoryImpl (
   override suspend fun findBy(param: ApprovalLineSearchParam, user: User): Flow<ApprovalLine> {
     // 문서 유형이 같은 것만 가져오기
     var condition = CCO_APPR_LINE.APPR_DOC_TYPE_CD.eq(param.apprDocTypeCd)
-    
+
     // 만약 자기자신이 테이블에 있다면 apprSeq가 더 큰 것만 가져오기
     val apprSeq = param.apprDocTypeCd?.let { findIsDeptHead(user.userId, it) }
     if (apprSeq != null) {
