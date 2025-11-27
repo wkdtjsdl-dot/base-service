@@ -57,6 +57,13 @@ class ApprovalLineService (
       )
     }
 
+     result.sortedBy { it.apprSeq }.mapIndexed { idx, it ->
+         ApprovalLineResponse(
+             apprSeq = idx + 1,
+             apprPersonEmpNo = it.apprPersonEmpNo
+         )
+     }
+
     return result.sortedBy { it.apprSeq }.asFlow()
   }
 }
