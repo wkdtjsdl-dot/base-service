@@ -58,44 +58,35 @@ class BzValRepositoryImpl(
     }
 
     override suspend fun count(searchParam: BzValSearchParam): Long {
-        var conditions = CCO_BZ_VAL.USE_YN.eq(DSL.param("useYn", searchParam.useYn ?: true))
+        var conditions = CCO_BZ_VAL.USE_YN.eq(DSL.param("useYn", true))
 
         searchParam.cateCd?.let { cateCd ->
             conditions = conditions.and(CCO_BZ_VAL.CATE_CD.eq(DSL.param("cateCd", cateCd)))
         }
 
+        // keyword가 있으면 전체 필드 검색
         searchParam.keyword?.let { keyword ->
-            val searchCondition = when (searchParam.searchType) {
-                BzValSearchParam.SearchType.BZ_VAL_ID ->
-                    CCO_BZ_VAL.BZ_VAL_ID.like(DSL.param("bzValIdKeyword", "%$keyword%"))
-                BzValSearchParam.SearchType.ITEM_VAL ->
-                    CCO_BZ_VAL.ITEM_VAL01.like(DSL.param("itemVal01Keyword", "%$keyword%"))
-                        .or(CCO_BZ_VAL.ITEM_VAL02.like(DSL.param("itemVal02Keyword", "%$keyword%")))
-                        .or(CCO_BZ_VAL.ITEM_VAL03.like(DSL.param("itemVal03Keyword", "%$keyword%")))
-                        .or(CCO_BZ_VAL.ITEM_VAL04.like(DSL.param("itemVal04Keyword", "%$keyword%")))
-                        .or(CCO_BZ_VAL.ITEM_VAL05.like(DSL.param("itemVal05Keyword", "%$keyword%")))
-                        .or(CCO_BZ_VAL.ITEM_VAL06.like(DSL.param("itemVal06Keyword", "%$keyword%")))
-                        .or(CCO_BZ_VAL.ITEM_VAL07.like(DSL.param("itemVal07Keyword", "%$keyword%")))
-                        .or(CCO_BZ_VAL.ITEM_VAL08.like(DSL.param("itemVal08Keyword", "%$keyword%")))
-                        .or(CCO_BZ_VAL.ITEM_VAL09.like(DSL.param("itemVal09Keyword", "%$keyword%")))
-                        .or(CCO_BZ_VAL.ITEM_VAL10.like(DSL.param("itemVal10Keyword", "%$keyword%")))
-                BzValSearchParam.SearchType.CATE_CD ->
-                    CCO_BZ_VAL.CATE_CD.like(DSL.param("cateCdKeyword", "%$keyword%"))
-                BzValSearchParam.SearchType.ALL ->
-                    CCO_BZ_VAL.BZ_VAL_ID.like(DSL.param("allBzValIdKeyword", "%$keyword%"))
-                        .or(CCO_BZ_VAL.CATE_CD.like(DSL.param("allCateCdKeyword", "%$keyword%")))
-                        .or(CCO_BZ_VAL.ITEM_VAL01.like(DSL.param("allItemVal01Keyword", "%$keyword%")))
-                        .or(CCO_BZ_VAL.ITEM_VAL02.like(DSL.param("allItemVal02Keyword", "%$keyword%")))
-                        .or(CCO_BZ_VAL.ITEM_VAL03.like(DSL.param("allItemVal03Keyword", "%$keyword%")))
-                        .or(CCO_BZ_VAL.ITEM_VAL04.like(DSL.param("allItemVal04Keyword", "%$keyword%")))
-                        .or(CCO_BZ_VAL.ITEM_VAL05.like(DSL.param("allItemVal05Keyword", "%$keyword%")))
-                        .or(CCO_BZ_VAL.ITEM_VAL06.like(DSL.param("allItemVal06Keyword", "%$keyword%")))
-                        .or(CCO_BZ_VAL.ITEM_VAL07.like(DSL.param("allItemVal07Keyword", "%$keyword%")))
-                        .or(CCO_BZ_VAL.ITEM_VAL08.like(DSL.param("allItemVal08Keyword", "%$keyword%")))
-                        .or(CCO_BZ_VAL.ITEM_VAL09.like(DSL.param("allItemVal09Keyword", "%$keyword%")))
-                        .or(CCO_BZ_VAL.ITEM_VAL10.like(DSL.param("allItemVal10Keyword", "%$keyword%")))
-            }
+            val searchCondition = CCO_BZ_VAL.BZ_VAL_ID.like(DSL.param("keywordBzValId", "%$keyword%"))
+                .or(CCO_BZ_VAL.CATE_CD.like(DSL.param("keywordCateCd", "%$keyword%")))
+                .or(CCO_BZ_VAL.ITEM_VAL01.like(DSL.param("keywordItemVal01", "%$keyword%")))
+                .or(CCO_BZ_VAL.ITEM_VAL02.like(DSL.param("keywordItemVal02", "%$keyword%")))
+                .or(CCO_BZ_VAL.ITEM_VAL03.like(DSL.param("keywordItemVal03", "%$keyword%")))
+                .or(CCO_BZ_VAL.ITEM_VAL04.like(DSL.param("keywordItemVal04", "%$keyword%")))
+                .or(CCO_BZ_VAL.ITEM_VAL05.like(DSL.param("keywordItemVal05", "%$keyword%")))
+                .or(CCO_BZ_VAL.ITEM_VAL06.like(DSL.param("keywordItemVal06", "%$keyword%")))
+                .or(CCO_BZ_VAL.ITEM_VAL07.like(DSL.param("keywordItemVal07", "%$keyword%")))
+                .or(CCO_BZ_VAL.ITEM_VAL08.like(DSL.param("keywordItemVal08", "%$keyword%")))
+                .or(CCO_BZ_VAL.ITEM_VAL09.like(DSL.param("keywordItemVal09", "%$keyword%")))
+                .or(CCO_BZ_VAL.ITEM_VAL10.like(DSL.param("keywordItemVal10", "%$keyword%")))
             conditions = conditions.and(searchCondition)
+        }
+
+        // 동적 필드 검색 (평탄화된 itemVal01~10)
+        searchParam.getFieldValuesMap().forEach { (fieldName, value) ->
+            val field = getFieldByName(fieldName)
+            if (field != null) {
+                conditions = conditions.and(field.like(DSL.param("search_$fieldName", "%$value%")))
+            }
         }
 
         val query = dslContext
@@ -104,47 +95,31 @@ class BzValRepositoryImpl(
             .where(conditions)
 
         var bindQuery = databaseClient.sql(query.sql)
-            .bind("useYn", searchParam.useYn ?: true)
+            .bind("useYn", true)
 
         searchParam.cateCd?.let { cateCd ->
             bindQuery = bindQuery.bind("cateCd", cateCd)
         }
 
         searchParam.keyword?.let { keyword ->
-            when (searchParam.searchType) {
-                BzValSearchParam.SearchType.BZ_VAL_ID ->
-                    bindQuery = bindQuery.bind("bzValIdKeyword", "%$keyword%")
-                BzValSearchParam.SearchType.ITEM_VAL -> {
-                    bindQuery = bindQuery
-                        .bind("itemVal01Keyword", "%$keyword%")
-                        .bind("itemVal02Keyword", "%$keyword%")
-                        .bind("itemVal03Keyword", "%$keyword%")
-                        .bind("itemVal04Keyword", "%$keyword%")
-                        .bind("itemVal05Keyword", "%$keyword%")
-                        .bind("itemVal06Keyword", "%$keyword%")
-                        .bind("itemVal07Keyword", "%$keyword%")
-                        .bind("itemVal08Keyword", "%$keyword%")
-                        .bind("itemVal09Keyword", "%$keyword%")
-                        .bind("itemVal10Keyword", "%$keyword%")
-                }
-                BzValSearchParam.SearchType.CATE_CD ->
-                    bindQuery = bindQuery.bind("cateCdKeyword", "%$keyword%")
-                BzValSearchParam.SearchType.ALL -> {
-                    bindQuery = bindQuery
-                        .bind("allBzValIdKeyword", "%$keyword%")
-                        .bind("allCateCdKeyword", "%$keyword%")
-                        .bind("allItemVal01Keyword", "%$keyword%")
-                        .bind("allItemVal02Keyword", "%$keyword%")
-                        .bind("allItemVal03Keyword", "%$keyword%")
-                        .bind("allItemVal04Keyword", "%$keyword%")
-                        .bind("allItemVal05Keyword", "%$keyword%")
-                        .bind("allItemVal06Keyword", "%$keyword%")
-                        .bind("allItemVal07Keyword", "%$keyword%")
-                        .bind("allItemVal08Keyword", "%$keyword%")
-                        .bind("allItemVal09Keyword", "%$keyword%")
-                        .bind("allItemVal10Keyword", "%$keyword%")
-                }
-            }
+            bindQuery = bindQuery
+                .bind("keywordBzValId", "%$keyword%")
+                .bind("keywordCateCd", "%$keyword%")
+                .bind("keywordItemVal01", "%$keyword%")
+                .bind("keywordItemVal02", "%$keyword%")
+                .bind("keywordItemVal03", "%$keyword%")
+                .bind("keywordItemVal04", "%$keyword%")
+                .bind("keywordItemVal05", "%$keyword%")
+                .bind("keywordItemVal06", "%$keyword%")
+                .bind("keywordItemVal07", "%$keyword%")
+                .bind("keywordItemVal08", "%$keyword%")
+                .bind("keywordItemVal09", "%$keyword%")
+                .bind("keywordItemVal10", "%$keyword%")
+        }
+
+        // 동적 필드값 바인딩 (평탄화된 itemVal01~10)
+        searchParam.getFieldValuesMap().forEach { (fieldName, value) ->
+            bindQuery = bindQuery.bind("search_$fieldName", "%$value%")
         }
 
         return bindQuery
@@ -154,45 +129,54 @@ class BzValRepositoryImpl(
             .awaitSingle()
     }
 
+    private fun getFieldByName(fieldName: String): org.jooq.Field<String>? {
+        return when (fieldName.lowercase()) {
+            "bzvalid" -> CCO_BZ_VAL.BZ_VAL_ID
+            "catecd" -> CCO_BZ_VAL.CATE_CD
+            "itemval01" -> CCO_BZ_VAL.ITEM_VAL01
+            "itemval02" -> CCO_BZ_VAL.ITEM_VAL02
+            "itemval03" -> CCO_BZ_VAL.ITEM_VAL03
+            "itemval04" -> CCO_BZ_VAL.ITEM_VAL04
+            "itemval05" -> CCO_BZ_VAL.ITEM_VAL05
+            "itemval06" -> CCO_BZ_VAL.ITEM_VAL06
+            "itemval07" -> CCO_BZ_VAL.ITEM_VAL07
+            "itemval08" -> CCO_BZ_VAL.ITEM_VAL08
+            "itemval09" -> CCO_BZ_VAL.ITEM_VAL09
+            "itemval10" -> CCO_BZ_VAL.ITEM_VAL10
+            else -> null
+        }
+    }
+
     override fun findAll(searchParam: BzValSearchParam, pageable: Pageable): Flow<BzValResponse> {
-        var conditions = CCO_BZ_VAL.USE_YN.eq(DSL.param("useYn", searchParam.useYn ?: true))
+        var conditions = CCO_BZ_VAL.USE_YN.eq(DSL.param("useYn", true))
 
         searchParam.cateCd?.let { cateCd ->
             conditions = conditions.and(CCO_BZ_VAL.CATE_CD.eq(DSL.param("cateCd", cateCd)))
         }
 
+        // keyword가 있으면 전체 필드 검색
         searchParam.keyword?.let { keyword ->
-            val searchCondition = when (searchParam.searchType) {
-                BzValSearchParam.SearchType.BZ_VAL_ID ->
-                    CCO_BZ_VAL.BZ_VAL_ID.like(DSL.param("bzValIdKeyword", "%$keyword%"))
-                BzValSearchParam.SearchType.ITEM_VAL ->
-                    CCO_BZ_VAL.ITEM_VAL01.like(DSL.param("itemVal01Keyword", "%$keyword%"))
-                        .or(CCO_BZ_VAL.ITEM_VAL02.like(DSL.param("itemVal02Keyword", "%$keyword%")))
-                        .or(CCO_BZ_VAL.ITEM_VAL03.like(DSL.param("itemVal03Keyword", "%$keyword%")))
-                        .or(CCO_BZ_VAL.ITEM_VAL04.like(DSL.param("itemVal04Keyword", "%$keyword%")))
-                        .or(CCO_BZ_VAL.ITEM_VAL05.like(DSL.param("itemVal05Keyword", "%$keyword%")))
-                        .or(CCO_BZ_VAL.ITEM_VAL06.like(DSL.param("itemVal06Keyword", "%$keyword%")))
-                        .or(CCO_BZ_VAL.ITEM_VAL07.like(DSL.param("itemVal07Keyword", "%$keyword%")))
-                        .or(CCO_BZ_VAL.ITEM_VAL08.like(DSL.param("itemVal08Keyword", "%$keyword%")))
-                        .or(CCO_BZ_VAL.ITEM_VAL09.like(DSL.param("itemVal09Keyword", "%$keyword%")))
-                        .or(CCO_BZ_VAL.ITEM_VAL10.like(DSL.param("itemVal10Keyword", "%$keyword%")))
-                BzValSearchParam.SearchType.CATE_CD ->
-                    CCO_BZ_VAL.CATE_CD.like(DSL.param("cateCdKeyword", "%$keyword%"))
-                BzValSearchParam.SearchType.ALL ->
-                    CCO_BZ_VAL.BZ_VAL_ID.like(DSL.param("allBzValIdKeyword", "%$keyword%"))
-                        .or(CCO_BZ_VAL.CATE_CD.like(DSL.param("allCateCdKeyword", "%$keyword%")))
-                        .or(CCO_BZ_VAL.ITEM_VAL01.like(DSL.param("allItemVal01Keyword", "%$keyword%")))
-                        .or(CCO_BZ_VAL.ITEM_VAL02.like(DSL.param("allItemVal02Keyword", "%$keyword%")))
-                        .or(CCO_BZ_VAL.ITEM_VAL03.like(DSL.param("allItemVal03Keyword", "%$keyword%")))
-                        .or(CCO_BZ_VAL.ITEM_VAL04.like(DSL.param("allItemVal04Keyword", "%$keyword%")))
-                        .or(CCO_BZ_VAL.ITEM_VAL05.like(DSL.param("allItemVal05Keyword", "%$keyword%")))
-                        .or(CCO_BZ_VAL.ITEM_VAL06.like(DSL.param("allItemVal06Keyword", "%$keyword%")))
-                        .or(CCO_BZ_VAL.ITEM_VAL07.like(DSL.param("allItemVal07Keyword", "%$keyword%")))
-                        .or(CCO_BZ_VAL.ITEM_VAL08.like(DSL.param("allItemVal08Keyword", "%$keyword%")))
-                        .or(CCO_BZ_VAL.ITEM_VAL09.like(DSL.param("allItemVal09Keyword", "%$keyword%")))
-                        .or(CCO_BZ_VAL.ITEM_VAL10.like(DSL.param("allItemVal10Keyword", "%$keyword%")))
-            }
+            val searchCondition = CCO_BZ_VAL.BZ_VAL_ID.like(DSL.param("keywordBzValId", "%$keyword%"))
+                .or(CCO_BZ_VAL.CATE_CD.like(DSL.param("keywordCateCd", "%$keyword%")))
+                .or(CCO_BZ_VAL.ITEM_VAL01.like(DSL.param("keywordItemVal01", "%$keyword%")))
+                .or(CCO_BZ_VAL.ITEM_VAL02.like(DSL.param("keywordItemVal02", "%$keyword%")))
+                .or(CCO_BZ_VAL.ITEM_VAL03.like(DSL.param("keywordItemVal03", "%$keyword%")))
+                .or(CCO_BZ_VAL.ITEM_VAL04.like(DSL.param("keywordItemVal04", "%$keyword%")))
+                .or(CCO_BZ_VAL.ITEM_VAL05.like(DSL.param("keywordItemVal05", "%$keyword%")))
+                .or(CCO_BZ_VAL.ITEM_VAL06.like(DSL.param("keywordItemVal06", "%$keyword%")))
+                .or(CCO_BZ_VAL.ITEM_VAL07.like(DSL.param("keywordItemVal07", "%$keyword%")))
+                .or(CCO_BZ_VAL.ITEM_VAL08.like(DSL.param("keywordItemVal08", "%$keyword%")))
+                .or(CCO_BZ_VAL.ITEM_VAL09.like(DSL.param("keywordItemVal09", "%$keyword%")))
+                .or(CCO_BZ_VAL.ITEM_VAL10.like(DSL.param("keywordItemVal10", "%$keyword%")))
             conditions = conditions.and(searchCondition)
+        }
+
+        // 동적 필드 검색 (평탄화된 itemVal01~10)
+        searchParam.getFieldValuesMap().forEach { (fieldName, value) ->
+            val field = getFieldByName(fieldName)
+            if (field != null) {
+                conditions = conditions.and(field.like(DSL.param("search_$fieldName", "%$value%")))
+            }
         }
 
         val query = dslContext
@@ -222,47 +206,31 @@ class BzValRepositoryImpl(
             .offset(DSL.param("pageOffset", pageable.offset.toInt()))
 
         var bindQuery = databaseClient.sql(query.sql)
-            .bind("useYn", searchParam.useYn ?: true)
+            .bind("useYn", true)
 
         searchParam.cateCd?.let { cateCd ->
             bindQuery = bindQuery.bind("cateCd", cateCd)
         }
 
         searchParam.keyword?.let { keyword ->
-            when (searchParam.searchType) {
-                BzValSearchParam.SearchType.BZ_VAL_ID ->
-                    bindQuery = bindQuery.bind("bzValIdKeyword", "%$keyword%")
-                BzValSearchParam.SearchType.ITEM_VAL -> {
-                    bindQuery = bindQuery
-                        .bind("itemVal01Keyword", "%$keyword%")
-                        .bind("itemVal02Keyword", "%$keyword%")
-                        .bind("itemVal03Keyword", "%$keyword%")
-                        .bind("itemVal04Keyword", "%$keyword%")
-                        .bind("itemVal05Keyword", "%$keyword%")
-                        .bind("itemVal06Keyword", "%$keyword%")
-                        .bind("itemVal07Keyword", "%$keyword%")
-                        .bind("itemVal08Keyword", "%$keyword%")
-                        .bind("itemVal09Keyword", "%$keyword%")
-                        .bind("itemVal10Keyword", "%$keyword%")
-                }
-                BzValSearchParam.SearchType.CATE_CD ->
-                    bindQuery = bindQuery.bind("cateCdKeyword", "%$keyword%")
-                BzValSearchParam.SearchType.ALL -> {
-                    bindQuery = bindQuery
-                        .bind("allBzValIdKeyword", "%$keyword%")
-                        .bind("allCateCdKeyword", "%$keyword%")
-                        .bind("allItemVal01Keyword", "%$keyword%")
-                        .bind("allItemVal02Keyword", "%$keyword%")
-                        .bind("allItemVal03Keyword", "%$keyword%")
-                        .bind("allItemVal04Keyword", "%$keyword%")
-                        .bind("allItemVal05Keyword", "%$keyword%")
-                        .bind("allItemVal06Keyword", "%$keyword%")
-                        .bind("allItemVal07Keyword", "%$keyword%")
-                        .bind("allItemVal08Keyword", "%$keyword%")
-                        .bind("allItemVal09Keyword", "%$keyword%")
-                        .bind("allItemVal10Keyword", "%$keyword%")
-                }
-            }
+            bindQuery = bindQuery
+                .bind("keywordBzValId", "%$keyword%")
+                .bind("keywordCateCd", "%$keyword%")
+                .bind("keywordItemVal01", "%$keyword%")
+                .bind("keywordItemVal02", "%$keyword%")
+                .bind("keywordItemVal03", "%$keyword%")
+                .bind("keywordItemVal04", "%$keyword%")
+                .bind("keywordItemVal05", "%$keyword%")
+                .bind("keywordItemVal06", "%$keyword%")
+                .bind("keywordItemVal07", "%$keyword%")
+                .bind("keywordItemVal08", "%$keyword%")
+                .bind("keywordItemVal09", "%$keyword%")
+                .bind("keywordItemVal10", "%$keyword%")
+        }
+
+        // 동적 필드값 바인딩 (평탄화된 itemVal01~10)
+        searchParam.getFieldValuesMap().forEach { (fieldName, value) ->
+            bindQuery = bindQuery.bind("search_$fieldName", "%$value%")
         }
 
         return bindQuery
