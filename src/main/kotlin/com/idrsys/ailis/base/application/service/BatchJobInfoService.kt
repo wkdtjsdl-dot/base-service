@@ -6,12 +6,12 @@ import com.idrsys.ailis.base.application.dto.request.batchjob.BatchJobInfoUpdate
 import com.idrsys.ailis.base.application.dto.request.batchjob.BatchRunResultSearchParam
 import com.idrsys.ailis.base.application.dto.response.BatchJobInfoResponse
 import com.idrsys.ailis.base.application.dto.response.BatchRunResultResponse
+import com.idrsys.ailis.base.application.dto.response.ScheduledBatchJobResponse
 import com.idrsys.ailis.base.application.required.repository.BatchJobInfoRepository
 import com.idrsys.ailis.base.application.usecase.BatchJobInfoUseCase
 import com.idrsys.ailis.base.domain.model.BatchJobInfo
 import com.idrsys.ailis.base.shared.exception.NotFoundException
 import com.idrsys.ailis.base.shared.mapper.BatchJobInfoMapper
-import com.idrsys.ailis.base.shared.mapper.BatchRunResultMapper
 import io.github.oshai.kotlinlogging.KotlinLogging
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
@@ -52,6 +52,17 @@ class BatchJobInfoService(
             .map { batchJobInfo ->
                 batchJobInfoMapper.toResponse(batchJobInfo)
             }
+
+    override suspend fun getActiveScheduledBatchJobs(): Flow<ScheduledBatchJobResponse> {
+        val searchParam = BatchJobInfoSearchParam(
+            useYn = true,
+            batchTypeCd = "BT_SC"
+        )
+        return batchJobInfoRepository.searchBatchJobInfos(searchParam)
+            .map { batchJobInfo ->
+                batchJobInfoMapper.toScheduledResponse(batchJobInfo)
+            }
+    }
 
     @Transactional(readOnly = false)
     override suspend fun createBatchJobInfo(command: BatchJobInfoCreateCommand, creator: String): BatchJobInfo {

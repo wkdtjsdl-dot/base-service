@@ -3,8 +3,9 @@ package com.idrsys.ailis.base.application.dto.request.bzval
 
 
 data class BzValSearchParam(
-    val keyword: String? = null,
     val cateCd: String? = null,
+    val keyword: String? = null,
+    val keyName: String? = null,
     val searchType: SearchType = SearchType.ALL,
     val useYn: Boolean? = true
 ) {

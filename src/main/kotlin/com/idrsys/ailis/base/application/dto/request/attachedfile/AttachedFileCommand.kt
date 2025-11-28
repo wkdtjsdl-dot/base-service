@@ -7,6 +7,11 @@ data class AttachedFileCreateCommand(
     val uploadType: String,
 
     /**
+     * 추가정보코드(계약서, 견적서, 사업자등록증)
+     */
+    val additionalInfoCd: String? = null,
+
+    /**
      * 파일 저장 경로
      */
     val filePath: String,

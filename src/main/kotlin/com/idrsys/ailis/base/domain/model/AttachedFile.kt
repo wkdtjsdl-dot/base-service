@@ -38,6 +38,9 @@ data class AttachedFile(
     @Column("mime_type_cd")
     val mimeType: String?,
 
+    @Column("add_info_cd")
+    val additionalInfoCd: String? = null,
+
     @Column("use_yn")
     val useYn: Boolean = true,
 
