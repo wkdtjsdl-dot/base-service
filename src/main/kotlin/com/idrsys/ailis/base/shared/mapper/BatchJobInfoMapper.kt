@@ -2,6 +2,7 @@ package com.idrsys.ailis.base.shared.mapper
 
 import com.idrsys.ailis.base.application.dto.request.batchjob.BatchJobInfoCreateCommand
 import com.idrsys.ailis.base.application.dto.response.BatchJobInfoResponse
+import com.idrsys.ailis.base.application.dto.response.ScheduledBatchJobResponse
 import com.idrsys.ailis.base.domain.model.BatchJobInfo
 import org.mapstruct.Mapper
 import org.mapstruct.Mapping
@@ -21,4 +22,10 @@ interface BatchJobInfoMapper {
     fun toDomain(command: BatchJobInfoCreateCommand, creator: String, crDtime: LocalDateTime): BatchJobInfo
 
     fun toResponse(batchJobInfo: BatchJobInfo): BatchJobInfoResponse
+
+    /**
+     * 스케줄링용 경량 응답으로 변환
+     * Inner API 전용: 배치 작업 스케줄링에 필요한 최소 정보만 매핑
+     */
+    fun toScheduledResponse(batchJobInfo: BatchJobInfo): ScheduledBatchJobResponse
 }

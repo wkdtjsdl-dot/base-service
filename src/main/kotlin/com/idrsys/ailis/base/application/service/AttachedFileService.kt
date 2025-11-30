@@ -24,10 +24,10 @@ class AttachedFileService(private val attachedFileRepository: AttachedFileCustom
     @Transactional(readOnly = false)
     override suspend fun saveAttachedFiles(request: AttachedFileGroupCreateCommand, creator: String): String {
         val now = LocalDateTime.now()
-        val newAttachedFileGroupId = UUID.randomUUID().toString()
+//        val newAttachedFileGroupId = UUID.randomUUID().toString()
 
         // 1. 기존 파일 재사용 (새 그룹 ID로 복사)
-        if (request.existingFileIds.isNotEmpty()) {
+        val newAttachedFileGroupId = if (request.existingFileIds.isNotEmpty()) {
             val existingFiles = attachedFileRepository.findByIds(request.existingFileIds)
 
             // 요청된 파일 ID가 모두 존재하는지 검증
@@ -35,17 +35,26 @@ class AttachedFileService(private val attachedFileRepository: AttachedFileCustom
                 "일부 파일을 찾을 수 없습니다. 요청: ${request.existingFileIds.size}, 조회: ${existingFiles.size}"
             }
 
-            existingFiles.forEach { existing ->
-                val copiedFile = existing.copy(
-                    attachedFileId = null,  // 새 ID 자동 생성
-                    attachedFileGroupId = newAttachedFileGroupId,
-                    creator = creator,
-                    createDtime = now,
-                    updater = creator,
-                    updateDtime = now
-                )
-                attachedFileRepository.save(copiedFile)
+            require(existingFiles.distinctBy { it.attachedFileGroupId }.size == 1) {
+                "같은 그룹에 속하지 않은 파일이 있습니다."
             }
+
+            requireNotNull(existingFiles[0].attachedFileGroupId) {
+                "파일 그룹 식별자가 유효하지 않습니다."
+            }
+//            existingFiles.forEach { existing ->
+//                val copiedFile = existing.copy(
+//                    attachedFileId = null,  // 새 ID 자동 생성
+//                    attachedFileGroupId = newAttachedFileGroupId,
+//                    creator = creator,
+//                    createDtime = now,
+//                    updater = creator,
+//                    updateDtime = now
+//                )
+//                attachedFileRepository.save(copiedFile)
+//            }
+        } else {
+            UUID.randomUUID().toString()
         }
 
         // 2. 새 파일 저장
@@ -53,6 +62,7 @@ class AttachedFileService(private val attachedFileRepository: AttachedFileCustom
             val newFile = AttachedFile(
                 attachedFileGroupId = newAttachedFileGroupId,
                 fileType = AttachedFileType.valueOf(command.uploadType),
+                additionalInfoCd = command.additionalInfoCd,
                 filePath = command.filePath,
                 fileName = command.realFileName,
                 orgFileName = command.orgFileName,

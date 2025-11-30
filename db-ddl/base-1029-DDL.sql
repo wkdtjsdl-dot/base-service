@@ -472,18 +472,19 @@ COMMENT ON COLUMN base_scm.csy_auth_resource_access.update_dtime IS '수정일�
 CREATE TABLE base_scm.csy_atch_file (
     atch_file_id   VARCHAR(50) PRIMARY KEY,  -- 첨부파일아이디
     atch_grup_id   VARCHAR(50) NOT NULL,     -- 첨부그룹번호
-    file_type_cd   VARCHAR(50) NOT NULL, -- 파일유형코드
-    file_path      VARCHAR(200),        -- 파일경로
-    file_nm        VARCHAR(200) NOT NULL, -- 파일명
-    origin_file_nm VARCHAR(200) NOT NULL, -- 원래파일명
-    file_ext       VARCHAR(10) NOT NULL,  -- 파일확장자
-    file_size      VARCHAR(500) NOT NULL, -- 파일크기
-    mime_type_cd   VARCHAR(50) NOT NULL,  -- MIME유형코드
+    file_type_cd   VARCHAR(50) NOT NULL,     -- 파일유형코드
+    file_path      VARCHAR(200),             -- 파일경로
+    file_nm        VARCHAR(200) NOT NULL,    -- 파일명
+    origin_file_nm VARCHAR(200) NOT NULL,    -- 원래파일명
+    file_ext       VARCHAR(10) NOT NULL,     -- 파일확장자
+    file_size      VARCHAR(500) NOT NULL,    -- 파일크기
+    mime_type_cd   VARCHAR(50) NOT NULL,     -- MIME유형코드
+    add_info_cd    VARCHAR(50)     NULL,     -- 추가정보코드(계약서, 견적서, 사업자등록증)
     use_yn         BOOLEAN     NOT NULL DEFAULT false, -- 사용여부
-    creator        VARCHAR(50) NOT NULL, -- 생성자
-    create_dtime   TIMESTAMP NOT NULL,   -- 생성일시
-    updater        VARCHAR(50) NOT NULL, -- 수정자
-    update_dtime   TIMESTAMP NOT NULL    -- 수정일시
+    creator        VARCHAR(50) NOT NULL,     -- 생성자
+    create_dtime   TIMESTAMP NOT NULL,       -- 생성일시
+    updater        VARCHAR(50) NOT NULL,     -- 수정자
+    update_dtime   TIMESTAMP NOT NULL        -- 수정일시
 );
 
 COMMENT ON TABLE base_scm.csy_atch_file IS '첨부파일';
