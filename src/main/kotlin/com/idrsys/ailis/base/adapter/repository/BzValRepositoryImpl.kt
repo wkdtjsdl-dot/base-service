@@ -58,6 +58,25 @@ class BzValRepositoryImpl(
     }
 
     override suspend fun count(searchParam: BzValSearchParam): Long {
+        val conditions = buildSearchConditions(searchParam)
+        val query = dslContext
+            .selectCount()
+            .from(CCO_BZ_VAL)
+            .where(conditions)
+
+        val bindQuery = bindSearchParameters(
+            databaseClient.sql(query.sql),
+            searchParam
+        )
+
+        return bindQuery
+            .fetch()
+            .one()
+            .map { row -> row["count"] as? Long ?: 0L }
+            .awaitSingle()
+    }
+
+    private fun buildSearchConditions(searchParam: BzValSearchParam): org.jooq.Condition {
         var conditions = CCO_BZ_VAL.USE_YN.eq(DSL.param("useYn", true))
 
         searchParam.cateCd?.let { cateCd ->
@@ -72,13 +91,14 @@ class BzValRepositoryImpl(
             }
         }
 
-        val query = dslContext
-            .selectCount()
-            .from(CCO_BZ_VAL)
-            .where(conditions)
+        return conditions
+    }
 
-        var bindQuery = databaseClient.sql(query.sql)
-            .bind("useYn", true)
+    private fun bindSearchParameters(
+        initialQuery: DatabaseClient.GenericExecuteSpec,
+        searchParam: BzValSearchParam
+    ): DatabaseClient.GenericExecuteSpec {
+        var bindQuery = initialQuery.bind("useYn", true)
 
         searchParam.cateCd?.let { cateCd ->
             bindQuery = bindQuery.bind("cateCd", cateCd)
@@ -90,10 +110,6 @@ class BzValRepositoryImpl(
         }
 
         return bindQuery
-            .fetch()
-            .one()
-            .map { row -> row["count"] as Long }
-            .awaitSingle()
     }
 
     private fun getFieldByName(fieldName: String): org.jooq.Field<String>? {
@@ -115,20 +131,7 @@ class BzValRepositoryImpl(
     }
 
     override fun findAll(searchParam: BzValSearchParam, pageable: Pageable): Flow<BzValResponse> {
-        var conditions = CCO_BZ_VAL.USE_YN.eq(DSL.param("useYn", true))
-
-        searchParam.cateCd?.let { cateCd ->
-            conditions = conditions.and(CCO_BZ_VAL.CATE_CD.eq(DSL.param("cateCd", cateCd)))
-        }
-
-        // 동적 필드 검색 (평탄화된 itemVal01~10)
-        searchParam.getFieldValuesMap().forEach { (fieldName, value) ->
-            val field = getFieldByName(fieldName)
-            if (field != null) {
-                conditions = conditions.and(field.like(DSL.param("search_$fieldName", "%$value%")))
-            }
-        }
-
+        val conditions = buildSearchConditions(searchParam)
         val query = dslContext
             .select(
                 CCO_BZ_VAL.BZ_VAL_ID,
@@ -155,44 +158,45 @@ class BzValRepositoryImpl(
             .limit(DSL.param("pageSize", pageable.pageSize))
             .offset(DSL.param("pageOffset", pageable.offset.toInt()))
 
-        var bindQuery = databaseClient.sql(query.sql)
-            .bind("useYn", true)
-
-        searchParam.cateCd?.let { cateCd ->
-            bindQuery = bindQuery.bind("cateCd", cateCd)
-        }
-
-        // 동적 필드값 바인딩 (평탄화된 itemVal01~10)
-        searchParam.getFieldValuesMap().forEach { (fieldName, value) ->
-            bindQuery = bindQuery.bind("search_$fieldName", "%$value%")
-        }
+        val bindQuery = bindSearchParameters(
+            databaseClient.sql(query.sql),
+            searchParam
+        )
 
         return bindQuery
             .bind("pageSize", pageable.pageSize)
             .bind("pageOffset", pageable.offset.toInt())
             .fetch()
             .all()
-            .map { row ->
-                BzValResponse(
-                    bzValId = row["bz_val_id"] as String,
-                    cateCd = row["cate_cd"] as String,
-                    itemVal01 = row["item_val01"] as String?,
-                    itemVal02 = row["item_val02"] as String?,
-                    itemVal03 = row["item_val03"] as String?,
-                    itemVal04 = row["item_val04"] as String?,
-                    itemVal05 = row["item_val05"] as String?,
-                    itemVal06 = row["item_val06"] as String?,
-                    itemVal07 = row["item_val07"] as String?,
-                    itemVal08 = row["item_val08"] as String?,
-                    itemVal09 = row["item_val09"] as String?,
-                    itemVal10 = row["item_val10"] as String?,
-                    useYn = row["use_yn"] as Boolean,
-                    creator = row["creator"] as String,
-                    createDtime = row["create_dtime"] as LocalDateTime,
-                    updater = row["updater"] as String,
-                    updateDtime = row["update_dtime"] as LocalDateTime
-                )
-            }
+            .map { row -> mapToBzValResponse(row) }
             .asFlow()
+    }
+
+    private fun mapToBzValResponse(row: Map<String, Any>): BzValResponse {
+        return BzValResponse(
+            bzValId = row["bz_val_id"] as? String
+                ?: throw IllegalStateException("bz_val_id is required but was null"),
+            cateCd = row["cate_cd"] as? String
+                ?: throw IllegalStateException("cate_cd is required but was null"),
+            itemVal01 = row["item_val01"] as? String,
+            itemVal02 = row["item_val02"] as? String,
+            itemVal03 = row["item_val03"] as? String,
+            itemVal04 = row["item_val04"] as? String,
+            itemVal05 = row["item_val05"] as? String,
+            itemVal06 = row["item_val06"] as? String,
+            itemVal07 = row["item_val07"] as? String,
+            itemVal08 = row["item_val08"] as? String,
+            itemVal09 = row["item_val09"] as? String,
+            itemVal10 = row["item_val10"] as? String,
+            useYn = row["use_yn"] as? Boolean ?: false,
+            creator = row["creator"] as? String
+                ?: throw IllegalStateException("creator is required but was null"),
+            createDtime = row["create_dtime"] as? LocalDateTime
+                ?: throw IllegalStateException("create_dtime is required but was null"),
+            updater = row["updater"] as? String
+                ?: throw IllegalStateException("updater is required but was null"),
+            updateDtime = row["update_dtime"] as? LocalDateTime
+                ?: throw IllegalStateException("update_dtime is required but was null")
+        )
     }
 }
