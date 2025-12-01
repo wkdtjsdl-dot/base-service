@@ -1,7 +1,6 @@
 package com.idrsys.ailis.base.application.dto.request.bzval
 
 data class BzValSearchParam(
-    val keyword: String? = null,
     val cateCd: String? = null,
     // 평탄화된 검색 필드 (최대 10개)
     val itemVal01: String? = null,

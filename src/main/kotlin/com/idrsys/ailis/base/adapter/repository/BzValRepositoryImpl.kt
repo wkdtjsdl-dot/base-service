@@ -64,23 +64,6 @@ class BzValRepositoryImpl(
             conditions = conditions.and(CCO_BZ_VAL.CATE_CD.eq(DSL.param("cateCd", cateCd)))
         }
 
-        // keyword가 있으면 전체 필드 검색
-        searchParam.keyword?.let { keyword ->
-            val searchCondition = CCO_BZ_VAL.BZ_VAL_ID.like(DSL.param("keywordBzValId", "%$keyword%"))
-                .or(CCO_BZ_VAL.CATE_CD.like(DSL.param("keywordCateCd", "%$keyword%")))
-                .or(CCO_BZ_VAL.ITEM_VAL01.like(DSL.param("keywordItemVal01", "%$keyword%")))
-                .or(CCO_BZ_VAL.ITEM_VAL02.like(DSL.param("keywordItemVal02", "%$keyword%")))
-                .or(CCO_BZ_VAL.ITEM_VAL03.like(DSL.param("keywordItemVal03", "%$keyword%")))
-                .or(CCO_BZ_VAL.ITEM_VAL04.like(DSL.param("keywordItemVal04", "%$keyword%")))
-                .or(CCO_BZ_VAL.ITEM_VAL05.like(DSL.param("keywordItemVal05", "%$keyword%")))
-                .or(CCO_BZ_VAL.ITEM_VAL06.like(DSL.param("keywordItemVal06", "%$keyword%")))
-                .or(CCO_BZ_VAL.ITEM_VAL07.like(DSL.param("keywordItemVal07", "%$keyword%")))
-                .or(CCO_BZ_VAL.ITEM_VAL08.like(DSL.param("keywordItemVal08", "%$keyword%")))
-                .or(CCO_BZ_VAL.ITEM_VAL09.like(DSL.param("keywordItemVal09", "%$keyword%")))
-                .or(CCO_BZ_VAL.ITEM_VAL10.like(DSL.param("keywordItemVal10", "%$keyword%")))
-            conditions = conditions.and(searchCondition)
-        }
-
         // 동적 필드 검색 (평탄화된 itemVal01~10)
         searchParam.getFieldValuesMap().forEach { (fieldName, value) ->
             val field = getFieldByName(fieldName)
@@ -99,22 +82,6 @@ class BzValRepositoryImpl(
 
         searchParam.cateCd?.let { cateCd ->
             bindQuery = bindQuery.bind("cateCd", cateCd)
-        }
-
-        searchParam.keyword?.let { keyword ->
-            bindQuery = bindQuery
-                .bind("keywordBzValId", "%$keyword%")
-                .bind("keywordCateCd", "%$keyword%")
-                .bind("keywordItemVal01", "%$keyword%")
-                .bind("keywordItemVal02", "%$keyword%")
-                .bind("keywordItemVal03", "%$keyword%")
-                .bind("keywordItemVal04", "%$keyword%")
-                .bind("keywordItemVal05", "%$keyword%")
-                .bind("keywordItemVal06", "%$keyword%")
-                .bind("keywordItemVal07", "%$keyword%")
-                .bind("keywordItemVal08", "%$keyword%")
-                .bind("keywordItemVal09", "%$keyword%")
-                .bind("keywordItemVal10", "%$keyword%")
         }
 
         // 동적 필드값 바인딩 (평탄화된 itemVal01~10)
@@ -152,23 +119,6 @@ class BzValRepositoryImpl(
 
         searchParam.cateCd?.let { cateCd ->
             conditions = conditions.and(CCO_BZ_VAL.CATE_CD.eq(DSL.param("cateCd", cateCd)))
-        }
-
-        // keyword가 있으면 전체 필드 검색
-        searchParam.keyword?.let { keyword ->
-            val searchCondition = CCO_BZ_VAL.BZ_VAL_ID.like(DSL.param("keywordBzValId", "%$keyword%"))
-                .or(CCO_BZ_VAL.CATE_CD.like(DSL.param("keywordCateCd", "%$keyword%")))
-                .or(CCO_BZ_VAL.ITEM_VAL01.like(DSL.param("keywordItemVal01", "%$keyword%")))
-                .or(CCO_BZ_VAL.ITEM_VAL02.like(DSL.param("keywordItemVal02", "%$keyword%")))
-                .or(CCO_BZ_VAL.ITEM_VAL03.like(DSL.param("keywordItemVal03", "%$keyword%")))
-                .or(CCO_BZ_VAL.ITEM_VAL04.like(DSL.param("keywordItemVal04", "%$keyword%")))
-                .or(CCO_BZ_VAL.ITEM_VAL05.like(DSL.param("keywordItemVal05", "%$keyword%")))
-                .or(CCO_BZ_VAL.ITEM_VAL06.like(DSL.param("keywordItemVal06", "%$keyword%")))
-                .or(CCO_BZ_VAL.ITEM_VAL07.like(DSL.param("keywordItemVal07", "%$keyword%")))
-                .or(CCO_BZ_VAL.ITEM_VAL08.like(DSL.param("keywordItemVal08", "%$keyword%")))
-                .or(CCO_BZ_VAL.ITEM_VAL09.like(DSL.param("keywordItemVal09", "%$keyword%")))
-                .or(CCO_BZ_VAL.ITEM_VAL10.like(DSL.param("keywordItemVal10", "%$keyword%")))
-            conditions = conditions.and(searchCondition)
         }
 
         // 동적 필드 검색 (평탄화된 itemVal01~10)
@@ -210,22 +160,6 @@ class BzValRepositoryImpl(
 
         searchParam.cateCd?.let { cateCd ->
             bindQuery = bindQuery.bind("cateCd", cateCd)
-        }
-
-        searchParam.keyword?.let { keyword ->
-            bindQuery = bindQuery
-                .bind("keywordBzValId", "%$keyword%")
-                .bind("keywordCateCd", "%$keyword%")
-                .bind("keywordItemVal01", "%$keyword%")
-                .bind("keywordItemVal02", "%$keyword%")
-                .bind("keywordItemVal03", "%$keyword%")
-                .bind("keywordItemVal04", "%$keyword%")
-                .bind("keywordItemVal05", "%$keyword%")
-                .bind("keywordItemVal06", "%$keyword%")
-                .bind("keywordItemVal07", "%$keyword%")
-                .bind("keywordItemVal08", "%$keyword%")
-                .bind("keywordItemVal09", "%$keyword%")
-                .bind("keywordItemVal10", "%$keyword%")
         }
 
         // 동적 필드값 바인딩 (평탄화된 itemVal01~10)
