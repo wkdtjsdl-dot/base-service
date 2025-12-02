@@ -16,6 +16,7 @@ class ActionLogService(
     private val actionLogRepository: ActionLogCustomRepository
 ) : ActionLogUseCase {
 
+    @Transactional(readOnly = true)
     override suspend fun searchActionLogs(searchParam: ActionLogSearchParam, pageable: Pageable): Page<ActionLogResponse> {
         return actionLogRepository.findBySearchParam(searchParam, pageable)
     }

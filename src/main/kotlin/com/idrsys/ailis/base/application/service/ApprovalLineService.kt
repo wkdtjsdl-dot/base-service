@@ -10,6 +10,7 @@ import com.idrsys.ailis.base.domain.model.Department
 import com.idrsys.ailis.base.domain.model.User
 import kotlinx.coroutines.flow.*
 import org.springframework.stereotype.Service
+import org.springframework.transaction.annotation.Transactional
 
 @Service
 class ApprovalLineService (
@@ -24,6 +25,7 @@ class ApprovalLineService (
     private const val INITIAL_APPR_SEQ = 0
   }
 
+  @Transactional(readOnly = true)
   override suspend fun findApprovalLines(param: ApprovalLineSearchParam): Flow<ApprovalLineResponse> {
     val requester = getRequester(param.userId) // 사용자 조회
     val dept = getDepartment(requester.deptCd) // 사용자 부서 조회

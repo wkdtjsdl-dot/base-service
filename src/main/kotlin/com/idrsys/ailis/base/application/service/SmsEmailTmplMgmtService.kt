@@ -15,6 +15,7 @@ import org.springframework.data.domain.Page
 import org.springframework.data.domain.PageImpl
 import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
+import org.springframework.transaction.annotation.Transactional
 import java.time.LocalDateTime
 
 @Service
@@ -23,6 +24,7 @@ class SmsEmailTmplMgmtService(
     private val smsEmailTmplMgmtMapper: SmsEmailTmplMgmtMapper
 ) : SmsEmailTmplMgmtUseCase {
 
+    @Transactional(readOnly = true)
     override suspend fun findAll(param: SmsEmailTmplMgmtSearchParam, pageable: Pageable): Page<SmsEmailTmplMgmtResponse> {
         val content = smsEmailTmplMgmtRepository.findAll(param, pageable)
             .map(smsEmailTmplMgmtMapper::toResponse)
@@ -31,6 +33,7 @@ class SmsEmailTmplMgmtService(
         return PageImpl(content, pageable, total)
     }
 
+    @Transactional(readOnly = true)
     override suspend fun findById(tmplId: Long): SmsEmailTmplMgmtResponse {
         val smsEmailTmplMgmt = smsEmailTmplMgmtRepository.findById(tmplId)
             ?: throw NotFoundException("SMS/이메일 템플릿을 찾을 수 없습니다: $tmplId")
@@ -38,11 +41,13 @@ class SmsEmailTmplMgmtService(
         return smsEmailTmplMgmtMapper.toResponse(smsEmailTmplMgmt)
     }
 
+    @Transactional
     override suspend fun registerSmsEmailTmplMgmt(command: SmsEmailTmplMgmtCommand, creator: String): SmsEmailTmplMgmt {
         val newTemplate = smsEmailTmplMgmtMapper.toDomain(command, creator, LocalDateTime.now()).apply { setAsNew() }
         return smsEmailTmplMgmtRepository.save(newTemplate)
     }
 
+    @Transactional
     override suspend fun updateSmsEmailTmplMgmt(tmplId: Long, command: SmsEmailTmplMgmtUpdateCommand, updater: String): SmsEmailTmplMgmt {
         val smsEmailTmplMgmt = smsEmailTmplMgmtRepository.findById(tmplId)
             ?: throw NotFoundException("SMS/이메일 템플릿을 찾을 수 없습니다: $tmplId")
@@ -52,6 +57,7 @@ class SmsEmailTmplMgmtService(
         return smsEmailTmplMgmtRepository.save(smsEmailTmplMgmt)
     }
 
+    @Transactional
     override suspend fun deleteSmsEmailTmplMgmt(tmplId: Long, updater: String) {
         smsEmailTmplMgmtRepository.findById(tmplId)
             ?: throw NotFoundException("SMS/이메일 템플릿을 찾을 수 없습니다: $tmplId")
