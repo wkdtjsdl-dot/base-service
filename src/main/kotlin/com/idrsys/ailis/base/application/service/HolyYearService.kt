@@ -8,12 +8,14 @@ import com.idrsys.ailis.base.shared.mapper.HolyYearMapper
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import org.springframework.stereotype.Service
+import org.springframework.transaction.annotation.Transactional
 
 @Service
 class HolyYearService(
     private val holyYearRepository: HolyYearCustomRepository,
     private val holyYearMapper: HolyYearMapper
 ) : HolyYearUseCase {
+    @Transactional(readOnly = true)
     override fun findAll(param: HolyYearSearchParam): Flow<HolyYearResponse> {
         return holyYearRepository.findAll(param)
             .map { holyYearMapper.toResponse(it) }

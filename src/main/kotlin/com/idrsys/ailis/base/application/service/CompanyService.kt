@@ -11,6 +11,7 @@ import com.idrsys.ailis.base.shared.mapper.CompanyMapper
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import org.springframework.stereotype.Service
+import org.springframework.transaction.annotation.Transactional
 import java.time.LocalDateTime
 
 @Service
@@ -19,10 +20,12 @@ class CompanyService(
     private val companyMapper: CompanyMapper
 ) : CompanyUseCase {
 
+    @Transactional(readOnly = true)
     override fun getCompanies(param: CompanySearchParam): Flow<CompanyResponse> {
         return companyRepository.findAllBy(param).map(companyMapper::toResponse)
     }
 
+    @Transactional
     override suspend fun registerCompany(command: CompanyRegisterCommand, creator: String): CompanyResponse {
         val now = LocalDateTime.now()
         val company = companyMapper.toDomain(command, creator, now).apply {
@@ -32,6 +35,7 @@ class CompanyService(
         return companyMapper.toResponse(savedCompany)
     }
 
+    @Transactional
     override suspend fun updateCompany(compCd: Long, command: CompanyUpdateCommand, updater: String): CompanyResponse {
         val company = companyRepository.findById(compCd) ?: throw Exception("Company not found")
         company.update(command, updater)

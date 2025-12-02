@@ -29,6 +29,7 @@ import org.springframework.data.domain.PageImpl
 import org.springframework.data.domain.Pageable
 import org.springframework.data.domain.Sort
 import org.springframework.stereotype.Service
+import org.springframework.transaction.annotation.Transactional
 import java.time.LocalDateTime
 
 @Service
@@ -39,10 +40,12 @@ class DepartmentService(
     private val departmentMapper: DepartmentMapper
 ) : DepartmentUseCase {
 
+    @Transactional(readOnly = true)
     override suspend fun findAll(): Flow<DepartmentResponse> {
         return departmentRepository.findAll().map(departmentMapper::toResponse)
     }
 
+    @Transactional(readOnly = true)
     override suspend fun findAllAsTree(): List<DepartmentTreeResponse> {
         val departments = departmentRepository.findForTree().toList()
         val departmentsByParent = departments.groupBy { if (it.upDeptCd.isNullOrBlank()) null else it.upDeptCd }
@@ -64,6 +67,7 @@ class DepartmentService(
         return buildTree(null)
     }
 
+    @Transactional(readOnly = true)
     @OptIn(ExperimentalCoroutinesApi::class)
     override fun searchDepartments(param: DepartmentSearchParam): Flow<DepartmentListResponse> {
         return departmentRepository.findBy(param).flatMapMerge { dept ->
@@ -81,6 +85,7 @@ class DepartmentService(
         }
     }
 
+    @Transactional
     override suspend fun registerDepartment(command: DepartmentRegisterCommand, creator: String): Department {
         if (departmentRepository.existsById(command.deptCd)) {
             throw DuplicateDepartmentException("이미 존재하는 부서 ID입니다: ${command.deptCd}")
@@ -91,6 +96,7 @@ class DepartmentService(
         return departmentRepository.save(newDepartment)
     }
 
+    @Transactional
     override suspend fun updateDepartment(departmentId: String, command: DepartmentUpdateCommand, updater: String): Department {
         val department = departmentRepository.findById(departmentId)
             ?: throw DepartmentNotFoundException("부서를 찾을 수 없습니다: $departmentId")
@@ -100,6 +106,7 @@ class DepartmentService(
         return departmentRepository.save(department)
     }
 
+    @Transactional(readOnly = true)
     override suspend fun findDepartmentById(departmentId: String): DepartmentDetailResponse {
         val department = departmentRepository.findById(departmentId)
             ?: throw DepartmentNotFoundException("부서를 찾을 수 없습니다: $departmentId")
@@ -107,11 +114,13 @@ class DepartmentService(
         return departmentMapper.toDetailResponse(department)
     }
 
+    @Transactional(readOnly = true)
     override fun findAllDepartmentsByDeptTypeCd(deptTypeCd: String): Flow<DepartmentDetailResponse> {
         return departmentRepository.findByDeptTypeCd(deptTypeCd)
             .map { departmentMapper.toDetailResponse(it) }
     }
 
+    @Transactional
     override suspend fun deleteDepartment(departmentId: String, updater: String) {
         val department = departmentRepository.findById(departmentId)
             ?: throw DepartmentNotFoundException("부서를 찾을 수 없습니다: $departmentId")
@@ -121,6 +130,7 @@ class DepartmentService(
         departmentRepository.save(department)
     }
 
+    @Transactional(readOnly = true)
     override suspend fun getUsersByDepartment(departmentId: String, param: UserSearchParam, pageable: Pageable): Page<UserResponse> {
         // TODO: 부서가 수천개 많아지게 된다면 로직 수정 필요
         val allDepartments = departmentRepository.findAll().toList()

@@ -8,12 +8,14 @@ import com.idrsys.ailis.base.shared.mapper.HolyStndMapper
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import org.springframework.stereotype.Service
+import org.springframework.transaction.annotation.Transactional
 
 @Service
 class HolyStndService(
     private val holyStndRepository: HolyStndCustomRepository,
     private val holyStndMapper: HolyStndMapper
 ) : HolyStndUseCase {
+    @Transactional(readOnly = true)
     override fun findAll(param: HolyStndSearchParam): Flow<HolyStndResponse> {
         return holyStndRepository.findAll(param)
             .map { holyStndMapper.toResponse(it) }

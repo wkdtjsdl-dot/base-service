@@ -12,6 +12,7 @@ import com.idrsys.ailis.base.shared.mapper.SystemCodeMapper
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
+import org.springframework.transaction.annotation.Transactional
 import java.time.LocalDateTime
 
 @Service
@@ -19,11 +20,13 @@ class SysCodeService(
     private val sysCodeRepository: SysCodeCustomRepository,
     private val sysCodeMapper: SystemCodeMapper
 ) : SysCodeUseCase {
+    @Transactional(readOnly = true)
     override suspend fun searchSysCodes(searchParam: SysCodeSearchParam, pageable: Pageable): Page<SysCodeResponse> {
         val sysCodePage = sysCodeRepository.findBySearchParam(searchParam, pageable)
         return sysCodePage.map { sysCode -> sysCodeMapper.toResponse(sysCode) }
     }
 
+    @Transactional
     override suspend fun registerSysCode(command: SysCodeRegisterCommand, creator: String): SysCodeResponse {
         if (sysCodeRepository.existsById(command.cd)) {
             throw AlreadyExistsException("이미 존재하는 ID입니다: ${command.cd}")
@@ -34,6 +37,7 @@ class SysCodeService(
         return sysCodeMapper.toResponse(sysCode)
     }
 
+    @Transactional
     override suspend fun updateSysCode(cd: String, command: SysCodeUpdateCommand, updater: String): SysCodeResponse {
         val sysCode = sysCodeRepository.findById(cd) ?: throw NotFoundException(cd)
         sysCode.update(command, updater)
@@ -41,6 +45,7 @@ class SysCodeService(
         return sysCodeMapper.toResponse(updateSysCode)
     }
 
+    @Transactional(readOnly = true)
     override suspend fun searchChildrenSysCodes(cateCds: List<String>): Map<String, List<SysCodeResponse>> {
         val sysCodes = sysCodeRepository.findByCateCds(cateCds)
 

@@ -14,6 +14,7 @@ import com.idrsys.ailis.base.shared.mapper.MenuMapper
 import kotlinx.coroutines.flow.singleOrNull
 import kotlinx.coroutines.flow.toList
 import org.springframework.stereotype.Service
+import org.springframework.transaction.annotation.Transactional
 import java.time.LocalDateTime
 
 @Service
@@ -24,11 +25,13 @@ class MenuService(
     private val menuMapper: MenuMapper
 ) : MenuUseCase {
 
+    @Transactional(readOnly = true)
     override suspend fun findAllAsTree(): List<MenuTreeResponse> {
         val menus = menuRepository.findForTree().toList()
         return buildMenuTree(menus)
     }
 
+    @Transactional(readOnly = true)
     override suspend fun findMyMenuTree(adminId: String): List<MenuTreeResponse> {
         // 1. 사용자 조회
         val user = userRepository.findById(adminId)
@@ -87,6 +90,7 @@ class MenuService(
     }
 
 
+    @Transactional(readOnly = true)
     override suspend fun findMenuById(menuId: Long): MenuDetailResponse {
         val menuMap = menuRepository.findByIdWithDetails(menuId).singleOrNull()
             ?: throw MenuNotFoundException("메뉴를 찾을 수 없습니다: $menuId")
@@ -94,11 +98,13 @@ class MenuService(
         return menuMapper.toDetailResponse(menuMap)
     }
 
+    @Transactional
     override suspend fun registerMenu(command: MenuRegisterCommand, creator: String): Menu {
         val newMenu = menuMapper.toDomain(command, creator, LocalDateTime.now()).apply { setAsNew() }
         return menuRepository.save(newMenu)
     }
 
+    @Transactional
     override suspend fun updateMenu(menuId: Long, command: MenuUpdateCommand, updater: String): Menu {
         val menu = menuRepository.findById(menuId)
             ?: throw MenuNotFoundException("메뉴를 찾을 수 없습니다: $menuId")
@@ -108,6 +114,7 @@ class MenuService(
         return menuRepository.save(menu)
     }
 
+    @Transactional
     override suspend fun deleteMenu(menuId: Long, updater: String) {
         val menu = menuRepository.findById(menuId)
             ?: throw MenuNotFoundException("메뉴를 찾을 수 없습니다: $menuId")

@@ -11,6 +11,7 @@ import com.idrsys.ailis.base.shared.mapper.UserNotificationMapper
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
+import org.springframework.transaction.annotation.Transactional
 import java.time.LocalDateTime
 
 @Service
@@ -18,12 +19,14 @@ class UserNotificationService(
     private val userNotificationRepository: UserNotificationCustomRepository,
     private val userNotificationMapper: UserNotificationMapper
 ) : UserNotificationUseCase {
+    @Transactional(readOnly = true)
     override suspend fun searchUserNotifications(searchParam: UserNotificationSearchParam, pageable: Pageable, userId: String): Page<UserNotificationResponse> {
         return userNotificationRepository.findBySearchParam(searchParam, pageable, userId).map { userNotification ->
             userNotificationMapper.toResponse(userNotification)
         }
     }
 
+    @Transactional
     override suspend fun registerUserNotification(command: UserNotificationRegisterCommand, creator: String): UserNotificationResponse {
         val now = LocalDateTime.now()
 
@@ -47,15 +50,18 @@ class UserNotificationService(
         return userNotificationMapper.toResponse(userNotification)
     }
 
+    @Transactional
     override suspend fun markAsRead(userNtcnId: Long, userId: String): UserNotificationResponse {
         val userNotification = userNotificationRepository.markAsRead(userNtcnId, userId) ?: throw NotFoundException(userNtcnId.toString())
         return userNotificationMapper.toResponse(userNotification)
     }
 
+    @Transactional(readOnly = true)
     override suspend fun getUnreadCount(userId: String): Long {
         return userNotificationRepository.countUnread(userId)
     }
 
+    @Transactional
     override suspend fun markAllAsRead(userId: String): Long {
         return userNotificationRepository.markAllAsRead(userId)
     }
