@@ -4,7 +4,6 @@ import com.idrsys.ailis.base.application.dto.request.user.UserMenuAuthSearchPara
 import com.idrsys.ailis.base.application.dto.response.UserMenuAuthResponse
 import com.idrsys.ailis.base.application.required.repository.UserMenuAuthCustomRepository
 import com.idrsys.ailis.base.application.usecase.UserMenuAuthUseCase
-import kotlinx.coroutines.flow.toList
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.PageImpl
 import org.springframework.data.domain.Pageable

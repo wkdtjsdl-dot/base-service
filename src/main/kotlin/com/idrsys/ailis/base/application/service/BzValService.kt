@@ -9,7 +9,6 @@ import com.idrsys.ailis.base.domain.model.BzVal
 import com.idrsys.ailis.base.application.required.repository.BzValRepository
 
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.buffer
 import kotlinx.coroutines.flow.toList
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.PageImpl

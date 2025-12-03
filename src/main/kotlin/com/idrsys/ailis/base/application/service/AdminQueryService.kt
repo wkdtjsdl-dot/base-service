@@ -5,7 +5,6 @@ import com.idrsys.ailis.base.application.dto.response.UserDetailsResponse
 import com.idrsys.ailis.base.application.usecase.AdminQueryUseCase
 import com.idrsys.ailis.base.application.required.repository.RoleAuthMappingCustomRepository
 import com.idrsys.ailis.base.application.required.repository.UserCustomRepository
-import com.idrsys.ailis.base.domain.enums.UserStatEnum
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 
