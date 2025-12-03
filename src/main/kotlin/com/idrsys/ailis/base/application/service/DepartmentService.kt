@@ -31,6 +31,7 @@ import org.springframework.transaction.annotation.Transactional
 import java.time.LocalDateTime
 
 @Service
+@Transactional(readOnly = false)
 class DepartmentService(
     private val departmentRepository: DepartmentCustomRepository,
     private val userRepository: UserCustomRepository,
@@ -83,7 +84,6 @@ class DepartmentService(
         }
     }
 
-    @Transactional
     override suspend fun registerDepartment(command: DepartmentRegisterCommand, creator: String): Department {
         if (departmentRepository.existsById(command.deptCd)) {
             throw DuplicateDepartmentException("이미 존재하는 부서 ID입니다: ${command.deptCd}")
@@ -94,7 +94,6 @@ class DepartmentService(
         return departmentRepository.save(newDepartment)
     }
 
-    @Transactional
     override suspend fun updateDepartment(departmentId: String, command: DepartmentUpdateCommand, updater: String): Department {
         val department = departmentRepository.findById(departmentId)
             ?: throw DepartmentNotFoundException("부서를 찾을 수 없습니다: $departmentId")
@@ -118,7 +117,6 @@ class DepartmentService(
             .map { departmentMapper.toDetailResponse(it) }
     }
 
-    @Transactional
     override suspend fun deleteDepartment(departmentId: String, updater: String) {
         val department = departmentRepository.findById(departmentId)
             ?: throw DepartmentNotFoundException("부서를 찾을 수 없습니다: $departmentId")

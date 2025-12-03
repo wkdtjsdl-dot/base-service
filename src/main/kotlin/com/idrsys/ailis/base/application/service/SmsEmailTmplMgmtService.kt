@@ -19,6 +19,7 @@ import org.springframework.transaction.annotation.Transactional
 import java.time.LocalDateTime
 
 @Service
+@Transactional(readOnly = false)
 class SmsEmailTmplMgmtService(
     private val smsEmailTmplMgmtRepository: SmsEmailTmplMgmtRepository,
     private val smsEmailTmplMgmtMapper: SmsEmailTmplMgmtMapper
@@ -41,13 +42,11 @@ class SmsEmailTmplMgmtService(
         return smsEmailTmplMgmtMapper.toResponse(smsEmailTmplMgmt)
     }
 
-    @Transactional
     override suspend fun registerSmsEmailTmplMgmt(command: SmsEmailTmplMgmtCommand, creator: String): SmsEmailTmplMgmt {
         val newTemplate = smsEmailTmplMgmtMapper.toDomain(command, creator, LocalDateTime.now()).apply { setAsNew() }
         return smsEmailTmplMgmtRepository.save(newTemplate)
     }
 
-    @Transactional
     override suspend fun updateSmsEmailTmplMgmt(tmplId: Long, command: SmsEmailTmplMgmtUpdateCommand, updater: String): SmsEmailTmplMgmt {
         val smsEmailTmplMgmt = smsEmailTmplMgmtRepository.findById(tmplId)
             ?: throw NotFoundException("SMS/이메일 템플릿을 찾을 수 없습니다: $tmplId")
@@ -57,7 +56,6 @@ class SmsEmailTmplMgmtService(
         return smsEmailTmplMgmtRepository.save(smsEmailTmplMgmt)
     }
 
-    @Transactional
     override suspend fun deleteSmsEmailTmplMgmt(tmplId: Long, updater: String) {
         smsEmailTmplMgmtRepository.findById(tmplId)
             ?: throw NotFoundException("SMS/이메일 템플릿을 찾을 수 없습니다: $tmplId")

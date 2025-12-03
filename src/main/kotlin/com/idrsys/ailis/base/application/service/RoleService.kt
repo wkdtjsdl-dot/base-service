@@ -12,16 +12,16 @@ import org.springframework.transaction.annotation.Transactional
 import java.time.LocalDateTime
 
 @Service
-@Transactional(readOnly = true)
+@Transactional(readOnly = false)
 class RoleService(
     private val roleRepository: RoleCustomRepository,
     private val roleMapper: RoleMapper,
 ): RoleUseCase {
+    @Transactional(readOnly = true)
     override fun getRoles(): Flow<RoleResponse> {
         return roleRepository.findAll().map(roleMapper::toResponse)
     }
 
-    @Transactional(readOnly = false)
     override suspend fun registerRole(command: RoleRegisterCommand, creator: String): RoleResponse {
         val now = LocalDateTime.now()
         val newRole = roleMapper.toDomain(command, creator, now)

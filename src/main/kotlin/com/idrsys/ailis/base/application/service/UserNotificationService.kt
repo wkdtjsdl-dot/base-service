@@ -15,6 +15,7 @@ import org.springframework.transaction.annotation.Transactional
 import java.time.LocalDateTime
 
 @Service
+@Transactional(readOnly = false)
 class UserNotificationService(
     private val userNotificationRepository: UserNotificationCustomRepository,
     private val userNotificationMapper: UserNotificationMapper
@@ -26,7 +27,6 @@ class UserNotificationService(
         }
     }
 
-    @Transactional
     override suspend fun registerUserNotification(command: UserNotificationRegisterCommand, creator: String): UserNotificationResponse {
         val now = LocalDateTime.now()
 
@@ -50,7 +50,6 @@ class UserNotificationService(
         return userNotificationMapper.toResponse(userNotification)
     }
 
-    @Transactional
     override suspend fun markAsRead(userNtcnId: Long, userId: String): UserNotificationResponse {
         val userNotification = userNotificationRepository.markAsRead(userNtcnId, userId) ?: throw NotFoundException(userNtcnId.toString())
         return userNotificationMapper.toResponse(userNotification)
@@ -61,7 +60,6 @@ class UserNotificationService(
         return userNotificationRepository.countUnread(userId)
     }
 
-    @Transactional
     override suspend fun markAllAsRead(userId: String): Long {
         return userNotificationRepository.markAllAsRead(userId)
     }

@@ -19,17 +19,19 @@ import org.springframework.transaction.annotation.Transactional
 import java.time.LocalDateTime
 
 @Service
-@Transactional(readOnly = true)
+@Transactional(readOnly = false)
 class NotificationService(
     private val notificationRepository: NotificationCustomRepository,
     private val notificationMapper: NotificationMapper,
 ) : NotificationUseCase {
+    @Transactional(readOnly = true)
     override suspend fun getById(id: Long): NotificationResponse {
         val notification = notificationRepository.findById(id)
             ?: throw NotFoundException("공지사항을 찾을 수 없습니다: $id")
         return notificationMapper.toResponse(notification)
     }
 
+    @Transactional(readOnly = true)
     override suspend fun search(searchParam: NotificationSearchParam, pageable: Pageable): Page<NotificationResponse> {
         val total = notificationRepository.countNotifications(searchParam)
         if (total == 0L) return PageImpl(emptyList(), pageable, 0)
@@ -40,12 +42,12 @@ class NotificationService(
         return PageImpl(responses, pageable, total)
     }
 
+    @Transactional(readOnly = true)
     override fun popups(searchParam: NotificationSearchParam): Flow<NotificationResponse> {
         return notificationRepository.findNotifications(searchParam, Pageable.unpaged())
             .map(notificationMapper::toResponse)
     }
 
-    @Transactional(readOnly = false)
     override suspend fun registerNotification(command: NotificationRegisterCommand, creator: String): NotificationResponse {
         val now = LocalDateTime.now()
 
@@ -55,7 +57,6 @@ class NotificationService(
 
         return notificationMapper.toResponse(regiNotification)
     }
-    @Transactional(readOnly = false)
     override suspend fun update(id: Long, command: NotificationUpdateCommand, updater: String): NotificationResponse {
         val current = notificationRepository.findById(id)
             ?: throw NotFoundException("공지사항을 찾을 수 없습니다: $id")
@@ -66,7 +67,6 @@ class NotificationService(
         return notificationMapper.toResponse(saved)
     }
 
-    @Transactional(readOnly = false)
     override suspend fun delete(id: Long, updater: String) {
         val current = notificationRepository.findById(id)
             ?: throw NotFoundException("공지사항을 찾을 수 없습니다: $id")

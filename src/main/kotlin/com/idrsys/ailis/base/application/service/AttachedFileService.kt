@@ -11,17 +11,19 @@ import java.time.LocalDateTime
 import java.util.*
 
 @Service
-@Transactional(readOnly = true)
+@Transactional(readOnly = false)
 class AttachedFileService(private val attachedFileRepository: AttachedFileCustomRepository) : AttachedFileUseCase {
+    @Transactional(readOnly = true)
     override suspend fun getAttachedFile(id: String): AttachedFile = attachedFileRepository.findById(id) ?: throw IllegalArgumentException("대상파일이 존재하지 않습니다.")
 
+    @Transactional(readOnly = true)
     override suspend fun getAttachedFileListByIds(ids: List<String>): List<AttachedFile> =
         attachedFileRepository.findByIds(ids)
 
+    @Transactional(readOnly = true)
     override suspend fun getAttachedFilesByGroupId(groupId: String): List<AttachedFile> =
         attachedFileRepository.findByAttachedGroupId(groupId)
 
-    @Transactional(readOnly = false)
     override suspend fun saveAttachedFiles(request: AttachedFileGroupCreateCommand, creator: String): String {
         val now = LocalDateTime.now()
 //        val newAttachedFileGroupId = UUID.randomUUID().toString()
@@ -81,7 +83,6 @@ class AttachedFileService(private val attachedFileRepository: AttachedFileCustom
         return newAttachedFileGroupId
     }
 
-    @Transactional(readOnly = false)
     override suspend fun deleteAttachedFile(id: String, updater: String) {
         attachedFileRepository.findById(id)
             ?.run {

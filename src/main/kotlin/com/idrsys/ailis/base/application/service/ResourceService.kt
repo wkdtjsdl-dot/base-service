@@ -23,11 +23,12 @@ import org.springframework.transaction.annotation.Transactional
 import java.time.LocalDateTime
 
 @Service
-@Transactional(readOnly = true)
+@Transactional(readOnly = false)
 class ResourceService(
     private val resourceRepository: ResourceCustomRepository,
     private val resourceMapper: ResourceMapper,
 ) : ResourceUseCase {
+    @Transactional(readOnly = true)
     override suspend fun getResourcePage(param: ResourceSearchParam,  pageable: Pageable): Page<ResourceResponse> {
         val total = resourceRepository.countResources(param)
         if (total == 0L) return PageImpl(emptyList(), pageable, 0)
@@ -37,11 +38,13 @@ class ResourceService(
         return PageImpl(re, pageable, total)
     }
 
+    @Transactional(readOnly = true)
     override suspend fun getResource(id: Long): ResourceResponse {
         val resource = resourceRepository.findById(id) ?: throw NotFoundException("리소스를 찾을 수 없습니다: $id")
         return resourceMapper.toResponse(resource)
     }
 
+    @Transactional(readOnly = true)
     override fun getResourceAuthorities(resourceType: String): Flow<ResourceAuthorityResponse> {
         return resourceRepository.findResourceAuthoritiesWithConditions(resourceType)
             .map { resource ->
@@ -54,13 +57,11 @@ class ResourceService(
                 }
             }
 
-    @Transactional(readOnly = false)
     override suspend fun createResource(command: ResourceCreateCommand, authUser: AuthenticationAdmin): Resource {
         val resource = resourceMapper.toDomain(command, authUser.adminId, LocalDateTime.now())
         return resourceRepository.save(resource)
     }
 
-    @Transactional(readOnly = false)
     override suspend fun updateResource(id: Long, command: ResourceUpdateCommand, authUser: AuthenticationAdmin): ResourceResponse {
         val resource = resourceRepository.findById(id) ?: throw NotFoundException("리소스를 찾을 수 없습니다: $id")
         val now = LocalDateTime.now()
@@ -71,6 +72,7 @@ class ResourceService(
 
     }
 
+    @Transactional(readOnly = true)
     override fun searchResources(param: ResourceSearchParam): Flow<Resource> {
         return resourceRepository.searchResources(param)
     }

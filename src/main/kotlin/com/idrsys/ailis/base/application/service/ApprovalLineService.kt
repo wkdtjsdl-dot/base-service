@@ -13,6 +13,7 @@ import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 
 @Service
+@Transactional(readOnly = false)
 class ApprovalLineService (
   private val approvalLineRepository: ApprovalLineCustomRepository,
   private val userRepository: UserCustomRepository,

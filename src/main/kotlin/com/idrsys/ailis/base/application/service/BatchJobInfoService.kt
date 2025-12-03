@@ -22,19 +22,21 @@ import org.springframework.transaction.annotation.Transactional
 import java.time.LocalDateTime
 
 @Service
-@Transactional(readOnly = true)
+@Transactional(readOnly = false)
 class BatchJobInfoService(
     private val batchJobInfoRepository: BatchJobInfoRepository,
     private val batchJobInfoMapper: BatchJobInfoMapper,
 ) : BatchJobInfoUseCase {
     private val log = KotlinLogging.logger {}
 
+    @Transactional(readOnly = true)
     override suspend fun getBatchJobInfo(batchJobId: Long): BatchJobInfoResponse? {
         return batchJobInfoRepository.findById(batchJobId)?.let { batchJobInfo ->
             batchJobInfoMapper.toResponse(batchJobInfo)
         }
     }
 
+    @Transactional(readOnly = true)
     override suspend fun searchBatchJobInfosPaged(searchParam: BatchJobInfoSearchParam, pageable: Pageable): Page<BatchJobInfoResponse> {
         val pagedResult = batchJobInfoRepository.searchBatchJobInfosPaged(searchParam, pageable)
         return pagedResult.map { batchJobInfo ->
@@ -42,17 +44,20 @@ class BatchJobInfoService(
         }
     }
 
+    @Transactional(readOnly = true)
     override suspend fun searchBatchJobResultsPaged(param: BatchRunResultSearchParam, pageable: Pageable): Page<BatchRunResultResponse> {
         val pagedResult: Page<BatchRunResultResponse> = batchJobInfoRepository.searchBatchRunResultsPaged(param, pageable)
         return pagedResult // No further mapping needed here as repository now returns DTO
     }
 
+    @Transactional(readOnly = true)
     override suspend fun searchBatchJobInfos(searchParam: BatchJobInfoSearchParam): Flow<BatchJobInfoResponse> =
         batchJobInfoRepository.searchBatchJobInfos(searchParam)
             .map { batchJobInfo ->
                 batchJobInfoMapper.toResponse(batchJobInfo)
             }
 
+    @Transactional(readOnly = true)
     override suspend fun getActiveScheduledBatchJobs(): Flow<ScheduledBatchJobResponse> {
         val searchParam = BatchJobInfoSearchParam(
             useYn = true,
@@ -64,7 +69,6 @@ class BatchJobInfoService(
             }
     }
 
-    @Transactional(readOnly = false)
     override suspend fun createBatchJobInfo(command: BatchJobInfoCreateCommand, creator: String): BatchJobInfo {
         val batchJobInfo = batchJobInfoMapper.toDomain(command, creator, LocalDateTime.now()).apply { setAsNew() }
         return batchJobInfoRepository.save(batchJobInfo).also {
@@ -72,7 +76,6 @@ class BatchJobInfoService(
         }
     }
 
-    @Transactional(readOnly = false)
     override suspend fun updateBatchJobInfo(jobId: Long, command: BatchJobInfoUpdateCommand, updater: String): BatchJobInfo {
         val batchJob = batchJobInfoRepository.findById(jobId) ?: throw NotFoundException(jobId.toString())
         batchJob.update(command, updater)

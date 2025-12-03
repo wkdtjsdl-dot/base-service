@@ -19,11 +19,12 @@ import org.springframework.transaction.annotation.Transactional
 import java.time.LocalDateTime
 
 @Service
-@Transactional(readOnly = true)
+@Transactional(readOnly = false)
 class BzValService(
     private val bzValRepository: BzValRepository
 ) : BzValUseCase {
 
+    @Transactional(readOnly = true)
     override suspend fun getBzValList(searchParam: BzValSearchParam, pageable: Pageable): Page<BzValResponse> {
         val totalElements = bzValRepository.count(searchParam)
         val content = bzValRepository.findAll(searchParam, pageable).toList()
@@ -31,11 +32,11 @@ class BzValService(
         return PageImpl(content, pageable, totalElements)
     }
 
+    @Transactional(readOnly = true)
     override suspend fun getBzValById(bzValId: String): BzVal? {
         return bzValRepository.findById(bzValId)
     }
 
-    @Transactional(readOnly = false)
     override suspend fun createBzVal(command: BzValCreateCommand, creator: String): BzVal {
         val now = LocalDateTime.now()
 
@@ -61,7 +62,6 @@ class BzValService(
         return bzValRepository.save(newBzVal)
     }
 
-    @Transactional(readOnly = false)
     override suspend fun updateBzVal(bzValId: String, command: BzValUpdateCommand, updater: String): BzVal {
         val existingBzVal = bzValRepository.findById(bzValId)
             ?: throw IllegalArgumentException("존재하지 않는 업무기준데이터 ID입니다: $bzValId")
@@ -84,15 +84,16 @@ class BzValService(
         return bzValRepository.save(existingBzVal)
     }
 
-    @Transactional(readOnly = false)
     override suspend fun deleteBzVal(bzValId: String, updater: String): Boolean {
         return bzValRepository.deleteById(bzValId, updater)
     }
 
+    @Transactional(readOnly = true)
     override suspend fun countBzVal(searchParam: BzValSearchParam): Long {
         return bzValRepository.count(searchParam)
     }
 
+    @Transactional(readOnly = true)
     override fun getBzValByCateCd(cateCd: String): Flow<BzVal> {
         return bzValRepository.findByCateCd(cateCd)
     }

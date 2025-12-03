@@ -12,10 +12,11 @@ import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 
 @Service
-@Transactional(readOnly = true)
+@Transactional(readOnly = false)
 class UserMenuAuthService(
     private val userMenuAuthRepository: UserMenuAuthCustomRepository,
 ) : UserMenuAuthUseCase {
+    @Transactional(readOnly = true)
     override suspend fun search(searchParam: UserMenuAuthSearchParam, pageable: Pageable): Page<UserMenuAuthResponse> {
         val total = userMenuAuthRepository.countUserMenuAuthorizations(searchParam)
         if (total == 0L) return PageImpl(emptyList(), pageable, 0)

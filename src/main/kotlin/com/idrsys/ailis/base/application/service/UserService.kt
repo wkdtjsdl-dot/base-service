@@ -22,17 +22,19 @@ import org.springframework.transaction.annotation.Transactional
 import java.time.LocalDateTime
 
 @Service
-@Transactional(readOnly = true)
+@Transactional(readOnly = false)
 class UserService(
     private val userRepository: UserCustomRepository,
     private val passwordEncoder: PasswordEncoder,
     private val userMapper: UserMapper,
     private val departmentMapper: DepartmentMapper
 ) : UserUseCase {
+    @Transactional(readOnly = true)
     override suspend fun getUsers(): Flow<UserResponse> {
         return userRepository.findAll().map(userMapper::toResponse)
     }
 
+    @Transactional(readOnly = true)
     override suspend fun getUser(id: String): UserResponse {
         val (user, dept) = userRepository.findUserWithDeptById(id)
             ?: throw NotFoundException("사용자를 찾을 수 없습니다: $id")
@@ -41,6 +43,7 @@ class UserService(
         return userMapper.toResponse(user).copy(dept = deptResponse)
     }
 
+    @Transactional(readOnly = true)
     override fun getUsersWithDept(searchParam: UserSearchParam): Flow<UserResponse> {
         return userRepository.findUsersWithDept(searchParam, Pageable.unpaged())
             .map { (user, dept) ->
@@ -49,6 +52,7 @@ class UserService(
             }
     }
 
+    @Transactional(readOnly = true)
     override suspend fun getUserPage(searchParam: UserSearchParam, pageable: Pageable): Page<UserResponse> {
         val total = userRepository.countUsers(searchParam)
         if (total == 0L) return PageImpl(emptyList(), pageable, 0)
@@ -62,7 +66,6 @@ class UserService(
         return PageImpl(users, pageable, total)
     }
 
-    @Transactional(readOnly = false)
     override suspend fun registerUser(command: UserRegisterCommand, creator: String): UserResponse {
         if (userRepository.existsById(command.userId)) {
             throw IllegalArgumentException("이미 존재하는 사용자 ID입니다: ${command.userId}")
@@ -75,7 +78,6 @@ class UserService(
         return userMapper.toResponse(regiUser)
     }
 
-    @Transactional(readOnly = false)
     override suspend fun updateUser(userId: String, command: UserUpdateCommand, updater: String): UserResponse {
         val user = userRepository.findById(userId)
             ?: throw NotFoundException("사용자를 찾을 수 없습니다: $userId")
@@ -87,7 +89,6 @@ class UserService(
         val updateUser = userRepository.save(user)
         return userMapper.toResponse(updateUser)
     }
-    @Transactional(readOnly = false)
     override suspend fun resetPassword(userId: String, updater: String) {
         val user = userRepository.findById(userId)
             ?: throw NotFoundException("사용자를 찾을 수 없습니다: $userId")
@@ -101,14 +102,12 @@ class UserService(
         userRepository.save(user)
     }
 
-    @Transactional(readOnly = false)
     override suspend fun incrementLoginFailNum(adminId: String): User =
         userRepository.findById(adminId)?.apply {
             this.incrementLoginFailNum()
             userRepository.save(this)
         } ?: throw IllegalArgumentException("존재하지 않는 사용자 ID입니다: $adminId")
 
-    @Transactional(readOnly = false)
     override suspend fun clearLoginFailNum(adminId: String): User =
         userRepository.findById(adminId)?.apply {
             this.clearLoginFailNum()

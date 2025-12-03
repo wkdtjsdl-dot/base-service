@@ -12,6 +12,7 @@ import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 
 @Service
+@Transactional(readOnly = false)
 class ActionLogService(
     private val actionLogRepository: ActionLogCustomRepository
 ) : ActionLogUseCase {
@@ -21,7 +22,6 @@ class ActionLogService(
         return actionLogRepository.findBySearchParam(searchParam, pageable)
     }
 
-    @Transactional(readOnly = false)
     override suspend fun registerActionLog(command: ActionLogCommand): ActionLog {
         val newActionLog = ActionLog(
             menuId = null,

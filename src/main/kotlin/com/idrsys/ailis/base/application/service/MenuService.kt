@@ -18,6 +18,7 @@ import org.springframework.transaction.annotation.Transactional
 import java.time.LocalDateTime
 
 @Service
+@Transactional(readOnly = false)
 class MenuService(
     private val menuRepository: MenuCustomRepository,
     private val userRepository: UserCustomRepository,
@@ -98,13 +99,11 @@ class MenuService(
         return menuMapper.toDetailResponse(menuMap)
     }
 
-    @Transactional
     override suspend fun registerMenu(command: MenuRegisterCommand, creator: String): Menu {
         val newMenu = menuMapper.toDomain(command, creator, LocalDateTime.now()).apply { setAsNew() }
         return menuRepository.save(newMenu)
     }
 
-    @Transactional
     override suspend fun updateMenu(menuId: Long, command: MenuUpdateCommand, updater: String): Menu {
         val menu = menuRepository.findById(menuId)
             ?: throw MenuNotFoundException("메뉴를 찾을 수 없습니다: $menuId")
@@ -114,7 +113,6 @@ class MenuService(
         return menuRepository.save(menu)
     }
 
-    @Transactional
     override suspend fun deleteMenu(menuId: Long, updater: String) {
         val menu = menuRepository.findById(menuId)
             ?: throw MenuNotFoundException("메뉴를 찾을 수 없습니다: $menuId")

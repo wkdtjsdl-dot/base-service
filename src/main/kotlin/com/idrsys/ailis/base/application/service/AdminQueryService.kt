@@ -10,7 +10,7 @@ import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 
 @Service
-@Transactional(readOnly = true)
+@Transactional(readOnly = false)
 class AdminQueryService(
     private val userRepository: UserCustomRepository,
     private val roleAuthMappingRepository: RoleAuthMappingCustomRepository

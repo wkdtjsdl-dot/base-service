@@ -13,21 +13,22 @@ import org.springframework.transaction.annotation.Transactional
 import java.time.LocalDateTime
 
 @Service
-@Transactional(readOnly = true)
+@Transactional(readOnly = false)
 class LoginLogService(
     private val loginLogRepository: LoginLogCustomRepository,
     private val userService: UserService
 ) : LoginLogUseCase {
 
+    @Transactional(readOnly = true)
     override suspend fun searchLoginLogs(searchParam: LoginLogSearchParam, pageable: Pageable): Page<LoginLogResponse> {
         return loginLogRepository.findBySearchParam(searchParam, pageable)
     }
 
+    @Transactional(readOnly = true)
     override suspend fun searchLoginLogsByUserId(userId: String, searchParam: LoginLogSearchParam, pageable: Pageable): Page<LoginLogResponse> {
         return loginLogRepository.findAllByUserId(userId, searchParam, pageable)
     }
 
-    @Transactional(readOnly = false)
     override suspend fun registerLoginLog(command: LoginLogCommand): LoginLog {
         return loginLogRepository.save(
             LoginLog(

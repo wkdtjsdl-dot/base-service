@@ -16,6 +16,7 @@ import org.springframework.transaction.annotation.Transactional
 import java.time.LocalDateTime
 
 @Service
+@Transactional(readOnly = false)
 class SysCodeService(
     private val sysCodeRepository: SysCodeCustomRepository,
     private val sysCodeMapper: SystemCodeMapper
@@ -26,7 +27,6 @@ class SysCodeService(
         return sysCodePage.map { sysCode -> sysCodeMapper.toResponse(sysCode) }
     }
 
-    @Transactional
     override suspend fun registerSysCode(command: SysCodeRegisterCommand, creator: String): SysCodeResponse {
         if (sysCodeRepository.existsById(command.cd)) {
             throw AlreadyExistsException("이미 존재하는 ID입니다: ${command.cd}")
@@ -37,7 +37,6 @@ class SysCodeService(
         return sysCodeMapper.toResponse(sysCode)
     }
 
-    @Transactional
     override suspend fun updateSysCode(cd: String, command: SysCodeUpdateCommand, updater: String): SysCodeResponse {
         val sysCode = sysCodeRepository.findById(cd) ?: throw NotFoundException(cd)
         sysCode.update(command, updater)

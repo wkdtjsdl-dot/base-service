@@ -16,16 +16,16 @@ import org.springframework.transaction.annotation.Transactional
 import java.time.LocalDateTime
 
 @Service
-@Transactional(readOnly = true)
+@Transactional(readOnly = false)
 class BzStndCodeService(
     private val bzStndCodeRepository: BzStndCodeRepository,
     private val bzStndCodeMapper: BzStndCodeMapper
 ) : BzStndCodeUseCase {
+    @Transactional(readOnly = true)
     override suspend fun getBzStndCodeList(searchParam: BzStndCodeSearchParam): Flow<BzStndCode> {
         return bzStndCodeRepository.findAll(searchParam)
     }
 
-    @Transactional(readOnly = false)
     override suspend fun registerBzStndCode(command: BzStndCodeRegisterCommand, creator: String): BzStndCodeResponse {
         if (bzStndCodeRepository.existsById(command.cateCd)) {
             throw AlreadyExistsException("이미 존재하는 ID입니다: ${command.cateCd}")
@@ -37,7 +37,6 @@ class BzStndCodeService(
         return bzStndCodeMapper.toResponse(bzStndCode)
     }
 
-    @Transactional(readOnly = false)
     override suspend fun updateBzStndCode(cateCd: String, command: BzStndCodeUpdateCommand, updater: String): BzStndCodeResponse {
         val bzStndCode = bzStndCodeRepository.findById(cateCd) ?: throw NotFoundException(cateCd)
 
