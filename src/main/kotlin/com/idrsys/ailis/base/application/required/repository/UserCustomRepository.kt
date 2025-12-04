@@ -23,4 +23,6 @@ interface UserCustomRepository {
     fun findUsers(searchParam: UserSearchParam, pageable: Pageable): Flow<User>
 
     fun findUsersWithDept(searchParam: UserSearchParam, pageable: Pageable): Flow<Pair<User, Department?>>
+
+    fun findAllByIdIn(userIds: List<String>): Flow<User>
 }

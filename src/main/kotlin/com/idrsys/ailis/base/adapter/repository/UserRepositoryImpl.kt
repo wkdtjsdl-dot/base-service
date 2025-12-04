@@ -131,6 +131,23 @@ class UserRepositoryImpl(
             .asFlow()
     }
 
+    override fun findAllByIdIn(userIds: List<String>): Flow<User> {
+        if (userIds.isEmpty()) {
+            return kotlinx.coroutines.flow.emptyFlow()
+        }
+
+        val query = dslContext.selectFrom(CCO_USER)
+            .where(CCO_USER.USER_ID.`in`(userIds))
+
+        var sql = databaseClient.sql(query.sql)
+        query.bindValues.forEachIndexed { i, v -> sql = sql.bind(i, v!!) }
+
+        return sql
+            .map { row, _ -> row.toUser() }
+            .all()
+            .asFlow()
+    }
+
     private fun applyPaging(q: org.jooq.SelectLimitStep<out org.jooq.Record>, pageable: Pageable): Query {
         if(pageable.isUnpaged) return q
         else return q.limit(pageable.pageSize).offset(pageable.offset)

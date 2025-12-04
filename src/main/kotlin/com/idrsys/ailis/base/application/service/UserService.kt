@@ -44,6 +44,13 @@ class UserService(
     }
 
     @Transactional(readOnly = true)
+    override suspend fun getUsersByIds(userIds: List<String>): List<UserResponse> {
+        return userRepository.findAllByIdIn(userIds)
+            .map(userMapper::toResponse)
+            .toList()
+    }
+
+    @Transactional(readOnly = true)
     override fun getUsersWithDept(searchParam: UserSearchParam): Flow<UserResponse> {
         return userRepository.findUsersWithDept(searchParam, Pageable.unpaged())
             .map { (user, dept) ->

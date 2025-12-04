@@ -45,7 +45,7 @@ class DepartmentController(
 
     @GetMapping("/search")
     @Operation(summary = "searchDepartmentsAsList", description = "부서 목록 리스트 조회")
-    fun searchDepartmentsAsList(
+    suspend fun searchDepartmentsAsList(
         @ParameterObject param: DepartmentSearchParam
     ): Flow<DepartmentListResponse> {
         return departmentUseCase.searchDepartments(param)

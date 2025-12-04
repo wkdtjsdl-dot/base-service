@@ -17,9 +17,7 @@ import com.idrsys.ailis.base.shared.exception.DepartmentNotFoundException
 import com.idrsys.ailis.base.shared.exception.DuplicateDepartmentException
 import com.idrsys.ailis.base.shared.mapper.DepartmentMapper
 import com.idrsys.ailis.base.shared.mapper.UserMapper
-import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.flatMapMerge
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.toList
@@ -67,17 +65,29 @@ class DepartmentService(
     }
 
     @Transactional(readOnly = true)
-    @OptIn(ExperimentalCoroutinesApi::class)
-    override fun searchDepartments(param: DepartmentSearchParam): Flow<DepartmentListResponse> {
-        return departmentRepository.findBy(param).flatMapMerge { dept ->
-            flow {
-                val deptHeadNm = dept.deptheadId?.let {
-                    userRepository.findById(it)?.userNm
-                }
+    override suspend fun searchDepartments(param: DepartmentSearchParam): Flow<DepartmentListResponse> {
+        // 1. 부서조회
+        val departments = departmentRepository.findBy(param).toList()
+
+        // 2. 부서 소속된 userId 목록 조회
+        val userIds = departments.mapNotNull { it.deptheadId }.distinct()
+
+        // 3. 수집된 userId in 절 조회
+        val userNameById = if (userIds.isNotEmpty()) {
+            userRepository.findAllByIdIn(userIds)
+                .toList()
+                .associate { it.userId to it.userNm }
+        } else {
+            emptyMap()
+        }
+
+        // 4. userId 이름으로 치환
+        return flow {
+            departments.forEach { dept ->
                 emit(DepartmentListResponse(
                     deptCd = dept.deptCd,
                     deptNm = dept.deptNm,
-                    deptHeadNm = deptHeadNm,
+                    deptHeadNm = dept.deptheadId?.let { userNameById[it] },
                     useYn = dept.useYn
                 ))
             }
