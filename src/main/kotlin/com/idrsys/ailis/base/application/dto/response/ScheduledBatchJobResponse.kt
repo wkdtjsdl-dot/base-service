@@ -26,6 +26,11 @@ data class ScheduledBatchJobResponse(
     val runSche: String,
 
     /**
+     * 담당자 아이디
+     */
+    val picId: String?,
+
+    /**
      * 중복 실행 여부
      */
     val dupRunYn: Boolean

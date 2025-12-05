@@ -1,6 +1,8 @@
 package com.idrsys.ailis.base.domain.model
 
 import org.springframework.data.annotation.Id
+import org.springframework.data.annotation.Transient
+import org.springframework.data.domain.Persistable
 import org.springframework.data.relational.core.mapping.Column
 import org.springframework.data.relational.core.mapping.Table
 import java.time.LocalDateTime
@@ -18,7 +20,7 @@ class BatchRunResult(
     createDtime: LocalDateTime,
     updater: String,
     updateDtime: LocalDateTime
-) {
+) : Persistable<Long> {
 
     @Id
     @Column("batch_job_run_id")
@@ -63,5 +65,33 @@ class BatchRunResult(
     @Column("update_dtime")
     var updateDtime: LocalDateTime = updateDtime
         private set
+
+    @Transient
+    private var _isNew: Boolean = false
+
+    fun setAsNew() {
+        this._isNew = true
+    }
+
+    override fun getId(): Long? = batchJobRunId
+
+    override fun isNew(): Boolean {
+        return batchJobRunId == null || _isNew
+    }
+
+    fun updateToComplete(
+        batchStatCd: String,
+        endDtime: LocalDateTime,
+        procCnt: Int?,
+        batchRunRslt: String?,
+        updater: String
+    ) {
+        this.batchStatCd = batchStatCd
+        this.endDtime = endDtime
+        this.procCnt = procCnt
+        this.batchRunRslt = batchRunRslt
+        this.updater = updater
+        this.updateDtime = LocalDateTime.now()
+    }
 
 }
