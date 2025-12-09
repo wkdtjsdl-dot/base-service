@@ -1,8 +1,10 @@
 package com.idrsys.ailis.base.adapter.web
 
+import com.idrsys.ailis.base.application.dto.request.system.SysCodeAutoCompleteParam
 import com.idrsys.ailis.base.application.dto.request.system.SysCodeRegisterCommand
 import com.idrsys.ailis.base.application.dto.request.system.SysCodeSearchParam
 import com.idrsys.ailis.base.application.dto.request.system.SysCodeUpdateCommand
+import com.idrsys.ailis.base.application.dto.response.SysCodeAutoCompleteResponse
 import com.idrsys.ailis.base.application.dto.response.SysCodeResponse
 import com.idrsys.ailis.base.application.usecase.SysCodeUseCase
 import com.idrsys.ailis.base.shared.vo.AuthenticationAdmin
@@ -10,6 +12,7 @@ import com.idrsys.web.annotation.JwtAuthorization
 import io.swagger.v3.oas.annotations.Operation
 import io.swagger.v3.oas.annotations.Parameter
 import io.swagger.v3.oas.annotations.tags.Tag
+import kotlinx.coroutines.flow.Flow
 import org.springdoc.core.annotations.ParameterObject
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
@@ -58,5 +61,14 @@ class SysCodeController (
         @RequestParam cateCds: List<String>
     ): Map<String, List<SysCodeResponse>> {
         return sysCodeUseCase.searchChildrenSysCodes(cateCds)
+    }
+
+    @GetMapping("/{cateCd}/auto-complete")
+    @Operation(summary = "autoCompleteSysCodes", description = "시스템 코드 자동완성")
+    fun autoCompleteSysCodes(
+        @PathVariable cateCd: String,
+        @ParameterObject searchParam: SysCodeAutoCompleteParam
+    ): Flow<SysCodeAutoCompleteResponse> {
+        return sysCodeUseCase.autoCompleteSysCodes(cateCd, searchParam)
     }
 }

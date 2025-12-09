@@ -20,3 +20,8 @@ data class SysCodeResponse(
     val updater: String,
     val updateDtime: LocalDateTime
 )
+
+data class SysCodeAutoCompleteResponse(
+    val cd: String,
+    val cdNm: String
+)

@@ -1,9 +1,12 @@
 package com.idrsys.ailis.base.adapter.repository
 
+import com.idrsys.ailis.base.application.dto.request.system.SysCodeAutoCompleteParam
 import com.idrsys.ailis.base.application.dto.request.system.SysCodeSearchParam
+import com.idrsys.ailis.base.application.dto.response.SysCodeAutoCompleteResponse
 import com.idrsys.ailis.base.application.required.repository.SysCodeCustomRepository
 import com.idrsys.ailis.base.domain.model.SysCode
 import com.idrsys.ailis.base.generated.jooq.Tables.CSY_SYSTEM_CODE
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.reactive.asFlow
 import org.jooq.Condition
@@ -164,6 +167,43 @@ class SysCodeRepositoryImpl(
             .map { row -> toSysCode(row) }
             .asFlow()
             .toList()
+    }
+
+    override fun autoCompleteSysCodes(cateCd: String, param: SysCodeAutoCompleteParam): Flow<SysCodeAutoCompleteResponse> {
+        var condition = CSY_SYSTEM_CODE.CATE_CD.eq(cateCd)
+            .and(CSY_SYSTEM_CODE.USE_YN.eq(true))
+
+        param.keyword?.takeIf { it.isNotBlank() }?.let { keyword ->
+            val keywordPattern = "%$keyword%"
+            condition = condition.and(
+                CSY_SYSTEM_CODE.CD.likeIgnoreCase(keywordPattern)
+                    .or(CSY_SYSTEM_CODE.CD_NM.likeIgnoreCase(keywordPattern))
+            )
+        }
+
+        val query = dslContext.select(
+            CSY_SYSTEM_CODE.CD,
+            CSY_SYSTEM_CODE.CD_NM
+        )
+            .from(CSY_SYSTEM_CODE)
+            .where(condition)
+            .orderBy(CSY_SYSTEM_CODE.SORT_ORDER.asc())
+
+        var statement = databaseClient.sql(query.sql)
+
+        query.bindValues.forEachIndexed { index, value ->
+            statement = statement.bind(index, value)
+        }
+
+        return statement.fetch()
+            .all()
+            .map { row ->
+                SysCodeAutoCompleteResponse(
+                    cd = row["cd"] as String,
+                    cdNm = row["cd_nm"] as String
+                )
+            }
+            .asFlow()
     }
 
     private fun toSysCode(row: Map<String, Any>): SysCode {

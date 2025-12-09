@@ -6,3 +6,7 @@ data class SysCodeSearchParam(
     val cateCd: String? = null,
     val useYn: Boolean? = null
 )
+
+data class SysCodeAutoCompleteParam(
+    val keyword: String? = null
+)

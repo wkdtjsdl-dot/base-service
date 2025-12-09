@@ -76,3 +76,23 @@ Cookie: accessToken={{accessToken}}; refreshToken={{refreshToken}}
 ### 리소스 권한 조회
 GET {{base-service}}/api/inner/resources/entry/all?resourceType=API
 Content-Type: application/json
+
+### 시스템 코드 자동완성 (키워드로 검색)
+GET {{api-service}}/api/base/system-codes/TM/auto-complete?keyword=ML
+Content-Type: application/json
+Cookie: accessToken={{accessToken}}; refreshToken={{refreshToken}}
+
+### 시스템 코드 자동완성 (코드로 검색)
+GET {{api-service}}/api/base/system-codes/CSMT/auto-complete?keyword=CSMT
+Content-Type: application/json
+Cookie: accessToken={{accessToken}}; refreshToken={{refreshToken}}
+
+### 시스템 코드 자동완성 (코드명으로 검색)
+GET {{api-service}}/api/base/system-codes/BSDT/auto-complete?keyword=등록
+Content-Type: application/json
+Cookie: accessToken={{accessToken}}; refreshToken={{refreshToken}}
+
+### 시스템 코드 자동완성 (다른 카테고리)
+GET {{api-service}}/api/base/system-codes/TEST/auto-complete?keyword=테스트
+Content-Type: application/json
+Cookie: accessToken={{accessToken}}; refreshToken={{refreshToken}}

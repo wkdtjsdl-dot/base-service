@@ -1,14 +1,17 @@
 package com.idrsys.ailis.base.application.service
 
+import com.idrsys.ailis.base.application.dto.request.system.SysCodeAutoCompleteParam
 import com.idrsys.ailis.base.application.dto.request.system.SysCodeRegisterCommand
 import com.idrsys.ailis.base.application.dto.request.system.SysCodeSearchParam
 import com.idrsys.ailis.base.application.dto.request.system.SysCodeUpdateCommand
+import com.idrsys.ailis.base.application.dto.response.SysCodeAutoCompleteResponse
 import com.idrsys.ailis.base.application.dto.response.SysCodeResponse
 import com.idrsys.ailis.base.application.required.repository.SysCodeCustomRepository
 import com.idrsys.ailis.base.application.usecase.SysCodeUseCase
 import com.idrsys.ailis.base.shared.exception.AlreadyExistsException
 import com.idrsys.ailis.base.shared.exception.NotFoundException
 import com.idrsys.ailis.base.shared.mapper.SystemCodeMapper
+import kotlinx.coroutines.flow.Flow
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
@@ -53,5 +56,10 @@ class SysCodeService(
             .mapValues { (_, codes) ->
                 codes.map { sysCodeMapper.toResponse(it) }
             }
+    }
+
+    @Transactional(readOnly = true)
+    override fun autoCompleteSysCodes(cateCd: String, param: SysCodeAutoCompleteParam): Flow<SysCodeAutoCompleteResponse> {
+        return sysCodeRepository.autoCompleteSysCodes(cateCd, param)
     }
 }
