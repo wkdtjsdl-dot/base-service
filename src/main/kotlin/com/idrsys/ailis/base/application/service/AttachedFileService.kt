@@ -29,34 +29,19 @@ class AttachedFileService(private val attachedFileRepository: AttachedFileCustom
 //        val newAttachedFileGroupId = UUID.randomUUID().toString()
 
         // 1. 기존 파일 재사용 (새 그룹 ID로 복사)
-        val newAttachedFileGroupId = if (request.existingFileIds.isNotEmpty()) {
-            val existingFiles = attachedFileRepository.findByIds(request.existingFileIds)
+        val newAttachedFileGroupId = if (request.attachedFileGroupId.isNullOrBlank()) {
+            // 신규 파일그룹 생성
+            UUID.randomUUID().toString()
+        } else {
+            // 기존 파일그룹에 신규 파일들 추가
+            val existingFiles = attachedFileRepository.findByAttachedGroupId(request.attachedFileGroupId)
 
             // 요청된 파일 ID가 모두 존재하는지 검증
-            require(existingFiles.size == request.existingFileIds.size) {
-                "일부 파일을 찾을 수 없습니다. 요청: ${request.existingFileIds.size}, 조회: ${existingFiles.size}"
+            require(existingFiles.size > 0) {
+                "존재하지 않는 파일 그룹입니다. 요청: ${request.attachedFileGroupId}"
             }
 
-            require(existingFiles.distinctBy { it.attachedFileGroupId }.size == 1) {
-                "같은 그룹에 속하지 않은 파일이 있습니다."
-            }
-
-            requireNotNull(existingFiles[0].attachedFileGroupId) {
-                "파일 그룹 식별자가 유효하지 않습니다."
-            }
-//            existingFiles.forEach { existing ->
-//                val copiedFile = existing.copy(
-//                    attachedFileId = null,  // 새 ID 자동 생성
-//                    attachedFileGroupId = newAttachedFileGroupId,
-//                    creator = creator,
-//                    createDtime = now,
-//                    updater = creator,
-//                    updateDtime = now
-//                )
-//                attachedFileRepository.save(copiedFile)
-//            }
-        } else {
-            UUID.randomUUID().toString()
+            request.attachedFileGroupId
         }
 
         // 2. 새 파일 저장

@@ -2,6 +2,8 @@ package com.idrsys.ailis.base.application.service
 
 import com.idrsys.ailis.base.application.dto.request.batchjob.BatchRunResultInsertCommand
 import com.idrsys.ailis.base.application.dto.request.batchjob.BatchRunResultUpdateCommand
+import com.idrsys.ailis.base.application.dto.request.batchjob.RunBatchJobCommand
+import com.idrsys.ailis.base.application.required.repository.BatchJobInfoRepository
 import com.idrsys.ailis.base.application.required.repository.BatchRunResultRepository
 import com.idrsys.ailis.base.application.usecase.BatchRunResultUseCase
 import com.idrsys.ailis.base.domain.model.BatchRunResult
@@ -14,7 +16,8 @@ import java.time.LocalDateTime
 @Service
 @Transactional(readOnly = false)
 class BatchRunResultService(
-    private val batchRunResultRepository: BatchRunResultRepository
+    private val batchRunResultRepository: BatchRunResultRepository,
+    private val batchJobInfoRepository: BatchJobInfoRepository
 ) : BatchRunResultUseCase {
 
     private val log = KotlinLogging.logger {}
@@ -24,6 +27,7 @@ class BatchRunResultService(
             batchJobRunId = null,
             batchJobId = command.batchJobId,
             batchStatCd = command.batchStatCd,
+            execParams = command.execParams,
             startDtime = command.startDtime,
             endDtime = null,
             procCnt = null,
@@ -58,4 +62,19 @@ class BatchRunResultService(
             log.debug { "BatchRunResult updated: runId=${it.batchJobRunId}, status=${it.batchStatCd}" }
         }
     }
+
+    override suspend fun getBatchRunResult(jobRunId: Long, reqUser: String): RunBatchJobCommand {
+        val batchRunResult = batchRunResultRepository.findById(jobRunId) ?: throw NotFoundException("BatchRunResult: $jobRunId")
+        return batchJobInfoRepository.findById(batchRunResult.batchJobId)?.let {
+            val jobId = requireNotNull(it.jobId) { "Job ID is required[BatchJobId: ${batchRunResult.batchJobId}." }
+            RunBatchJobCommand(
+                batchJobId = batchRunResult.batchJobId,
+                jobId = jobId,
+                orgBatchJobRunId = batchRunResult.batchJobRunId,
+                orgExecParams = batchRunResult.execParams,
+                executor = reqUser
+            )
+        } ?: throw NotFoundException("BatchJobInfo: ${batchRunResult.batchJobId}")
+    }
+
 }

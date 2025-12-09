@@ -4,19 +4,24 @@ import com.idrsys.ailis.base.application.dto.request.batchjob.BatchJobInfoCreate
 import com.idrsys.ailis.base.application.dto.request.batchjob.BatchJobInfoSearchParam
 import com.idrsys.ailis.base.application.dto.request.batchjob.BatchJobInfoUpdateCommand
 import com.idrsys.ailis.base.application.dto.request.batchjob.BatchRunResultSearchParam
+import com.idrsys.ailis.base.application.dto.request.batchjob.RunBatchJobCommand
 import com.idrsys.ailis.base.application.dto.response.BatchJobInfoResponse
 import com.idrsys.ailis.base.application.dto.response.BatchRunResultResponse
 import com.idrsys.ailis.base.application.usecase.BatchJobInfoUseCase
+import com.idrsys.ailis.base.application.usecase.BatchRunResultUseCase
 import com.idrsys.ailis.base.shared.mapper.BatchJobInfoMapper
 import com.idrsys.ailis.base.shared.vo.AuthenticationAdmin
+import com.idrsys.event.kafka.producer.ReactiveEventProducer
 import com.idrsys.reactive.excel.ReactiveExcelWriter
 import com.idrsys.web.annotation.JwtAuthorization
+import io.github.oshai.kotlinlogging.KotlinLogging
 import io.swagger.v3.oas.annotations.Operation
 import io.swagger.v3.oas.annotations.Parameter
 import io.swagger.v3.oas.annotations.enums.ParameterIn
 import io.swagger.v3.oas.annotations.media.Schema
 import io.swagger.v3.oas.annotations.tags.Tag
 import kotlinx.coroutines.flow.Flow
+import org.jooq.impl.DSL.param
 import org.springdoc.core.annotations.ParameterObject
 import org.springframework.core.io.buffer.DataBuffer
 import org.springframework.data.domain.Page
@@ -26,6 +31,7 @@ import org.springframework.http.HttpHeaders
 import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.*
+import kotlin.Long
 
 @RestController
 @RequestMapping("/api/batch-jobs")
@@ -33,8 +39,10 @@ import org.springframework.web.bind.annotation.*
 class BatchJobInfoController(
     private val batchJobInfoUseCase: BatchJobInfoUseCase,
     private val batchJobInfoMapper: BatchJobInfoMapper,
+    private val batchRunResultUseCase: BatchRunResultUseCase,
     private val excelWriter: ReactiveExcelWriter,
 ) {
+    private val log = KotlinLogging.logger {}
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
@@ -104,5 +112,22 @@ class BatchJobInfoController(
             .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"batch-job-report.xlsx\"")
             .header(HttpHeaders.CONTENT_TYPE, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
             .body(excelFlow)
+    }
+
+    @PostMapping("/result/run/{jobRunId}")
+    @Operation(summary = "runBatchJob", description = "배치작업 재실행 요청")
+    suspend fun runBatchJob(@PathVariable jobRunId: Long, @JwtAuthorization @Parameter(hidden = true) auth: AuthenticationAdmin) {
+        val runCommand = batchRunResultUseCase.getBatchRunResult(jobRunId, auth.adminId)
+
+        try {
+            ReactiveEventProducer.coPubEvent(ROUTING_KEY, null, runCommand)
+            log.debug { "Run batch job published: Original job run ID=${runCommand.orgBatchJobRunId}" }
+        } catch (error: Exception) {
+            log.warn { "Failed to publish action log: ${error.message}" }
+        }
+    }
+
+    companion object {
+        private const val ROUTING_KEY = "batch-job.run-requested"
     }
 }
