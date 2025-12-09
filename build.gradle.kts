@@ -40,6 +40,8 @@ dependencies {
     implementation("org.jetbrains.kotlin:kotlin-reflect")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-reactive")
     implementation("io.github.oshai:kotlin-logging-jvm:7.0.0")
+    implementation("org.springframework.kafka:spring-kafka")
+    implementation("io.projectreactor.kafka:reactor-kafka:1.3.23")
     implementation("com.idrsys.comm-on:ko-r2dbc-lib:0.0.2")
     implementation("com.idrsys.comm-on:kowebflux-lib:0.0.3")
     implementation("com.idrsys.comm-on:event-lib:3.2.6.1-idr")
