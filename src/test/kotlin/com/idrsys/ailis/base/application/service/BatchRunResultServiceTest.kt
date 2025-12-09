@@ -2,6 +2,7 @@ package com.idrsys.ailis.base.application.service
 
 import com.idrsys.ailis.base.application.dto.request.batchjob.BatchRunResultInsertCommand
 import com.idrsys.ailis.base.application.dto.request.batchjob.BatchRunResultUpdateCommand
+import com.idrsys.ailis.base.application.required.repository.BatchJobInfoRepository
 import com.idrsys.ailis.base.application.required.repository.BatchRunResultRepository
 import com.idrsys.ailis.base.domain.model.BatchRunResult
 import com.idrsys.ailis.base.shared.exception.NotFoundException
@@ -19,12 +20,14 @@ import java.time.LocalDateTime
 class BatchRunResultServiceTest {
 
     private lateinit var batchRunResultRepository: BatchRunResultRepository
+    private lateinit var batchJobInfoRepository: BatchJobInfoRepository
     private lateinit var batchRunResultService: BatchRunResultService
 
     @BeforeEach
     fun setUp() {
         batchRunResultRepository = mock(BatchRunResultRepository::class.java)
-        batchRunResultService = BatchRunResultService(batchRunResultRepository)
+        batchJobInfoRepository = mock(BatchJobInfoRepository::class.java)
+        batchRunResultService = BatchRunResultService(batchRunResultRepository, batchJobInfoRepository)
     }
 
     @Test
@@ -34,6 +37,7 @@ class BatchRunResultServiceTest {
             batchJobId = 1L,
             batchStatCd = "BS_RUN",
             startDtime = LocalDateTime.of(2024, 12, 3, 10, 0, 0),
+            execParams = mapOf("param1" to "value1", "param2" to "value2"),
             creator = "data-coll-service"
         )
 

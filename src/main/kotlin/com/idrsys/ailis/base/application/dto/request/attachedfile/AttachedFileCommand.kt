@@ -55,7 +55,8 @@ data class AttachedFileGroupCreateCommand(
     /**
      * 재사용할 기존 파일 ID 목록
      */
-    val existingFileIds: List<String> = emptyList(),
+//    val existingFileIds: List<String> = emptyList(),
+    val attachedFileGroupId: String?,
 
     /**
      * 새로 업로드된 파일 정보 목록
@@ -63,8 +64,8 @@ data class AttachedFileGroupCreateCommand(
     val newFiles: List<AttachedFileCreateCommand> = emptyList()
 ) {
     init {
-        require(existingFileIds.isNotEmpty() || newFiles.isNotEmpty()) {
-            "기존 파일 또는 새 파일 중 최소 하나는 필요합니다."
+        require(newFiles.isNotEmpty()) {
+            "새로 업로드한 파일이 없습니다."
         }
     }
 }

@@ -80,3 +80,9 @@ pageUrl: /system/batchJobInfo
 GET {{api-service}}/api/base/batch-jobs/excel?bzDivCd=SETTLEMENT
 Content-Type: application/json
 Cookie: accessToken={{accessToken}}; refreshToken={{refreshToken}}
+
+
+### BatchJobInfo Excel download
+GET {{base-service}}/api/inner/batch-jobs/scheduled/activ
+Content-Type: application/json
+Cookie: accessToken={{accessToken}}; refreshToken={{refreshToken}}
