@@ -8,5 +8,5 @@ import com.idrsys.ailis.base.domain.model.BatchRunResult
 interface BatchRunResultUseCase {
     suspend fun registerBatchRunResult(command: BatchRunResultInsertCommand): BatchRunResult
     suspend fun updateBatchRunResult(batchJobRunId: Long, command: BatchRunResultUpdateCommand): BatchRunResult
-    suspend fun getBatchRunResult(jobRunId: Long, reqUser: String): RunBatchJobCommand
+    suspend fun makeRunCommandByRunResult(jobRunId: Long, reqUser: String): RunBatchJobCommand
 }

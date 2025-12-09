@@ -63,7 +63,7 @@ class BatchRunResultService(
         }
     }
 
-    override suspend fun getBatchRunResult(jobRunId: Long, reqUser: String): RunBatchJobCommand {
+    override suspend fun makeRunCommandByRunResult(jobRunId: Long, reqUser: String): RunBatchJobCommand {
         val batchRunResult = batchRunResultRepository.findById(jobRunId) ?: throw NotFoundException("BatchRunResult: $jobRunId")
         return batchJobInfoRepository.findById(batchRunResult.batchJobId)?.let {
             val jobId = requireNotNull(it.jobId) { "Job ID is required[BatchJobId: ${batchRunResult.batchJobId}." }

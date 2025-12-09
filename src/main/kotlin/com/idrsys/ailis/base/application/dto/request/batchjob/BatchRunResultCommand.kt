@@ -7,7 +7,7 @@ data class BatchRunResultInsertCommand(
     val batchJobId: Long,
     val batchStatCd: String,
     val startDtime: LocalDateTime,
-    val execParams: Map<String, Any>,
+    val execParams: Map<String, Any>?,
     val creator: String
 )
 
