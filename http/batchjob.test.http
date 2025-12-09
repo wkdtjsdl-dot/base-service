@@ -82,7 +82,13 @@ Content-Type: application/json
 Cookie: accessToken={{accessToken}}; refreshToken={{refreshToken}}
 
 
-### BatchJobInfo Excel download
+### 스케줄링 대상 BatchJob 조회 API
 GET {{base-service}}/api/inner/batch-jobs/scheduled/activ
+Content-Type: application/json
+Cookie: accessToken={{accessToken}}; refreshToken={{refreshToken}}
+
+
+### Batch Job 실행 결과 재실행 요청 API
+POST {{base-service}}/api/base/batch-jobs/result/run/{jobRunId}
 Content-Type: application/json
 Cookie: accessToken={{accessToken}}; refreshToken={{refreshToken}}
