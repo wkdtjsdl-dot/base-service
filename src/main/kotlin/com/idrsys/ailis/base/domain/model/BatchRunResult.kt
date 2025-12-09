@@ -12,7 +12,7 @@ class BatchRunResult(
     batchJobRunId: Long? = null,
     batchJobId: Long,
     batchStatCd: String,
-    execParams: Map<String, Any> = emptyMap(),
+    execParams: Map<String, Any>? = null,
     startDtime: LocalDateTime? = null,
     endDtime: LocalDateTime? = null,
     procCnt: Int? = null,
@@ -35,8 +35,8 @@ class BatchRunResult(
     var batchStatCd: String = batchStatCd
         private set
 
-    @Transient
-    var execParams: Map<String, Any> = execParams
+    @Column("exec_params")
+    var execParams: Map<String, Any>? = execParams
 
     @Column("start_dtime")
     var startDtime: LocalDateTime? = startDtime

@@ -71,7 +71,7 @@ class BatchRunResultService(
                 batchJobId = batchRunResult.batchJobId,
                 jobId = jobId,
                 orgBatchJobRunId = batchRunResult.batchJobRunId,
-                orgExecParams = batchRunResult.execParams,
+                orgExecParams = batchRunResult.execParams ?: emptyMap(),
                 executor = reqUser
             )
         } ?: throw NotFoundException("BatchJobInfo: ${batchRunResult.batchJobId}")

@@ -76,6 +76,14 @@ class BaseConfig {
     fun listBzStndConfTypeToPgJsonConverter(om: ObjectMapper): Converter<List<BzStndConfType>, Json> =
         ListBzStndConfTypeToPgJsonConverter(om)
 
+    @Bean
+    fun pgJsonToMapBatchRunRsltExecParamConverter(om: ObjectMapper): Converter<Json, Map<String, Any>> =
+        PgJsonToMapBatchRunRsltExecParamConverter(om)
+
+    @Bean
+    fun mapBatchRunRsltExecParamToPgJsonConverter(om: ObjectMapper): Converter<Map<String, Any>, Json> =
+        MapBatchRunRsltExecParamToPgJsonConverter(om)
+
     /**
      * PostgreSQL JSONB → 객체 변환
      *
@@ -99,6 +107,32 @@ class BaseConfig {
         private val objectMapper: ObjectMapper
     ) : Converter<List<BzStndConfType>, Json> {
         override fun convert(source: List<BzStndConfType>): Json? =
+            if (source != null) Json.of(objectMapper.writeValueAsString(source)) else null
+    }
+
+    /**
+     * PostgreSQL JSONB → 객체 변환
+     *
+     * TypeReference를 사용하여 List<T>, Map<K,V> 같은 복잡한 제네릭 타입 지원
+     */
+    @ReadingConverter
+    class PgJsonToMapBatchRunRsltExecParamConverter(
+        private val objectMapper: ObjectMapper
+    ) : Converter<Json, Map<String, Any>> {
+        override fun convert(source: Json): Map<String, Any>? =
+            if (source != null) objectMapper.readValue(source.asString(), object : TypeReference<Map<String, Any>>() {}) else null
+    }
+
+    /**
+     * 객체 → PostgreSQL JSONB 변환
+     *
+     * 모든 타입의 객체를 JSON 문자열로 직렬화
+     */
+    @WritingConverter
+    class MapBatchRunRsltExecParamToPgJsonConverter(
+        private val objectMapper: ObjectMapper
+    ) : Converter<Map<String, Any>, Json> {
+        override fun convert(source: Map<String, Any>): Json? =
             if (source != null) Json.of(objectMapper.writeValueAsString(source)) else null
     }
 }
