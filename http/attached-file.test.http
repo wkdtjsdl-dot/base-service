@@ -38,7 +38,7 @@ Content-Disposition: form-data; name="file"; filename="upload-test-notice.txt"
 
 
 ### 1-1. File upload - cust-contract1
-POST {{base-service}}/api/attachements/upload/CUST_CONTRACT
+POST {{api-service}}/api/base/attachements/upload/CUST_CONTRACT
 Content-Type: multipart/form-data; boundary=boundary
 Cookie: accessToken={{accessToken}}; refreshToken={{refreshToken}}
 
@@ -56,7 +56,7 @@ Content-Disposition: form-data; name="file"; filename="upload-test-contract1.txt
 
 
 ### 1-2. File upload - cust-contract2
-POST {{base-service}}/api/attachements/upload/CUST_CONTRACT
+POST {{api-service}}/api/base/attachements/upload/CUST_CONTRACT
 Content-Type: multipart/form-data; boundary=boundary
 Cookie: accessToken={{accessToken}}; refreshToken={{refreshToken}}
 
@@ -92,7 +92,7 @@ Content-Disposition: form-data; name="file"; filename="upload-test-contract3.txt
 
 
 ### 2. AttachedFile DB insert
-POST {{base-service}}/api/attachements
+POST {{api-service}}/api/base/attachements
 Content-Type: application/json
 Cookie: accessToken={{accessToken}}; refreshToken={{refreshToken}}
 
@@ -103,7 +103,7 @@ Cookie: accessToken={{accessToken}}; refreshToken={{refreshToken}}
       "additionalInfoCd": "CAFT_COFL",
       "filePath": "/sales/cust_contract",
       "orgFileName": "upload-test-contract1.txt",
-      "realFileName": "77938941-5243-4375-8c97-69091887ca39.txt",
+      "realFileName": "6356eec6-f48c-4f67-ab57-6d14ab02084e.txt",
       "fileExtension": "txt",
       "fileSize": 50,
       "mimeType": "*/*",
@@ -114,7 +114,7 @@ Cookie: accessToken={{accessToken}}; refreshToken={{refreshToken}}
       "additionalInfoCd": "CAFT_ESFL",
       "filePath": "/sales/cust_contract",
       "orgFileName": "upload-test-contract2.txt",
-      "realFileName": "40d2fb9e-595d-4edf-a657-0a916a759fbf.txt",
+      "realFileName": "c1ca7310-0e08-4b67-a30b-351e8be95877.txt",
       "fileExtension": "txt",
       "fileSize": 50,
       "mimeType": "*/*",
@@ -126,7 +126,7 @@ Cookie: accessToken={{accessToken}}; refreshToken={{refreshToken}}
       "additionalInfoCd": "CAFT_BLFL",
       "filePath": "/sales/cust_contract",
       "orgFileName": "upload-test-contract3.txt",
-      "realFileName": "f7c69977-c42c-400b-a9fd-3d378553d8b2.txt",
+      "realFileName": "ff2732fb-7afc-4681-b391-e16adc060abb.txt",
       "fileExtension": "txt",
       "fileSize": 50,
       "mimeType": "*/*",
@@ -138,13 +138,13 @@ Cookie: accessToken={{accessToken}}; refreshToken={{refreshToken}}
 
 
 ### 3. 첨부파일 상세 조회
-GET {{api-service}}/api/base/attachements/6e1fb09d-13d3-4438-b8e5-2b49ca96a6ec
+GET {{api-service}}/api/base/attachements/f7c78d67-d3c6-4023-881a-c5f15689f32a
 Content-Type: application/json
 Cookie: accessToken={{accessToken}}; refreshToken={{refreshToken}}
 
 
 ### 4. 첨부파일그룹아이디 기준 첨부파일 목록 조회
-GET {{api-service}}/api/base/attachements/by-groupid/a373f464-4ca0-4df5-8c16-9b12ee7b582e
+GET {{api-service}}/api/base/attachements/by-groupid/d73484ad-c09d-4fc7-bbd4-e9ff3e1a01e4
 Content-Type: application/json
 Cookie: accessToken={{accessToken}}; refreshToken={{refreshToken}}
 
@@ -156,6 +156,6 @@ Cookie: accessToken={{accessToken}}; refreshToken={{refreshToken}}
 
 
 ### 6. 첨부파일 Download
-GET {{api-service}}/api/base/attachements/download/5be9d24c-9320-412c-9d21-b0ecbd9ad1bf
+GET {{api-service}}/api/base/attachements/download/f7c78d67-d3c6-4023-881a-c5f15689f32a
 Content-Type: application/json
 Cookie: accessToken={{accessToken}}; refreshToken={{refreshToken}}
