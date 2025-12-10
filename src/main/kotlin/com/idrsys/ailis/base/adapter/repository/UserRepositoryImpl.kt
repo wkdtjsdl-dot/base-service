@@ -9,6 +9,7 @@ import com.idrsys.ailis.base.domain.model.Department
 import com.idrsys.ailis.base.generated.jooq.Tables.CCO_DEPT
 import com.idrsys.ailis.base.generated.jooq.tables.CcoUser.CCO_USER
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.reactive.asFlow
 import kotlinx.coroutines.reactive.awaitSingle
 import kotlinx.coroutines.reactor.awaitSingleOrNull
@@ -133,7 +134,7 @@ class UserRepositoryImpl(
 
     override fun findAllByIdIn(userIds: List<String>): Flow<User> {
         if (userIds.isEmpty()) {
-            return kotlinx.coroutines.flow.emptyFlow()
+            return emptyFlow()
         }
 
         val query = dslContext.selectFrom(CCO_USER)
