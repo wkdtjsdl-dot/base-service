@@ -89,6 +89,6 @@ Cookie: accessToken={{accessToken}}; refreshToken={{refreshToken}}
 
 
 ### Batch Job 실행 결과 재실행 요청 API
-POST {{base-service}}/api/base/batch-jobs/result/run/{jobRunId}
+POST {{api-service}}/api/base/batch-jobs/result/run/1389
 Content-Type: application/json
 Cookie: accessToken={{accessToken}}; refreshToken={{refreshToken}}

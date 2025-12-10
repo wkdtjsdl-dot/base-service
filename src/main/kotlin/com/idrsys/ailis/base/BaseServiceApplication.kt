@@ -7,5 +7,6 @@ import org.springframework.boot.runApplication
 class BaseServiceApplication
 
 fun main(args: Array<String>) {
+    System.setProperty("spring.devtools.restart.enabled", "false")
     runApplication<BaseServiceApplication>(*args)
 }

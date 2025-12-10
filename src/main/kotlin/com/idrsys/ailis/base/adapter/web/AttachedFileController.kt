@@ -53,14 +53,22 @@ class AttachedFileController(private val uploader: ReactiveUploader, private val
 
     @GetMapping("/byids")
     @Operation(summary = "getAttachedFileListByIds", description = "ids 첨부파일 목록 조회")
-    @Parameter(name = "ids", description = "첨부파일 ID 리스트", `in` = ParameterIn.PATH)
+    @Parameter(name = "ids", description = "첨부파일 ID 리스트", `in` = ParameterIn.QUERY)
     suspend fun getAttachedFileListByIds(@RequestParam("ids") ids: List<String>): ResponseEntity<List<AttachedFile>> =
         ResponseEntity.ok(attachedFileUseCase.getAttachedFileListByIds(ids))
 //        attachedFileUseCase.getAttachedFileList(ids).run {
 //            ResponseEntity.ok(this.map { mapper.toAttachedFileRespDto(it) })
 //        }
 
+    @GetMapping("/by-groupid/{groupId}")
+    @Operation(summary = "getAttachedFilesByGroupId", description = "첨부파일그룹아이디로 첨부파일 목록 조회")
+    @Parameter(name = "groupId", description = "첨부파일 Group ID", `in` = ParameterIn.PATH)
+    suspend fun getAttachedFilesByGroupId(@PathVariable("groupId") groupId: String): ResponseEntity<List<AttachedFile>> =
+        ResponseEntity.ok(attachedFileUseCase.getAttachedFilesByGroupId(groupId))
+
     @GetMapping("/image/{id}")
+    @Operation(summary = "downloadImage", description = "이미지 첨부파일 다운로드")
+    @Parameter(name = "id", description = "첨부파일 ID", `in` = ParameterIn.PATH)
     suspend fun downloadImage(
         @PathVariable("id") id: String,
         @JwtAuthorization @Parameter(hidden = true) auth: AuthenticationAdmin
@@ -107,6 +115,8 @@ class AttachedFileController(private val uploader: ReactiveUploader, private val
     }
 
     @GetMapping("/download/{id}")
+    @Operation(summary = "downloadFile", description = "첨부파일 다운로드")
+    @Parameter(name = "id", description = "첨부파일 ID", `in` = ParameterIn.PATH)
     suspend fun downloadFile(
         @PathVariable("id") id: String,
         @JwtAuthorization @Parameter(hidden = true) auth: AuthenticationAdmin
