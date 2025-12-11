@@ -2,10 +2,12 @@ package com.idrsys.ailis.base.application.service
 
 import com.idrsys.ailis.base.application.dto.request.department.DepartmentRegisterCommand
 import com.idrsys.ailis.base.application.dto.request.department.DepartmentSearchParam
+import com.idrsys.ailis.base.application.dto.request.department.DepartmentSimpleSearchParam
 import com.idrsys.ailis.base.application.dto.request.department.DepartmentUpdateCommand
 import com.idrsys.ailis.base.application.dto.request.user.UserSearchParam
 import com.idrsys.ailis.base.application.dto.response.DepartmentDetailResponse
 import com.idrsys.ailis.base.application.dto.response.DepartmentListResponse
+import com.idrsys.ailis.base.application.dto.response.DepartmentListSimpleResponse
 import com.idrsys.ailis.base.application.dto.response.DepartmentResponse
 import com.idrsys.ailis.base.application.dto.response.DepartmentTreeResponse
 import com.idrsys.ailis.base.application.dto.response.UserResponse
@@ -180,5 +182,11 @@ class DepartmentService(
 
             return PageImpl(responses, actualPageable, total)
         }
+    }
+
+    @Transactional(readOnly = true)
+    override suspend fun getSimpleDepartments(param: DepartmentSimpleSearchParam): Flow<DepartmentListSimpleResponse> {
+        val departments = departmentRepository.findBy(param)
+        return departments.map { departmentMapper.toSimpleResponse(it) }
     }
 }

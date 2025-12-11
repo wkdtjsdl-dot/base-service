@@ -2,6 +2,7 @@ package com.idrsys.ailis.base.adapter.repository
 
 import com.idrsys.ailis.base.adapter.persistence.mapper.toDepartment
 import com.idrsys.ailis.base.application.dto.request.department.DepartmentSearchParam
+import com.idrsys.ailis.base.application.dto.request.department.DepartmentSimpleSearchParam
 import com.idrsys.ailis.base.application.required.repository.DepartmentCustomRepository
 import com.idrsys.ailis.base.domain.model.Department
 import com.idrsys.ailis.base.generated.jooq.tables.CcoDept.CCO_DEPT
@@ -109,6 +110,32 @@ class DepartmentRepositoryImpl(
         val query = dslContext.selectFrom(CCO_DEPT)
             .where(CCO_DEPT.DEPT_TYPE_CD.eq(deptTypeCd))
             .and(CCO_DEPT.USE_YN.isTrue)
+            .orderBy(CCO_DEPT.DEPT_LVL.asc(), CCO_DEPT.SORT_ORDER.asc())
+
+        var statement = databaseClient.sql(query.sql)
+        query.bindValues.forEachIndexed { index, value ->
+            statement = statement.bind(index, value!!)
+        }
+
+        return statement
+            .map { row, _ -> row.toDepartment() }
+            .all()
+            .asFlow()
+    }
+
+    override fun findBy(param: DepartmentSimpleSearchParam): Flow<Department> {
+        val conditions = mutableListOf<Condition>(CCO_DEPT.USE_YN.isTrue)
+        param.deptCd?.takeIf { it.isNotBlank() }?.let { conditions.add(CCO_DEPT.DEPT_CD.likeIgnoreCase("%${it.trim()}%")) }
+        param.deptNm?.takeIf { it.isNotBlank() }?.let { conditions.add(CCO_DEPT.DEPT_NM.likeIgnoreCase("%${it.trim()}%")) }
+         param.deptTypeCd?.takeIf { it.isNotBlank() }?.let {
+            conditions.add(CCO_DEPT.DEPT_TYPE_CD.eq(it))
+        }
+        if (param.deptLvls.isNotEmpty()) {
+            conditions.add(CCO_DEPT.DEPT_LVL.`in`(param.deptLvls))
+        }
+
+        val query = dslContext.selectFrom(CCO_DEPT)
+            .where(conditions)
             .orderBy(CCO_DEPT.DEPT_LVL.asc(), CCO_DEPT.SORT_ORDER.asc())
 
         var statement = databaseClient.sql(query.sql)

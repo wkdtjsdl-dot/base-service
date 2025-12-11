@@ -52,3 +52,11 @@ data class DepartmentTreeResponse(
     val deptLvl: Int,
     var children: List<DepartmentTreeResponse> = mutableListOf()
 )
+
+data class DepartmentListSimpleResponse(
+    val deptCd: String,
+    val deptNm: String,
+    val upDeptCd: String?,
+    val deptLvl: Int,
+    val sortOrder: Int
+)

@@ -12,7 +12,9 @@ import org.springframework.data.domain.Sort.Direction
 import org.springframework.data.web.SortDefault
 import org.springframework.web.bind.annotation.*
 import com.idrsys.ailis.base.application.dto.request.department.DepartmentRegisterCommand
+import com.idrsys.ailis.base.application.dto.request.department.DepartmentSimpleSearchParam
 import com.idrsys.ailis.base.application.dto.response.DepartmentListResponse
+import com.idrsys.ailis.base.application.dto.response.DepartmentListSimpleResponse
 import com.idrsys.ailis.base.application.dto.response.DepartmentTreeResponse
 import com.idrsys.ailis.base.domain.model.Department
 import com.idrsys.web.annotation.JwtAuthorization
@@ -99,5 +101,13 @@ class DepartmentController(
         @JwtAuthorization @Parameter(hidden = true) auth: AuthenticationAdmin
     ) {
         departmentUseCase.deleteDepartment(departmentId, auth.adminId)
+    }
+
+    @GetMapping("/simple-list")
+    @Operation(summary = "getSimpleDepartments", description = "부서 목록 리스트 조회 (검색 조건 부서 select box 데이터 조회용)")
+    suspend fun getSimpleDepartments(
+        @ParameterObject param: DepartmentSimpleSearchParam
+    ): Flow<DepartmentListSimpleResponse> {
+        return departmentUseCase.getSimpleDepartments(param)
     }
 }

@@ -1,9 +1,9 @@
 package com.idrsys.ailis.base.application.required.repository
 
 import com.idrsys.ailis.base.application.dto.request.department.DepartmentSearchParam
+import com.idrsys.ailis.base.application.dto.request.department.DepartmentSimpleSearchParam
 import com.idrsys.ailis.base.domain.model.Department
 import kotlinx.coroutines.flow.Flow
-import org.springframework.data.domain.Sort
 
 interface DepartmentCustomRepository {
 
@@ -22,4 +22,6 @@ interface DepartmentCustomRepository {
     fun findBy(param: DepartmentSearchParam): Flow<Department>
 
     fun findByDeptTypeCd(deptTypeCd: String): Flow<Department>
+
+    fun findBy(param: DepartmentSimpleSearchParam): Flow<Department>
 }

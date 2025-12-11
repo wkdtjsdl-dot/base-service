@@ -2,6 +2,7 @@ package com.idrsys.ailis.base.shared.mapper
 
 import com.idrsys.ailis.base.application.dto.request.department.DepartmentRegisterCommand
 import com.idrsys.ailis.base.application.dto.response.DepartmentDetailResponse
+import com.idrsys.ailis.base.application.dto.response.DepartmentListSimpleResponse
 import com.idrsys.ailis.base.application.dto.response.DepartmentResponse
 import com.idrsys.ailis.base.domain.model.Department
 import org.mapstruct.Mapper
@@ -24,4 +25,6 @@ interface DepartmentMapper {
     fun toDetailResponse(department: Department): DepartmentDetailResponse
 
     fun toResponse(department: Department): DepartmentResponse
+
+    fun toSimpleResponse(department: Department): DepartmentListSimpleResponse
 }
