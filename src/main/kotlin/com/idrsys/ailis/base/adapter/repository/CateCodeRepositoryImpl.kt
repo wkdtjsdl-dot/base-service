@@ -87,16 +87,26 @@ class CateCodeRepositoryImpl(
         searchParam.useYn?.let { useYn ->
             conditions = conditions.and(CSY_CATE_CODE.USE_YN.eq(DSL.param("useYn", useYn)))
         }
+
         searchParam.bizType?.let { bzDivCd ->
-            conditions =
-                conditions.and(CSY_CATE_CODE.BZ_DIV_CD.like(DSL.param("bzDivCd", "%$bzDivCd%")))
+            conditions = conditions.and(CSY_CATE_CODE.BZ_DIV_CD.like(DSL.param("bzDivCd", "%$bzDivCd%")))
         }
+
+        var orCondition: Condition = DSL.falseCondition()
+        var hasOr = false
+
         searchParam.cateNm?.let { cateNm ->
-            conditions =
-                conditions.and(CSY_CATE_CODE.CATE_NM.like(DSL.param("cateNm", "%$cateNm%")))
+            orCondition = orCondition.or(CSY_CATE_CODE.CATE_NM.like(DSL.param("cateNm", "%$cateNm%")))
+            hasOr = true
         }
+
         searchParam.cateCd?.let { cateCd ->
-            conditions = conditions.and(CSY_CATE_CODE.CATE_CD.eq(DSL.param("cateCd", cateCd)))
+            orCondition = orCondition.or(CSY_CATE_CODE.CATE_CD.equalIgnoreCase(DSL.param("cateCd", cateCd)))
+            hasOr = true
+        }
+
+        if (hasOr) {
+            conditions = conditions.and(orCondition)
         }
 
         return conditions
