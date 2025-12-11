@@ -137,6 +137,48 @@ Cookie: accessToken={{accessToken}}; refreshToken={{refreshToken}}
 ###
 
 
+### 1-4. File 추가 upload - 이미 여러개 파일이 업로드된 파일그룹에 추가로 파일을 업로드
+POST {{api-service}}/api/base/attachements/upload/CUST_CONTRACT
+Content-Type: multipart/form-data; boundary=boundary
+Cookie: accessToken={{accessToken}}; refreshToken={{refreshToken}}
+
+--boundary
+Content-Disposition: form-data; name="file"; filename="upload-test-contract4.txt"
+
+< ./upload-test-contract4.txt
+
+> {%
+    client.test("1. File upload 결과", function() {
+        client.log("응답코드= "+response.status);
+        client.assert(response.status == 200 || response.status == 302,"응답 실패");
+    });
+%}
+
+
+### 2-2. 추가로 업로드한 파일을 DB의 기존 첨부파일그룹에 추가insert
+POST {{api-service}}/api/base/attachements
+Content-Type: application/json
+Cookie: accessToken={{accessToken}}; refreshToken={{refreshToken}}
+
+{
+  "attachedFileGroupId": "d73484ad-c09d-4fc7-bbd4-e9ff3e1a01e4",
+  "newFiles": [
+    {
+      "uploadType": "CUST_CONTRACT",
+      "additionalInfoCd": "CAFT_INFL",
+      "filePath": "/sales/cust_contract",
+      "orgFileName": "upload-test-contract4.txt",
+      "realFileName": "a4ee85e9-663f-4a4b-9324-e6bb3f5b765c.txt",
+      "fileExtension": "txt",
+      "fileSize": 50,
+      "mimeType": "*/*",
+      "useYn": true
+    }
+  ]
+}
+###
+
+
 ### 3. 첨부파일 상세 조회
 GET {{api-service}}/api/base/attachements/f7c78d67-d3c6-4023-881a-c5f15689f32a
 Content-Type: application/json
@@ -156,6 +198,6 @@ Cookie: accessToken={{accessToken}}; refreshToken={{refreshToken}}
 
 
 ### 6. 첨부파일 Download
-GET {{api-service}}/api/base/attachements/download/f7c78d67-d3c6-4023-881a-c5f15689f32a
+GET {{api-service}}/api/base/attachements/download/16d703b6-7e04-4610-b2a9-198479b0e877
 Content-Type: application/json
 Cookie: accessToken={{accessToken}}; refreshToken={{refreshToken}}
