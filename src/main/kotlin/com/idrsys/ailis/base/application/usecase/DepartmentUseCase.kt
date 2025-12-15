@@ -23,4 +23,5 @@ interface DepartmentUseCase {
     suspend fun getUsersByDepartment(departmentId: String, param: UserSearchParam, pageable: Pageable): Page<UserResponse>
     fun findAllDepartmentsByDeptTypeCd(deptTypeCd: String): Flow<DepartmentDetailResponse>
     suspend fun getSimpleDepartments(param: DepartmentSimpleSearchParam): Flow<DepartmentListSimpleResponse>
+    suspend fun findDepartmentsByDeptCds(deptCds: List<String>): List<DepartmentDetailResponse>
 }

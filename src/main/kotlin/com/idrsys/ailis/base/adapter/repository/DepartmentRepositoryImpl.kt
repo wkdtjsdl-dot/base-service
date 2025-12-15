@@ -13,6 +13,7 @@ import org.jooq.DSLContext
 import org.springframework.data.repository.kotlin.CoroutineCrudRepository
 import org.springframework.r2dbc.core.DatabaseClient
 import org.springframework.stereotype.Repository
+import kotlinx.coroutines.flow.emptyFlow
 
 @Repository
 interface DepartmentDataRepository : CoroutineCrudRepository<Department, String>
@@ -50,7 +51,7 @@ class DepartmentRepositoryImpl(
 
     override fun findAllByIdIn(deptCds: List<String>): Flow<Department> {
         if (deptCds.isEmpty()) {
-            return kotlinx.coroutines.flow.emptyFlow()
+            return emptyFlow()
         }
         val query = dslContext.selectFrom(CCO_DEPT)
             .where(CCO_DEPT.DEPT_CD.`in`(deptCds))
@@ -88,7 +89,7 @@ class DepartmentRepositoryImpl(
         param.deptNm?.takeIf { it.isNotBlank() }?.let { conditions.add(CCO_DEPT.DEPT_NM.likeIgnoreCase("%${it.trim()}%")) }
         param.deptTypeCd?.takeIf { it.isNotBlank() }?.let {
             conditions.add(CCO_DEPT.DEPT_TYPE_CD.eq(it))
-            conditions.add(CCO_DEPT.DEPT_LVL.eq(4))
+            conditions.add(CCO_DEPT.DEPT_LVL.eq(4)) // 영업소레벨 //TODO
         }
 
         val query = dslContext.selectFrom(CCO_DEPT)

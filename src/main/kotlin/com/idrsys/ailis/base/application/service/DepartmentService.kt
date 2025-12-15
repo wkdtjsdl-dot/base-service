@@ -189,4 +189,12 @@ class DepartmentService(
         val departments = departmentRepository.findBy(param)
         return departments.map { departmentMapper.toSimpleResponse(it) }
     }
+
+    @Transactional(readOnly = true)
+    override suspend fun findDepartmentsByDeptCds(deptCds: List<String>): List<DepartmentDetailResponse> {
+        if (deptCds.isEmpty()) return emptyList()
+        return departmentRepository.findAllByIdIn(deptCds)
+            .map { departmentMapper.toDetailResponse(it) }
+            .toList()
+    }
 }

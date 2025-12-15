@@ -40,4 +40,13 @@ class DepartmentInnerController(
     ): Flow<DepartmentDetailResponse> {
         return departmentUseCase.findAllDepartmentsByDeptTypeCd(deptTypeCd)
     }
+
+    @GetMapping("/byDeptCds")
+    @Operation(summary = "getDepartmentsByDeptCds", description = "부서코드 목록으로 부서 조회")
+    suspend fun getDepartmentsByDeptCds(
+        @RequestParam deptCds: String
+    ): List<DepartmentDetailResponse> {
+        val deptCds = deptCds.split(",").map { it.trim() }.filter { it.isNotBlank() }
+        return departmentUseCase.findDepartmentsByDeptCds(deptCds)
+    }
 }
