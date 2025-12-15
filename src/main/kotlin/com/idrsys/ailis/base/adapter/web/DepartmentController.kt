@@ -31,6 +31,7 @@ import org.springframework.data.domain.Page
 
 import org.springframework.data.domain.Pageable
 import org.springframework.data.web.PageableDefault
+import jakarta.validation.Valid
 
 @RestController
 @RequestMapping("/api/departments")
@@ -75,7 +76,7 @@ class DepartmentController(
     @ResponseStatus(HttpStatus.CREATED)
     @Operation(summary = "registerDepartment", description = "부서 등록")
     suspend fun registerDepartment(
-        @RequestBody command: DepartmentRegisterCommand,
+        @Valid @RequestBody command: DepartmentRegisterCommand,
         @JwtAuthorization @Parameter(hidden = true) auth: AuthenticationAdmin
     ): Department {
         return departmentUseCase.registerDepartment(command, auth.adminId)
@@ -87,7 +88,7 @@ class DepartmentController(
     @Operation(summary = "updateDepartment", description = "부서 수정")
     suspend fun updateDepartment(
         @PathVariable departmentId: String,
-        @RequestBody command: DepartmentUpdateCommand,
+        @Valid @RequestBody command: DepartmentUpdateCommand,
         @JwtAuthorization @Parameter(hidden = true) auth: AuthenticationAdmin
     ): Department {
         return departmentUseCase.updateDepartment(departmentId, command, auth.adminId)
