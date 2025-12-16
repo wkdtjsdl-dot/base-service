@@ -128,11 +128,14 @@ class DepartmentRepositoryImpl(
         val conditions = mutableListOf<Condition>(CCO_DEPT.USE_YN.isTrue)
         param.deptCd?.takeIf { it.isNotBlank() }?.let { conditions.add(CCO_DEPT.DEPT_CD.likeIgnoreCase("%${it.trim()}%")) }
         param.deptNm?.takeIf { it.isNotBlank() }?.let { conditions.add(CCO_DEPT.DEPT_NM.likeIgnoreCase("%${it.trim()}%")) }
-         param.deptTypeCd?.takeIf { it.isNotBlank() }?.let {
+        param.deptTypeCd?.takeIf { it.isNotBlank() }?.let {
             conditions.add(CCO_DEPT.DEPT_TYPE_CD.eq(it))
         }
         if (param.deptLvls.isNotEmpty()) {
             conditions.add(CCO_DEPT.DEPT_LVL.`in`(param.deptLvls))
+        }
+        param.upDeptCd?.takeIf { it.isNotBlank() }?.let {
+            conditions.add(CCO_DEPT.UP_DEPT_CD.eq(it))
         }
 
         val query = dslContext.selectFrom(CCO_DEPT)
