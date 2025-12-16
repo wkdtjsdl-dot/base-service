@@ -1,6 +1,6 @@
 package com.idrsys.ailis.base.adapter.repository
 
-import com.idrsys.ailis.base.adapter.persistence.mapper.toDepartment
+import com.idrsys.ailis.base.adapter.persistence.mapper.toDepartmentOrNull
 import com.idrsys.ailis.base.adapter.persistence.mapper.toUser
 import com.idrsys.ailis.base.application.dto.request.user.UserSearchParam
 import com.idrsys.ailis.base.domain.model.User
@@ -58,8 +58,7 @@ class UserRepositoryImpl(
         return sql
             .map { row, _ ->
                 val user = row.toUser()
-                val deptCd = row.get(CCO_DEPT.DEPT_CD.name, CCO_DEPT.DEPT_CD.dataType.type)
-                val dept = if (deptCd != null) row.toDepartment() else null
+                val dept = row.toDepartmentOrNull()
                 user to dept
             }
             .one()
@@ -124,8 +123,7 @@ class UserRepositoryImpl(
         return sql
             .map { row, _ ->
                 val user = row.toUser()
-                val deptCd = row.get(CCO_DEPT.DEPT_CD.name, CCO_DEPT.DEPT_CD.dataType.type)
-                val dept = if (deptCd != null) row.toDepartment() else null
+                val dept = row.toDepartmentOrNull()
                 user to dept
             }
             .all()
