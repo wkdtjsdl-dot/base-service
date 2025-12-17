@@ -52,6 +52,20 @@ class AttachedFileRepositoryImpl(
             .toList()
     }
 
-    override suspend fun findByAttachedGroupId(attachedGroupId: String): List<AttachedFile> =
-        attachedFileDataRepository.findByAttachedFileGroupId(attachedGroupId)
+    override suspend fun findByAttachedGroupId(attachedGroupId: String): List<AttachedFile> {
+        val query = dslContext.selectFrom(CSY_ATCH_FILE)
+            .where(CSY_ATCH_FILE.ATCH_GRUP_ID.eq(attachedGroupId))
+            .and(CSY_ATCH_FILE.USE_YN.isTrue)
+
+        var statement = databaseClient.sql(query.sql)
+        query.bindValues.forEachIndexed { index, value ->
+            statement = statement.bind(index, value)
+        }
+
+        return statement
+            .map { row, _ -> row.toAttachedFile() }
+            .all()
+            .asFlow()
+            .toList()
+    }
 }

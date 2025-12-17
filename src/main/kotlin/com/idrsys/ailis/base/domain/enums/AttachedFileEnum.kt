@@ -11,7 +11,7 @@ enum class AttachedFileType(private val typeName: String, private val bucketType
     // 공지사항
     NOTICE("공지사항 첨부파일", BucketType.PUBLIC),
     CUST_CONTRACT("고객 계약서", BucketType.SECURE),
-    TST_SPCM_CNTN("검체용기", BucketType.PUBLIC),
+    TST_CONTENT("검사기준정보", BucketType.PUBLIC),
     RST_DOC("결과서", BucketType.SECURE),
     ;
 

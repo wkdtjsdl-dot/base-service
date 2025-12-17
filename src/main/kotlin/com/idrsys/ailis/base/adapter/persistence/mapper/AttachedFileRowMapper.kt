@@ -18,7 +18,7 @@ internal fun Row.toAttachedFile(): AttachedFile {
         fileExtension = req(CSY_ATCH_FILE.FILE_EXT),
         fileSize = req(CSY_ATCH_FILE.FILE_SIZE).toLong(),
         mimeType = req(CSY_ATCH_FILE.MIME_TYPE_CD),
-        additionalInfoCd = req(CSY_ATCH_FILE.ADD_INFO_CD),
+        additionalInfoCd = opt(CSY_ATCH_FILE.ADD_INFO_CD),
         useYn = req(CSY_ATCH_FILE.USE_YN),
         creator = req(CCO_COMPANY.CREATOR),
         createDtime = req(CCO_COMPANY.CREATE_DTIME),
