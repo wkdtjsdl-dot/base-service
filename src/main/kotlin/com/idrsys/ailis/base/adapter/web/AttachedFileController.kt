@@ -15,6 +15,7 @@ import io.swagger.v3.oas.annotations.Parameter
 import io.swagger.v3.oas.annotations.enums.ParameterIn
 import io.swagger.v3.oas.annotations.tags.Tag
 import kotlinx.coroutines.flow.Flow
+import org.springdoc.core.annotations.ParameterObject
 import org.springframework.core.io.buffer.DataBuffer
 import org.springframework.http.ContentDisposition
 import org.springframework.http.HttpHeaders
@@ -32,9 +33,14 @@ class AttachedFileController(private val uploader: ReactiveUploader, private val
     @PostMapping("/upload/{fileType}")
     @Operation(summary = "uploadAttachedFile", description = "첨부파일 upload")
     @Parameter(name = "fileType", description = "첨부파일 유형", `in` = ParameterIn.PATH)
-    suspend fun uploadAttachedFile(@PathVariable("fileType") fileType: AttachedFileType, @RequestPart("file") @Parameter(description = "업로드 파일") file: FilePart): ResponseEntity<AttachedFileDto> {
+    suspend fun uploadAttachedFile(
+        @PathVariable("fileType") fileType: AttachedFileType,
+        @RequestPart("file") @Parameter(description = "업로드 파일") file: FilePart,
+        @Parameter(description = "동적 경로 파라미터 (예: tst_cd=LAB001)", hidden = true)
+        @RequestParam(required = false) pathParams: Map<String, String>?
+    ): ResponseEntity<AttachedFileDto> {
         val bucketName = if (fileType.isSecureBucket()) uploadConfig.s3.secureBucket ?: "" else uploadConfig.s3.bucket ?: ""
-        val attachedFile = uploader.upload(file, fileType.toUploadType(bucketName, uploadConfig.subPaths[fileType.name] ?: ""))
+        val attachedFile = uploader.upload(file, fileType.toUploadType(bucketName, uploadConfig.subPaths[fileType.name] ?: "", pathParams))
         return ResponseEntity.ok(attachedFile)
     }
 

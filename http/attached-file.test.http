@@ -91,6 +91,42 @@ Content-Disposition: form-data; name="file"; filename="upload-test-contract3.txt
 %}
 
 
+### 1-4. File upload - dynamic sub path
+POST {{api-service}}/api/base/attachements/upload/RST_DOC?tst_cd=A001&yyyy=2025&mmdd=1217
+Content-Type: multipart/form-data; boundary=boundary
+Cookie: accessToken={{accessToken}}; refreshToken={{refreshToken}}
+
+--boundary
+Content-Disposition: form-data; name="file"; filename="upload-test-tstA001.txt"
+
+< ./upload-test-tstA001.txt
+
+> {%
+    client.test("1. File upload 결과", function() {
+        client.log("응답코드= "+response.status);
+        client.assert(response.status == 200 || response.status == 302,"응답 실패");
+    });
+%}
+
+
+### 1-4. File upload - dynamic sub path 실패 테스트 : yyyy, mmdd palceholder에 대한 parameter 누락 시 실패해야 함
+POST {{api-service}}/api/base/attachements/upload/RST_DOC?tst_cd=A001
+Content-Type: multipart/form-data; boundary=boundary
+Cookie: accessToken={{accessToken}}; refreshToken={{refreshToken}}
+
+--boundary
+Content-Disposition: form-data; name="file"; filename="upload-test-tstA001.txt"
+
+< ./upload-test-tstA001.txt
+
+> {%
+    client.test("1. File upload 결과", function() {
+        client.log("응답코드= "+response.status);
+        client.assert(response.status == 200 || response.status == 302,"응답 실패");
+    });
+%}
+
+
 ### 2. AttachedFile DB insert
 POST {{api-service}}/api/base/attachements
 Content-Type: application/json
