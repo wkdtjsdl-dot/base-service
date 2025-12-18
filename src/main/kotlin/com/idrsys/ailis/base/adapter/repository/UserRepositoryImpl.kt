@@ -1,7 +1,10 @@
 package com.idrsys.ailis.base.adapter.repository
 
+import com.idrsys.ailis.base.adapter.persistence.mapper.toCreatorAutoCompleteInfo
 import com.idrsys.ailis.base.adapter.persistence.mapper.toDepartmentOrNull
 import com.idrsys.ailis.base.adapter.persistence.mapper.toUser
+import com.idrsys.ailis.base.application.dto.query.CreatorAutoCompleteInfo
+import com.idrsys.ailis.base.application.dto.request.user.UserAutoCompleteSearchParam
 import com.idrsys.ailis.base.application.dto.request.user.UserSearchParam
 import com.idrsys.ailis.base.domain.model.User
 import com.idrsys.ailis.base.application.required.repository.UserCustomRepository
@@ -171,5 +174,39 @@ class UserRepositoryImpl(
         searchParam.deptCds?.takeIf { it.isNotEmpty() }?.let { conds += CCO_USER.DEPT_CD.`in`(it) }
         searchParam.useYn?.let { conds += CCO_USER.USE_YN.eq(it) }
         return conds
+    }
+
+    override fun findCreatorAutoComplete(searchParam: UserAutoCompleteSearchParam): Flow<CreatorAutoCompleteInfo> {
+        val keyword = searchParam.creatorIdNm?.takeIf { it.isNotBlank() }
+            ?: return emptyFlow()
+
+        val conditions = mutableListOf<Condition>()
+
+        // 1. userId OR userNm LIKE 검색
+        conditions += CCO_USER.USER_ID.containsIgnoreCase(keyword)
+            .or(CCO_USER.USER_NM.containsIgnoreCase(keyword))
+
+        // 2. useYn = true 필터
+        conditions += CCO_USER.USE_YN.isTrue
+
+        // 3. 쿼리 생성
+        val query = dslContext.select(
+            CCO_USER.USER_ID,
+            CCO_USER.USER_NM
+        )
+            .from(CCO_USER)
+            .where(conditions)
+            .orderBy(CCO_USER.USER_ID.asc())
+            .limit(50)  // 자동완성 결과 제한
+
+        // 4. SQL 바인딩
+        var sql = databaseClient.sql(query.sql)
+        query.bindValues.forEachIndexed { i, v -> sql = sql.bind(i, v) }
+
+        // 5. Flow 반환
+        return sql
+            .map { row, _ -> row.toCreatorAutoCompleteInfo() }
+            .all()
+            .asFlow()
     }
 }

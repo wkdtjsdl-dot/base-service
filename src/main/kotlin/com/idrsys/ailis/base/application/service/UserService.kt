@@ -1,8 +1,10 @@
 package com.idrsys.ailis.base.application.service
 
+import com.idrsys.ailis.base.application.dto.request.user.UserAutoCompleteSearchParam
 import com.idrsys.ailis.base.application.dto.request.user.UserRegisterCommand
 import com.idrsys.ailis.base.application.dto.request.user.UserUpdateCommand
 import com.idrsys.ailis.base.application.dto.request.user.UserSearchParam
+import com.idrsys.ailis.base.application.dto.response.CreatorAutoCompleteResponse
 import com.idrsys.ailis.base.application.dto.response.UserResponse
 import com.idrsys.ailis.base.application.usecase.UserUseCase
 import com.idrsys.ailis.base.domain.model.User
@@ -120,4 +122,10 @@ class UserService(
             this.clearLoginFailNum()
             userRepository.save(this)
         } ?: throw IllegalArgumentException("존재하지 않는 사용자 ID입니다: $adminId")
+
+    @Transactional(readOnly = true)
+    override fun getCreatorAutoCompleteList(searchParam: UserAutoCompleteSearchParam): Flow<CreatorAutoCompleteResponse> {
+        return userRepository.findCreatorAutoComplete(searchParam)
+            .map(userMapper::toCreatorAutoCompleteResponse)
+    }
 }

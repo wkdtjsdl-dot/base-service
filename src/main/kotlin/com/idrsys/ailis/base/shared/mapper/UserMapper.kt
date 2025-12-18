@@ -1,6 +1,8 @@
 package com.idrsys.ailis.base.shared.mapper
 
+import com.idrsys.ailis.base.application.dto.query.CreatorAutoCompleteInfo
 import com.idrsys.ailis.base.application.dto.request.user.UserRegisterCommand
+import com.idrsys.ailis.base.application.dto.response.CreatorAutoCompleteResponse
 import com.idrsys.ailis.base.application.dto.response.UserResponse
 import com.idrsys.ailis.base.domain.model.User
 import org.mapstruct.*
@@ -18,4 +20,6 @@ interface UserMapper {
     @Mapping(target = "updateDtime", source = "crDtime")
     @Mapping(target = "pswd",        source = "encodedPassword")
     fun toDomain(userRegisterCommand: UserRegisterCommand, creator: String, crDtime: LocalDateTime, encodedPassword: String): User
+
+    fun toCreatorAutoCompleteResponse(model: CreatorAutoCompleteInfo): CreatorAutoCompleteResponse
 }

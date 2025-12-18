@@ -1,8 +1,10 @@
 package com.idrsys.ailis.base.adapter.web
 
+import com.idrsys.ailis.base.application.dto.request.user.UserAutoCompleteSearchParam
 import com.idrsys.ailis.base.application.dto.request.user.UserRegisterCommand
 import com.idrsys.ailis.base.application.dto.request.user.UserUpdateCommand
 import com.idrsys.ailis.base.application.dto.request.user.UserSearchParam
+import com.idrsys.ailis.base.application.dto.response.CreatorAutoCompleteResponse
 import com.idrsys.ailis.base.application.dto.response.UserResponse
 import com.idrsys.ailis.base.application.usecase.UserUseCase
 import com.idrsys.ailis.base.shared.vo.AuthenticationAdmin
@@ -77,5 +79,14 @@ class UserController(
         @JwtAuthorization auth: AuthenticationAdmin
     ) {
         userUseCase.resetPassword(userId, auth.adminId)
+    }
+
+
+    @GetMapping("/autoComplete")
+    @Operation(summary = "getCreatorAutoCompleteList", description = "등록자 자동완성 조회")
+    fun getCreatorAutoCompleteList(
+        @ParameterObject @Parameter(hidden = true) searchParam: UserAutoCompleteSearchParam
+    ): Flow<CreatorAutoCompleteResponse> {
+        return userUseCase.getCreatorAutoCompleteList(searchParam)
     }
 }
