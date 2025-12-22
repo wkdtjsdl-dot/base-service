@@ -4,9 +4,11 @@ import com.idrsys.ailis.base.application.dto.request.notification.NotificationRe
 import com.idrsys.ailis.base.application.dto.response.NotificationResponse
 import com.idrsys.ailis.base.domain.model.Notification
 import org.mapstruct.*
+import org.mapstruct.ReportingPolicy
 import java.time.LocalDateTime
 
-@Mapper(componentModel = "spring")
+@Mapper(componentModel = "spring",
+        unmappedTargetPolicy = ReportingPolicy.IGNORE)
 interface NotificationMapper {
     fun toResponse(model: Notification): NotificationResponse
 

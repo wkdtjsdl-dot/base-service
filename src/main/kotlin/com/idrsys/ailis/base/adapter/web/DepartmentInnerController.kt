@@ -46,7 +46,7 @@ class DepartmentInnerController(
     suspend fun getDepartmentsByDeptCds(
         @RequestParam deptCds: String
     ): List<DepartmentDetailResponse> {
-        val deptCds = deptCds.split(",").map { it.trim() }.filter { it.isNotBlank() }
-        return departmentUseCase.findDepartmentsByDeptCds(deptCds)
+        val deptCdsParam = deptCds.split(",").map { it.trim() }.filter { it.isNotBlank() }
+        return departmentUseCase.findDepartmentsByDeptCds(deptCdsParam)
     }
 }

@@ -1,14 +1,15 @@
 package com.idrsys.ailis.base.shared.mapper
 
-import com.idrsys.ailis.base.application.dto.query.CreatorAutoCompleteInfo
+import com.idrsys.ailis.base.application.dto.query.UserAutoCompleteInfo
 import com.idrsys.ailis.base.application.dto.request.user.UserRegisterCommand
-import com.idrsys.ailis.base.application.dto.response.CreatorAutoCompleteResponse
+import com.idrsys.ailis.base.application.dto.response.UserAutoCompleteResponse
 import com.idrsys.ailis.base.application.dto.response.UserResponse
 import com.idrsys.ailis.base.domain.model.User
 import org.mapstruct.*
 import java.time.LocalDateTime
 
-@Mapper(componentModel = "spring")
+@Mapper(componentModel = "spring",
+    unmappedTargetPolicy = ReportingPolicy.IGNORE)
 interface UserMapper {
     fun toResponse(model: User): UserResponse
 
@@ -21,5 +22,5 @@ interface UserMapper {
     @Mapping(target = "pswd",        source = "encodedPassword")
     fun toDomain(userRegisterCommand: UserRegisterCommand, creator: String, crDtime: LocalDateTime, encodedPassword: String): User
 
-    fun toCreatorAutoCompleteResponse(model: CreatorAutoCompleteInfo): CreatorAutoCompleteResponse
+    fun toUserAutoCompleteResponse(model: UserAutoCompleteInfo): UserAutoCompleteResponse
 }

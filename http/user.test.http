@@ -238,3 +238,8 @@ Content-Type: application/json
 POST {{api-service}}/api/base/users/jkh25/reset-password
 Content-Type: application/json
 
+### 사용자 자동완성
+GET {{api-service}}/api/base/users/autoComplete?userIdNm=TEST
+Content-Type: application/json
+Accept: application/json
+Cookie: accessToken={{accessToken}}; refreshToken={{refreshToken}}

@@ -4,7 +4,7 @@ import com.idrsys.ailis.base.application.dto.request.user.UserAutoCompleteSearch
 import com.idrsys.ailis.base.application.dto.request.user.UserRegisterCommand
 import com.idrsys.ailis.base.application.dto.request.user.UserUpdateCommand
 import com.idrsys.ailis.base.application.dto.request.user.UserSearchParam
-import com.idrsys.ailis.base.application.dto.response.CreatorAutoCompleteResponse
+import com.idrsys.ailis.base.application.dto.response.UserAutoCompleteResponse
 import com.idrsys.ailis.base.application.dto.response.UserResponse
 import com.idrsys.ailis.base.application.usecase.UserUseCase
 import com.idrsys.ailis.base.shared.vo.AuthenticationAdmin
@@ -83,10 +83,10 @@ class UserController(
 
 
     @GetMapping("/autoComplete")
-    @Operation(summary = "getCreatorAutoCompleteList", description = "등록자 자동완성 조회")
-    fun getCreatorAutoCompleteList(
+    @Operation(summary = "getCreatorAutoCompleteList", description = "사용자 자동완성 조회")
+    fun getUserAutoCompleteList(
         @ParameterObject @Parameter(hidden = true) searchParam: UserAutoCompleteSearchParam
-    ): Flow<CreatorAutoCompleteResponse> {
-        return userUseCase.getCreatorAutoCompleteList(searchParam)
+    ): Flow<UserAutoCompleteResponse> {
+        return userUseCase.getUserAutoCompleteList(searchParam)
     }
 }

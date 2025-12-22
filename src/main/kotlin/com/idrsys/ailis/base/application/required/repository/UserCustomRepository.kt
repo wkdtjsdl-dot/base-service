@@ -1,6 +1,6 @@
 package com.idrsys.ailis.base.application.required.repository
 
-import com.idrsys.ailis.base.application.dto.query.CreatorAutoCompleteInfo
+import com.idrsys.ailis.base.application.dto.query.UserAutoCompleteInfo
 import com.idrsys.ailis.base.application.dto.request.user.UserAutoCompleteSearchParam
 import com.idrsys.ailis.base.application.dto.request.user.UserSearchParam
 import com.idrsys.ailis.base.domain.model.Department
@@ -28,5 +28,5 @@ interface UserCustomRepository {
 
     fun findAllByIdIn(userIds: List<String>): Flow<User>
 
-    fun findCreatorAutoComplete(searchParam: UserAutoCompleteSearchParam): Flow<CreatorAutoCompleteInfo>
+    fun findUserAutoComplete(searchParam: UserAutoCompleteSearchParam): Flow<UserAutoCompleteInfo>
 }

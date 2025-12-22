@@ -76,7 +76,7 @@ data class AdminInfoResponse(
     val deptNm: String?
 )
 
-data class CreatorAutoCompleteResponse(
+data class UserAutoCompleteResponse(
     val userId: String,   // NOT NULL (PK)
     val userNm: String    // NOT NULL
 )

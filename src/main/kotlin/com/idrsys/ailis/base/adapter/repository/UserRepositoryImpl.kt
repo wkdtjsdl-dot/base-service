@@ -1,9 +1,9 @@
 package com.idrsys.ailis.base.adapter.repository
 
-import com.idrsys.ailis.base.adapter.persistence.mapper.toCreatorAutoCompleteInfo
+import com.idrsys.ailis.base.adapter.persistence.mapper.toUserAutoCompleteInfo
 import com.idrsys.ailis.base.adapter.persistence.mapper.toDepartmentOrNull
 import com.idrsys.ailis.base.adapter.persistence.mapper.toUser
-import com.idrsys.ailis.base.application.dto.query.CreatorAutoCompleteInfo
+import com.idrsys.ailis.base.application.dto.query.UserAutoCompleteInfo
 import com.idrsys.ailis.base.application.dto.request.user.UserAutoCompleteSearchParam
 import com.idrsys.ailis.base.application.dto.request.user.UserSearchParam
 import com.idrsys.ailis.base.domain.model.User
@@ -176,8 +176,8 @@ class UserRepositoryImpl(
         return conds
     }
 
-    override fun findCreatorAutoComplete(searchParam: UserAutoCompleteSearchParam): Flow<CreatorAutoCompleteInfo> {
-        val keyword = searchParam.creatorIdNm?.takeIf { it.isNotBlank() }
+    override fun findUserAutoComplete(searchParam: UserAutoCompleteSearchParam): Flow<UserAutoCompleteInfo> {
+        val keyword = searchParam.userIdNm?.takeIf { it.isNotBlank() }
             ?: return emptyFlow()
 
         val conditions = mutableListOf<Condition>()
@@ -205,7 +205,7 @@ class UserRepositoryImpl(
 
         // 5. Flow 반환
         return sql
-            .map { row, _ -> row.toCreatorAutoCompleteInfo() }
+            .map { row, _ -> row.toUserAutoCompleteInfo() }
             .all()
             .asFlow()
     }

@@ -5,8 +5,10 @@ import com.idrsys.ailis.base.application.dto.response.BatchRunResultResponse
 import com.idrsys.ailis.base.application.dto.response.BatchRunResultUpdateResponse
 import com.idrsys.ailis.base.domain.model.BatchRunResult
 import org.mapstruct.Mapper
+import org.mapstruct.ReportingPolicy
 
-@Mapper(componentModel = "spring")
+@Mapper(componentModel = "spring",
+        unmappedTargetPolicy = ReportingPolicy.IGNORE)
 interface BatchRunResultMapper {
 
     fun toResponse(batchRunResult: BatchRunResult): BatchRunResultResponse
