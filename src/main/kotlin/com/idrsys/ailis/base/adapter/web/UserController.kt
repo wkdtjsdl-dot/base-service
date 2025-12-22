@@ -83,7 +83,7 @@ class UserController(
 
 
     @GetMapping("/autoComplete")
-    @Operation(summary = "getCreatorAutoCompleteList", description = "사용자 자동완성 조회")
+    @Operation(summary = "getUserAutoCompleteList", description = "사용자 자동완성 조회")
     fun getUserAutoCompleteList(
         @ParameterObject @Parameter(hidden = true) searchParam: UserAutoCompleteSearchParam
     ): Flow<UserAutoCompleteResponse> {

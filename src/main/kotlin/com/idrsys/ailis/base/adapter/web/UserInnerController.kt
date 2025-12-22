@@ -1,10 +1,14 @@
 package com.idrsys.ailis.base.adapter.web
 
+import com.idrsys.ailis.base.application.dto.request.user.UserAutoCompleteSearchParam
+import com.idrsys.ailis.base.application.dto.response.UserAutoCompleteResponse
 import com.idrsys.ailis.base.application.dto.response.UserResponse
 import com.idrsys.ailis.base.application.usecase.UserUseCase
 import io.swagger.v3.oas.annotations.Operation
+import io.swagger.v3.oas.annotations.Parameter
 import io.swagger.v3.oas.annotations.tags.Tag
 import kotlinx.coroutines.flow.Flow
+import org.springdoc.core.annotations.ParameterObject
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.RequestMapping
@@ -40,5 +44,13 @@ class UserInnerController(
     ): List<UserResponse> {
         val userIds = ids.split(",").map { it.trim() }.filter { it.isNotEmpty() }
         return userUseCase.getUsersByIds(userIds)
+    }
+
+    @GetMapping("/autoComplete")
+    @Operation(summary = "getUserAutoCompleteList", description = "내부용 사용자 자동완성 조회")
+    fun getUserAutoCompleteList(
+        @ParameterObject @Parameter(hidden = true) searchParam: UserAutoCompleteSearchParam
+    ): Flow<UserAutoCompleteResponse> {
+        return userUseCase.getUserAutoCompleteList(searchParam)
     }
 }
