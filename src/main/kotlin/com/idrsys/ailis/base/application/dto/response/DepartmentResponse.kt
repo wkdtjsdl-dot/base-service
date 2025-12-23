@@ -60,3 +60,11 @@ data class DepartmentListSimpleResponse(
     val deptLvl: Int,
     val sortOrder: Int
 )
+
+/**
+ * 부서 자동완성 응답 DTO
+ */
+data class DeptAutoCompleteResponse(
+    val deptCd: String,      // 부서코드
+    val deptNm: String       // 부서명
+)

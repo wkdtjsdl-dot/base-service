@@ -1,7 +1,9 @@
 package com.idrsys.ailis.base.application.required.repository
 
+import com.idrsys.ailis.base.application.dto.request.department.DepartmentAutoSearchParam
 import com.idrsys.ailis.base.application.dto.request.department.DepartmentSearchParam
 import com.idrsys.ailis.base.application.dto.request.department.DepartmentSimpleSearchParam
+import com.idrsys.ailis.base.application.dto.response.DeptAutoCompleteResponse
 import com.idrsys.ailis.base.domain.model.Department
 import kotlinx.coroutines.flow.Flow
 
@@ -24,4 +26,6 @@ interface DepartmentCustomRepository {
     fun findByDeptTypeCd(deptTypeCd: String): Flow<Department>
 
     fun findBy(param: DepartmentSimpleSearchParam): Flow<Department>
+
+    suspend fun findByKeywordForAutoComplete(param: DepartmentAutoSearchParam): List<DeptAutoCompleteResponse>
 }

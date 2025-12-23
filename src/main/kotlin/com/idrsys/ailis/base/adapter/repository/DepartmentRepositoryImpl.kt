@@ -1,19 +1,22 @@
 package com.idrsys.ailis.base.adapter.repository
 
 import com.idrsys.ailis.base.adapter.persistence.mapper.toDepartment
+import com.idrsys.ailis.base.application.dto.request.department.DepartmentAutoSearchParam
 import com.idrsys.ailis.base.application.dto.request.department.DepartmentSearchParam
 import com.idrsys.ailis.base.application.dto.request.department.DepartmentSimpleSearchParam
+import com.idrsys.ailis.base.application.dto.response.DeptAutoCompleteResponse
 import com.idrsys.ailis.base.application.required.repository.DepartmentCustomRepository
 import com.idrsys.ailis.base.domain.model.Department
 import com.idrsys.ailis.base.generated.jooq.tables.CcoDept.CCO_DEPT
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.reactive.asFlow
+import kotlinx.coroutines.reactive.awaitFirstOrNull
 import org.jooq.Condition
 import org.jooq.DSLContext
 import org.springframework.data.repository.kotlin.CoroutineCrudRepository
 import org.springframework.r2dbc.core.DatabaseClient
 import org.springframework.stereotype.Repository
-import kotlinx.coroutines.flow.emptyFlow
 
 @Repository
 interface DepartmentDataRepository : CoroutineCrudRepository<Department, String>
@@ -151,5 +154,47 @@ class DepartmentRepositoryImpl(
             .map { row, _ -> row.toDepartment() }
             .all()
             .asFlow()
+    }
+
+    override suspend fun findByKeywordForAutoComplete(param: DepartmentAutoSearchParam): List<DeptAutoCompleteResponse> {
+        val conditions = mutableListOf<Condition>(CCO_DEPT.USE_YN.isTrue)
+        param.deptCd?.takeIf { it.isNotBlank() }?.let { conditions.add(CCO_DEPT.DEPT_CD.likeIgnoreCase("%${it.trim()}%")) }
+        param.deptNm?.takeIf { it.isNotBlank() }?.let { conditions.add(CCO_DEPT.DEPT_NM.likeIgnoreCase("%${it.trim()}%")) }
+        param.deptTypeCd?.takeIf { it.isNotBlank() }?.let {
+            conditions.add(CCO_DEPT.DEPT_TYPE_CD.eq(it))
+        }
+        if (param.deptLvls.isNotEmpty()) {
+            conditions.add(CCO_DEPT.DEPT_LVL.`in`(param.deptLvls))
+        }
+        param.upDeptCd?.takeIf { it.isNotBlank() }?.let {
+            conditions.add(CCO_DEPT.UP_DEPT_CD.eq(it))
+        }
+        param.keyword?.takeIf { it.isNotBlank() } ?.let { conditions.add(CCO_DEPT.DEPT_CD.likeIgnoreCase("%$it%").or(CCO_DEPT.DEPT_NM.likeIgnoreCase("%$it%"))) } ?: return emptyList()
+
+
+        val query = dslContext
+            .select(
+                CCO_DEPT.DEPT_CD,
+                CCO_DEPT.DEPT_NM
+            )
+            .from(CCO_DEPT)
+            .where(conditions)
+            .orderBy(CCO_DEPT.DEPT_CD.asc())
+
+        var statement = databaseClient.sql(query.sql)
+        query.bindValues.forEachIndexed { index, value ->
+            statement = statement.bind(index, value!!)
+        }
+
+        return statement
+            .map { row, _ ->
+                DeptAutoCompleteResponse(
+                    deptCd = row.get("dept_cd", String::class.java) ?: "",
+                    deptNm = row.get("dept_nm", String::class.java) ?: ""
+                )
+            }
+            .all()
+            .collectList()
+            .awaitFirstOrNull() ?: emptyList()
     }
 }

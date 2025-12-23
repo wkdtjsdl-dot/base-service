@@ -16,6 +16,7 @@ import com.idrsys.ailis.base.application.dto.request.department.DepartmentSimple
 import com.idrsys.ailis.base.application.dto.response.DepartmentListResponse
 import com.idrsys.ailis.base.application.dto.response.DepartmentListSimpleResponse
 import com.idrsys.ailis.base.application.dto.response.DepartmentTreeResponse
+import com.idrsys.ailis.base.application.dto.response.DeptAutoCompleteResponse
 import com.idrsys.ailis.base.domain.model.Department
 import com.idrsys.web.annotation.JwtAuthorization
 import io.swagger.v3.oas.annotations.Operation
@@ -37,7 +38,7 @@ import jakarta.validation.Valid
 @RequestMapping("/api/departments")
 @Tag(name = "DepartmentController", description = "부서 Controller" )
 class DepartmentController(
-    private val departmentUseCase: DepartmentUseCase
+    private val departmentUseCase: DepartmentUseCase,
 ) {
 
     @GetMapping
@@ -110,5 +111,13 @@ class DepartmentController(
         @ParameterObject param: DepartmentSimpleSearchParam
     ): Flow<DepartmentListSimpleResponse> {
         return departmentUseCase.getSimpleDepartments(param)
+    }
+
+    @GetMapping("/autocomplete")
+    @Operation(summary = "getTestDepartmentAutoComplete", description = "검사 부서 자동완성 검색")
+    suspend fun getTestDepartmentAutoComplete(
+        @RequestParam keyword: String
+    ): List<DeptAutoCompleteResponse> {
+        return departmentUseCase.getTestDepartmentAutoComplete(keyword)
     }
 }
