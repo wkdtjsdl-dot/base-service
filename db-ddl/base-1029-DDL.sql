@@ -478,7 +478,7 @@ CREATE TABLE base_scm.csy_atch_file (
     origin_file_nm VARCHAR(200) NOT NULL,    -- 원래파일명
     file_ext       VARCHAR(10) NOT NULL,     -- 파일확장자
     file_size      VARCHAR(500) NOT NULL,    -- 파일크기
-    mime_type_cd   VARCHAR(50) NOT NULL,     -- MIME유형코드
+    mime_type_cd   VARCHAR(200) NOT NULL,    -- MIME유형코드
     add_info_cd    VARCHAR(50)     NULL,     -- 추가정보코드(계약서, 견적서, 사업자등록증)
     use_yn         BOOLEAN     NOT NULL DEFAULT false, -- 사용여부
     creator        VARCHAR(50) NOT NULL,     -- 생성자

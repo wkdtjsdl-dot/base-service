@@ -45,7 +45,29 @@ data class AttachedFileCreateCommand(
      * 사용 여부
      */
     val useYn: Boolean = true
-)
+) {
+    init {
+        // Path Traversal 공격 방어: 상대 경로 차단
+        require(!filePath.contains("..")) {
+            "Invalid file path: relative path traversal detected in filePath='$filePath'"
+        }
+
+        // 파일명에 경로 구분자 포함 차단
+        require(!realFileName.contains("/") && !realFileName.contains("\\")) {
+            "Invalid file name: path separator not allowed in realFileName='$realFileName'"
+        }
+
+        // 원본 파일명도 검증 (XSS, 특수문자 공격 방어)
+        require(!orgFileName.contains("/") && !orgFileName.contains("\\")) {
+            "Invalid original file name: path separator not allowed in orgFileName='$orgFileName'"
+        }
+
+        // 파일 크기 검증
+        require(fileSize > 0) {
+            "Invalid file size: must be greater than 0, got $fileSize"
+        }
+    }
+}
 
 /**
  * 첨부파일 그룹 생성 요청

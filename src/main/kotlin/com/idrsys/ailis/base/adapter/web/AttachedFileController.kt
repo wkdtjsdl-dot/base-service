@@ -24,6 +24,8 @@ import org.springframework.http.ResponseEntity
 import org.springframework.http.codec.multipart.FilePart
 import org.springframework.web.bind.annotation.*
 import java.nio.charset.StandardCharsets
+import java.nio.file.Path
+import kotlin.io.path.*
 
 @RestController
 @RequestMapping("/api/attachements")
@@ -96,16 +98,15 @@ class AttachedFileController(private val uploader: ReactiveUploader, private val
             uploadConfig.s3.bucket
         } ?: ""
 
-        // 3. 전체 경로 구성
-        val fullPath = buildString {
-            append(uploadConfig.uploadRoot)
-            append(attachedFile.filePath)
-            append("/")
-            append(attachedFile.fileName)
-        }
+        // 3. 전체 경로 구성 (Path Traversal 공격 방어)
+        val fullPath = buildSecureFilePath(
+            uploadConfig.uploadRoot,
+            attachedFile.filePath,
+            attachedFile.fileName
+        )
 
         // 4. Reactive 스트리밍 다운로드
-        val dataBufferFlow = uploader.getObject(fullPath, bucketName)
+        val dataBufferFlow = uploader.getObject(fullPath.toString(), bucketName)
 
         // 5. ResponseEntity 반환
         return ResponseEntity.ok()
@@ -136,16 +137,15 @@ class AttachedFileController(private val uploader: ReactiveUploader, private val
             uploadConfig.s3.bucket
         } ?: ""
 
-        // 2. 전체 경로 구성
-        val fullPath = buildString {
-            append(uploadConfig.uploadRoot)
-            append(attachedFile.filePath)
-            append("/")
-            append(attachedFile.fileName)
-        }
+        // 2. 전체 경로 구성 (Path Traversal 공격 방어)
+        val fullPath = buildSecureFilePath(
+            uploadConfig.uploadRoot,
+            attachedFile.filePath,
+            attachedFile.fileName
+        )
 
         // 3. Reactive 스트리밍 다운로드
-        val dataBufferFlow = uploader.getObject(fullPath, bucketName)
+        val dataBufferFlow = uploader.getObject(fullPath.toString(), bucketName)
 
         // 4. ResponseEntity 반환
         return ResponseEntity.ok()
@@ -165,5 +165,33 @@ class AttachedFileController(private val uploader: ReactiveUploader, private val
     @Parameter(name = "id", description = "삭제 대상 첨부파일 ID", `in` = ParameterIn.PATH)
     suspend fun deleteAttachedFile(@PathVariable("id") id: String, @JwtAuthorization @Parameter(hidden = true) auth: AuthenticationAdmin) {
         attachedFileUseCase.deleteAttachedFile(id, auth.adminId)
+    }
+
+    /**
+     * 안전한 파일 경로를 구성합니다.
+     * Path Traversal 공격을 방어하기 위해 경로를 정규화하고 검증합니다.
+     *
+     * @param basePath 업로드 루트 경로
+     * @param filePath 하위 디렉토리 경로
+     * @param fileName 파일명
+     * @return 정규화되고 검증된 전체 파일 경로
+     * @throws IllegalArgumentException Path Traversal 공격이 감지된 경우
+     */
+    private fun buildSecureFilePath(
+        basePath: String,
+        filePath: String,
+        fileName: String
+    ): Path {
+        val base = Path(basePath).normalize()
+        val full = base
+            .resolve(filePath.removePrefix("/"))
+            .resolve(fileName)
+            .normalize()
+
+        require(full.startsWith(base)) {
+            "Invalid file path: path traversal detected for file $fileName"
+        }
+
+        return full
     }
 }
