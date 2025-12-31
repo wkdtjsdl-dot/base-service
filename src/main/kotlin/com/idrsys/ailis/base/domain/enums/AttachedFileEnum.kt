@@ -12,6 +12,8 @@ enum class AttachedFileType(private val typeName: String, private val bucketType
     NOTICE("공지사항 첨부파일", BucketType.PUBLIC),
     CUST_CONTRACT("고객 계약서", BucketType.SECURE),
     TST_CONTENT("검사기준정보", BucketType.PUBLIC),
+    AGREE_DOC("동의서", BucketType.SECURE),
+    REQ_DOC("의뢰서", BucketType.SECURE),
     RST_DOC("결과서", BucketType.SECURE),
     ;
 
@@ -52,12 +54,20 @@ enum class AttachedFileType(private val typeName: String, private val bucketType
     private fun resolvePath(pathTemplate: String, pathParams: Map<String, String>?): String {
         var resolved = pathTemplate
 
-        // 1. 동적 파라미터 치환
+        // 1. 고정 템플릿 변수 자동 치환 (yyyy, mmdd)
+        val now = java.time.LocalDateTime.now()
+        val yyyy = now.year.toString()
+        val mmdd = now.format(java.time.format.DateTimeFormatter.ofPattern("MMdd"))
+
+        resolved = resolved.replace("{yyyy}", yyyy)
+        resolved = resolved.replace("{mmdd}", mmdd)
+
+        // 2. 동적 파라미터 치환
         pathParams?.forEach { (key, value) ->
             resolved = resolved.replace("{$key}", value)
         }
 
-        // 2. 치환되지 않은 플레이스홀더가 남아있는지 확인
+        // 3. 치환되지 않은 플레이스홀더가 남아있는지 확인
         val remainingPlaceholders = Regex("\\{([^}]+)}").findAll(resolved).map { it.groupValues[1] }.toList()
         require(remainingPlaceholders.isEmpty()) {
             "필수 경로 파라미터가 제공되지 않았습니다: ${remainingPlaceholders.joinToString(", ")}. " +
