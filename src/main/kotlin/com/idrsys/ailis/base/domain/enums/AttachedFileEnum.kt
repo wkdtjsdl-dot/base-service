@@ -10,10 +10,10 @@ enum class BucketType(private val code: String) {
 enum class AttachedFileType(private val typeName: String, private val bucketType: BucketType) {
     // 공지사항
     NOTICE("공지사항 첨부파일", BucketType.PUBLIC),
-    CUST_CONTRACT("고객 계약서", BucketType.SECURE),
+    CUST("고객관리 추가정보", BucketType.SECURE),
+    CUST_CONTRACT("고객관리 계약", BucketType.SECURE),
     TST_CONTENT("검사기준정보", BucketType.PUBLIC),
-    AGREE_DOC("동의서", BucketType.SECURE),
-    REQ_DOC("의뢰서", BucketType.SECURE),
+    REQ_DOC("검사의뢰 의뢰서류", BucketType.SECURE),
     RST_DOC("결과서", BucketType.SECURE),
     ;
 
