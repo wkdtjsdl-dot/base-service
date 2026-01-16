@@ -14,6 +14,7 @@ enum class AttachedFileType(private val typeName: String, private val bucketType
     CUST_CONTRACT("고객관리 계약", BucketType.SECURE),
     TST_CONTENT("검사기준정보", BucketType.PUBLIC),
     REQ_DOC("검사의뢰 의뢰서류", BucketType.SECURE),
+    REQ_EXCEL("검사의뢰 엑셀 접수", BucketType.SECURE),
     RST_DOC("결과서", BucketType.SECURE),
     ;
 
