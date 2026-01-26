@@ -85,7 +85,7 @@ class MenuService(
                     useYn = menuMap["use_yn"] as Boolean,
                     children = buildTree(menuId)
                 )
-            }
+            }.filter { it.resourceId != null || it.children.isNotEmpty() }
         }
         return buildTree(null)
     }

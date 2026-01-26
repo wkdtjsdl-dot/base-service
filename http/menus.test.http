@@ -4,11 +4,11 @@ Content-Type: application/json
 Accept: application/json
 
 {
-  "adminId": "TEST002",
+  "adminId": "217908",
   "passwd": "test1234"
 }
 
-> {% 
+> {%
     client.global.set("accessToken", response.headers.valuesOf("Set-Cookie")
         .find(function(cookie) { return (cookie.split(";")[0].split("=")[0] === "accessToken"); } ).split(";")[0].split("=")[1]
     );
