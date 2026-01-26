@@ -8,5 +8,7 @@ interface AttachedFileCustomRepository {
     suspend fun findById(id: String): AttachedFile?
     suspend fun findByIds(ids: List<String>): List<AttachedFile>
     suspend fun findByAttachedGroupId(attachedGroupId: String): List<AttachedFile>
+    suspend fun findTopByAttachedGroupId(attachedGroupId: String): AttachedFile?
     suspend fun deleteById(id: String)
+    suspend fun updateUseYnByAttachedGroupId(groupId: String, useYn: Boolean): Int
 }

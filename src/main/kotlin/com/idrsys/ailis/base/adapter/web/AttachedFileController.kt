@@ -15,7 +15,6 @@ import io.swagger.v3.oas.annotations.Parameter
 import io.swagger.v3.oas.annotations.enums.ParameterIn
 import io.swagger.v3.oas.annotations.tags.Tag
 import kotlinx.coroutines.flow.Flow
-import org.springdoc.core.annotations.ParameterObject
 import org.springframework.core.io.buffer.DataBuffer
 import org.springframework.http.ContentDisposition
 import org.springframework.http.HttpHeaders
@@ -24,13 +23,11 @@ import org.springframework.http.ResponseEntity
 import org.springframework.http.codec.multipart.FilePart
 import org.springframework.web.bind.annotation.*
 import java.nio.charset.StandardCharsets
-import java.nio.file.Path
-import kotlin.io.path.*
 
 @RestController
 @RequestMapping("/api/attachements")
 @Tag(name = "AttachedFileController", description = "첨부파일 업로드 Controller")
-class AttachedFileController(private val uploader: ReactiveUploader, private val uploadConfig: ReactiveUploadProperties, private val attachedFileUseCase: AttachedFileUseCase) {
+class AttachedFileController(private val attachedFileUseCase: AttachedFileUseCase) {
 
     @PostMapping("/upload/{fileType}")
     @Operation(summary = "uploadAttachedFile", description = "첨부파일 upload")
@@ -41,8 +38,7 @@ class AttachedFileController(private val uploader: ReactiveUploader, private val
         @Parameter(description = "동적 경로 파라미터 (예: tst_cd=LAB001)", hidden = true)
         @RequestParam(required = false) pathParams: Map<String, String>?
     ): ResponseEntity<AttachedFileDto> {
-        val bucketName = if (fileType.isSecureBucket()) uploadConfig.s3.secureBucket ?: "" else uploadConfig.s3.bucket ?: ""
-        val attachedFile = uploader.upload(file, fileType.toUploadType(bucketName, uploadConfig.subPaths[fileType.name] ?: "", pathParams))
+        val attachedFile = attachedFileUseCase.uploadAttachedFile(fileType, file, pathParams)
         return ResponseEntity.ok(attachedFile)
     }
 
@@ -64,9 +60,6 @@ class AttachedFileController(private val uploader: ReactiveUploader, private val
     @Parameter(name = "ids", description = "첨부파일 ID 리스트", `in` = ParameterIn.QUERY)
     suspend fun getAttachedFileListByIds(@RequestParam("ids") ids: List<String>): ResponseEntity<List<AttachedFile>> =
         ResponseEntity.ok(attachedFileUseCase.getAttachedFileListByIds(ids))
-//        attachedFileUseCase.getAttachedFileList(ids).run {
-//            ResponseEntity.ok(this.map { mapper.toAttachedFileRespDto(it) })
-//        }
 
     @GetMapping("/by-groupid/{groupId}")
     @Operation(summary = "getAttachedFilesByGroupId", description = "첨부파일그룹아이디로 첨부파일 목록 조회")
@@ -81,9 +74,8 @@ class AttachedFileController(private val uploader: ReactiveUploader, private val
         @PathVariable("id") id: String,
         @JwtAuthorization @Parameter(hidden = true) auth: AuthenticationAdmin
     ): ResponseEntity<Flow<DataBuffer>> {
-        val attachedFile = attachedFileUseCase.getAttachedFile(id)
+        val (attachedFile, dataBufferFlow) = attachedFileUseCase.downloadImage(id)
 
-        // 1. MediaType 결정
         val mediaType = when (attachedFile.fileExtension) {
             "png" -> MediaType.IMAGE_PNG
             "gif" -> MediaType.IMAGE_GIF
@@ -91,24 +83,6 @@ class AttachedFileController(private val uploader: ReactiveUploader, private val
             else -> MediaType.APPLICATION_OCTET_STREAM
         }
 
-        // 2. Bucket 이름 결정
-        val bucketName = if (attachedFile.fileType.isSecureBucket()) {
-            uploadConfig.s3.secureBucket
-        } else {
-            uploadConfig.s3.bucket
-        } ?: ""
-
-        // 3. 전체 경로 구성 (Path Traversal 공격 방어)
-        val fullPath = buildSecureFilePath(
-            uploadConfig.uploadRoot,
-            attachedFile.filePath,
-            attachedFile.fileName
-        )
-
-        // 4. Reactive 스트리밍 다운로드
-        val dataBufferFlow = uploader.getObject(fullPath.toString(), bucketName)
-
-        // 5. ResponseEntity 반환
         return ResponseEntity.ok()
             .contentType(mediaType)
             .header(
@@ -128,26 +102,8 @@ class AttachedFileController(private val uploader: ReactiveUploader, private val
         @PathVariable("id") id: String,
         @JwtAuthorization @Parameter(hidden = true) auth: AuthenticationAdmin
     ): ResponseEntity<Flow<DataBuffer>> {
-        val attachedFile = attachedFileUseCase.getAttachedFile(id)
+        val (attachedFile, dataBufferFlow) = attachedFileUseCase.downloadFile(id)
 
-        // 1. Bucket 이름 결정
-        val bucketName = if (attachedFile.fileType.isSecureBucket() == true) {
-            uploadConfig.s3.secureBucket
-        } else {
-            uploadConfig.s3.bucket
-        } ?: ""
-
-        // 2. 전체 경로 구성 (Path Traversal 공격 방어)
-        val fullPath = buildSecureFilePath(
-            uploadConfig.uploadRoot,
-            attachedFile.filePath,
-            attachedFile.fileName
-        )
-
-        // 3. Reactive 스트리밍 다운로드
-        val dataBufferFlow = uploader.getObject(fullPath.toString(), bucketName)
-
-        // 4. ResponseEntity 반환
         return ResponseEntity.ok()
             .contentType(MediaType.APPLICATION_OCTET_STREAM)
             .header(
@@ -167,31 +123,25 @@ class AttachedFileController(private val uploader: ReactiveUploader, private val
         attachedFileUseCase.deleteAttachedFile(id, auth.adminId)
     }
 
-    /**
-     * 안전한 파일 경로를 구성합니다.
-     * Path Traversal 공격을 방어하기 위해 경로를 정규화하고 검증합니다.
-     *
-     * @param basePath 업로드 루트 경로
-     * @param filePath 하위 디렉토리 경로
-     * @param fileName 파일명
-     * @return 정규화되고 검증된 전체 파일 경로
-     * @throws IllegalArgumentException Path Traversal 공격이 감지된 경우
-     */
-    private fun buildSecureFilePath(
-        basePath: String,
-        filePath: String,
-        fileName: String
-    ): Path {
-        val base = Path(basePath).normalize()
-        val full = base
-            .resolve(filePath.removePrefix("/"))
-            .resolve(fileName)
-            .normalize()
+    @GetMapping("/download/group/{groupId}")
+    @Operation(summary = "downloadFileByGroupId", description = "그룹ID로 첨부파일 다운로드 (그룹 내 최신 파일 1개)")
+    @Parameter(name = "groupId", description = "첨부파일 그룹 ID", `in` = ParameterIn.PATH)
+    suspend fun downloadFileByGroupId(
+        @PathVariable("groupId") groupId: String,
+        @JwtAuthorization @Parameter(hidden = true) auth: AuthenticationAdmin
+    ): ResponseEntity<Flow<DataBuffer>> {
+        val (attachedFile, dataBufferFlow) = attachedFileUseCase.downloadByGroupId(groupId)
 
-        require(full.startsWith(base)) {
-            "Invalid file path: path traversal detected for file $fileName"
-        }
-
-        return full
+        return ResponseEntity.ok()
+            .contentType(MediaType.APPLICATION_OCTET_STREAM)
+            .header(
+                HttpHeaders.CONTENT_DISPOSITION,
+                ContentDisposition.attachment()
+                    .filename(attachedFile.orgFileName, StandardCharsets.UTF_8)
+                    .build()
+                    .toString()
+            )
+            .body(dataBufferFlow)
     }
 }
+

@@ -222,7 +222,7 @@ Cookie: accessToken={{accessToken}}; refreshToken={{refreshToken}}
 
 
 ### 4. 첨부파일그룹아이디 기준 첨부파일 목록 조회
-GET {{api-service}}/api/base/attachements/by-groupid/d73484ad-c09d-4fc7-bbd4-e9ff3e1a01e4
+GET {{api-service}}/api/base/attachements/groups/26839c77-2f21-40b3-9ff1-b08e93c8da87
 Content-Type: application/json
 Cookie: accessToken={{accessToken}}; refreshToken={{refreshToken}}
 
