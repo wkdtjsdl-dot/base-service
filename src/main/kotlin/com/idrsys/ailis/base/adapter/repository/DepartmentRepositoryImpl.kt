@@ -7,6 +7,7 @@ import com.idrsys.ailis.base.application.dto.request.department.DepartmentSimple
 import com.idrsys.ailis.base.application.dto.response.DeptAutoCompleteResponse
 import com.idrsys.ailis.base.application.required.repository.DepartmentCustomRepository
 import com.idrsys.ailis.base.domain.model.Department
+import com.idrsys.ailis.base.generated.jooq.BaseScm
 import com.idrsys.ailis.base.generated.jooq.tables.CcoDept.CCO_DEPT
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
@@ -131,9 +132,6 @@ class DepartmentRepositoryImpl(
         val conditions = mutableListOf<Condition>(CCO_DEPT.USE_YN.isTrue)
         param.deptCd?.takeIf { it.isNotBlank() }?.let { conditions.add(CCO_DEPT.DEPT_CD.likeIgnoreCase("%${it.trim()}%")) }
         param.deptNm?.takeIf { it.isNotBlank() }?.let { conditions.add(CCO_DEPT.DEPT_NM.likeIgnoreCase("%${it.trim()}%")) }
-        param.deptTypeCd?.takeIf { it.isNotBlank() }?.let {
-            conditions.add(CCO_DEPT.DEPT_TYPE_CD.eq(it))
-        }
         if (param.deptLvls.isNotEmpty()) {
             conditions.add(CCO_DEPT.DEPT_LVL.`in`(param.deptLvls))
         }
@@ -143,6 +141,7 @@ class DepartmentRepositoryImpl(
 
         val query = dslContext.selectFrom(CCO_DEPT)
             .where(conditions)
+            .and(CCO_DEPT.TST_DEPT_YN.isTrue)
             .orderBy(CCO_DEPT.DEPT_LVL.asc(), CCO_DEPT.SORT_ORDER.asc())
 
         var statement = databaseClient.sql(query.sql)
@@ -160,9 +159,6 @@ class DepartmentRepositoryImpl(
         val conditions = mutableListOf<Condition>(CCO_DEPT.USE_YN.isTrue)
         param.deptCd?.takeIf { it.isNotBlank() }?.let { conditions.add(CCO_DEPT.DEPT_CD.likeIgnoreCase("%${it.trim()}%")) }
         param.deptNm?.takeIf { it.isNotBlank() }?.let { conditions.add(CCO_DEPT.DEPT_NM.likeIgnoreCase("%${it.trim()}%")) }
-        param.deptTypeCd?.takeIf { it.isNotBlank() }?.let {
-            conditions.add(CCO_DEPT.DEPT_TYPE_CD.eq(it))
-        }
         if (param.deptLvls.isNotEmpty()) {
             conditions.add(CCO_DEPT.DEPT_LVL.`in`(param.deptLvls))
         }
@@ -179,6 +175,7 @@ class DepartmentRepositoryImpl(
             )
             .from(CCO_DEPT)
             .where(conditions)
+            .and(CCO_DEPT.TST_DEPT_YN.isTrue)
             .orderBy(CCO_DEPT.DEPT_CD.asc())
 
         var statement = databaseClient.sql(query.sql)
