@@ -33,6 +33,7 @@ class Department(
     useYn: Boolean,
     barcodeStartNo: String?,
     barcodeEndNo: String?,
+    branchBcd: String?,
     creator: String,
     createDtime: LocalDateTime,
     updater: String,
@@ -124,6 +125,10 @@ class Department(
 
     @Column("barcode_end_no")
     var barcodeEndNo: String? = barcodeEndNo
+        private set
+
+    @Column("branch_bcd")
+    var branchBcd: String? = branchBcd
         private set
 
     @Column("creator")
