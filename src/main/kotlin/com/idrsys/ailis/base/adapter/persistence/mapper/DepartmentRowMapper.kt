@@ -32,7 +32,7 @@ internal fun Row.toDepartment(): Department {
         createDtime = req(CCO_DEPT.CREATE_DTIME),
         updater = req(CCO_DEPT.UPDATER),
         updateDtime = req(CCO_DEPT.UPDATE_DTIME),
-        branchBcd = req(CCO_DEPT.BRANCH_BCD),
+        branchBcd = opt(CCO_DEPT.BRANCH_BCD),
     )
 }
 
@@ -74,6 +74,6 @@ internal fun Row.toDepartmentOrNull(): Department? {
         createDtime = req(CCO_DEPT.CREATE_DTIME),
         updater = req(CCO_DEPT.UPDATER),
         updateDtime = req(CCO_DEPT.UPDATE_DTIME),
-        branchBcd = req(CCO_DEPT.BRANCH_BCD),
+        branchBcd = opt(CCO_DEPT.BRANCH_BCD),
     )
 }
