@@ -59,7 +59,8 @@ data class DepartmentListSimpleResponse(
     val deptNm: String,
     val upDeptCd: String?,
     val deptLvl: Int,
-    val sortOrder: Int
+    val sortOrder: Int,
+    val branchBcd: String?
 )
 
 /**
