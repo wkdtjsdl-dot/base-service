@@ -10,7 +10,8 @@ data class DepartmentSimpleSearchParam(
     val deptCd: String? = null,
     val deptNm: String? = null,
     val deptLvls: List<Int> = emptyList(),
-    val upDeptCd: String? = null
+    val upDeptCd: String? = null,
+    val deptTypeCd: String? = null,
 )
 
 data class DepartmentAutoSearchParam(
@@ -18,5 +19,6 @@ data class DepartmentAutoSearchParam(
     val deptNm: String? = null,
     val deptLvls: List<Int> = emptyList(),
     val upDeptCd: String? = null,
-    val keyword: String? = null
+    val keyword: String? = null,
+    val deptTypeCd: String? = null,
 )

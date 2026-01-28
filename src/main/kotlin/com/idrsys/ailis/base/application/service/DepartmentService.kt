@@ -203,6 +203,7 @@ class DepartmentService(
     @Transactional(readOnly = true)
     override suspend fun getTestDepartmentAutoComplete(keyword: String): List<DeptAutoCompleteResponse> {
         val params = DepartmentAutoSearchParam(
+            deptTypeCd = "DT_TS",
             deptLvls = listOf<Int>(3, 4),
             keyword = keyword
         )
