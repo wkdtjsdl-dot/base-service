@@ -1,14 +1,13 @@
 package com.idrsys.ailis.base.adapter.web
 
 import com.idrsys.ailis.base.application.dto.request.attachedfile.AttachedFileGroupCreateCommand
+import com.idrsys.ailis.base.application.dto.response.AttachedFileGroupResponse
 import com.idrsys.ailis.base.application.dto.response.AttachedFileResponse
 import com.idrsys.ailis.base.application.usecase.AttachedFileUseCase
 import com.idrsys.ailis.base.domain.enums.AttachedFileType
 import com.idrsys.ailis.base.domain.model.AttachedFile
 import com.idrsys.ailis.base.shared.vo.AuthenticationAdmin
-import com.idrsys.reactive.config.ReactiveUploadProperties
 import com.idrsys.reactive.upload.AttachedFileDto
-import com.idrsys.reactive.upload.ReactiveUploader
 import com.idrsys.web.annotation.JwtAuthorization
 import io.swagger.v3.oas.annotations.Operation
 import io.swagger.v3.oas.annotations.Parameter
@@ -143,5 +142,12 @@ class AttachedFileController(private val attachedFileUseCase: AttachedFileUseCas
             )
             .body(dataBufferFlow)
     }
+
+    @GetMapping("/group-list")
+    @Operation(summary = "getAttachedFilesByGroupId", description = "내부용 첨부파일그룹 ID 리스트로 파일 목록 조회")
+    suspend fun getAttachedFilesByGroupList(
+        @RequestParam("groupList") groupList: List<String>
+    ): ResponseEntity<List<AttachedFileGroupResponse>> =
+        ResponseEntity.ok(attachedFileUseCase.getAttachedFilesByGroupList(groupList))
 }
 

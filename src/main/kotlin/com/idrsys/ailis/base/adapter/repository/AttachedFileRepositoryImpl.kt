@@ -70,6 +70,26 @@ class AttachedFileRepositoryImpl(
             .toList()
     }
 
+    override suspend fun findByAttachedGroupList(attachedGroupIdList: List<String>): List<AttachedFile> {
+        if (attachedGroupIdList.isEmpty()) return emptyList()
+
+        val query = dslContext.selectFrom(CSY_ATCH_FILE)
+            .where(CSY_ATCH_FILE.ATCH_GRUP_ID.`in`(attachedGroupIdList))
+            .and(CSY_ATCH_FILE.ADD_INFO_CD.contains("TST_REQ_DOC"))
+            .and(CSY_ATCH_FILE.USE_YN.isTrue)
+
+        var statement = databaseClient.sql(query.sql)
+        query.bindValues.forEachIndexed { index, value ->
+            statement = statement.bind(index, value)
+        }
+
+        return statement
+            .map { row, _ -> row.toAttachedFile() }
+            .all()
+            .asFlow()
+            .toList()
+    }
+
     override suspend fun findTopByAttachedGroupId(attachedGroupId: String): AttachedFile? {
         val query = dslContext.selectFrom(CSY_ATCH_FILE)
             .where(CSY_ATCH_FILE.ATCH_GRUP_ID.eq(attachedGroupId))

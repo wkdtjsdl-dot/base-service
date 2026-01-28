@@ -1,10 +1,12 @@
 package com.idrsys.ailis.base.application.service
 
 import com.idrsys.ailis.base.application.dto.request.attachedfile.AttachedFileGroupCreateCommand
+import com.idrsys.ailis.base.application.dto.response.AttachedFileGroupResponse
 import com.idrsys.ailis.base.application.required.repository.AttachedFileCustomRepository
 import com.idrsys.ailis.base.application.usecase.AttachedFileUseCase
 import com.idrsys.ailis.base.domain.enums.AttachedFileType
 import com.idrsys.ailis.base.domain.model.AttachedFile
+import com.idrsys.ailis.base.shared.mapper.AttachedFileMapper
 import com.idrsys.reactive.config.ReactiveUploadProperties
 import com.idrsys.reactive.upload.AttachedFileDto
 import com.idrsys.reactive.upload.ReactiveUploader
@@ -23,6 +25,7 @@ import kotlin.io.path.pathString
 @Transactional(readOnly = false)
 class AttachedFileService(
     private val attachedFileRepository: AttachedFileCustomRepository,
+    private val attachedFileMapper: AttachedFileMapper,
     private val uploader: ReactiveUploader,
     private val uploadConfig: ReactiveUploadProperties,
 ) : AttachedFileUseCase {
@@ -41,6 +44,20 @@ class AttachedFileService(
     @Transactional(readOnly = true)
     override suspend fun getAttachedFilesByGroupId(groupId: String): List<AttachedFile> =
         attachedFileRepository.findByAttachedGroupId(groupId)
+
+    @Transactional(readOnly = true)
+    override suspend fun getAttachedFilesByGroupList(groupList: List<String>): List<AttachedFileGroupResponse> {
+        val files = attachedFileRepository.findByAttachedGroupList(groupList)
+        return files.groupBy { it.attachedFileGroupId }
+            .map { (groupId, fileList) ->
+                AttachedFileGroupResponse(
+                    atchFileGrupId = groupId!!,
+                    files = fileList.map {
+                        attachedFileMapper.toPatientResponse(it)
+                    }
+                )
+            }
+    }
 
     @Transactional(readOnly = true)
     override suspend fun downloadFile(id: String): Pair<AttachedFile, Flow<DataBuffer>> {

@@ -1,5 +1,6 @@
 package com.idrsys.ailis.base.adapter.web
 
+import com.idrsys.ailis.base.application.dto.response.AttachedFileGroupResponse
 import com.idrsys.ailis.base.application.usecase.AttachedFileUseCase
 import com.idrsys.ailis.base.domain.model.AttachedFile
 import io.swagger.v3.oas.annotations.Operation
@@ -26,6 +27,13 @@ class AttachedFileInnerController(
     @Parameter(name = "groupId", description = "첨부파일 Group ID", `in` = ParameterIn.PATH)
     suspend fun getAttachedFilesByGroupId(@PathVariable("groupId") groupId: String): ResponseEntity<List<AttachedFile>> =
         ResponseEntity.ok(attachedFileUseCase.getAttachedFilesByGroupId(groupId))
+
+    @GetMapping("/group-list")
+    @Operation(summary = "getAttachedFilesByGroupId", description = "내부용 첨부파일그룹 ID 리스트로 파일 목록 조회")
+    suspend fun getAttachedFilesByGroupList(
+        @RequestParam("groupList") groupList: List<String>
+    ): ResponseEntity<List<AttachedFileGroupResponse>> =
+        ResponseEntity.ok(attachedFileUseCase.getAttachedFilesByGroupList(groupList))
 
     @GetMapping("/download/{id}")
     @Operation(summary = "downloadFile", description = "내부용 첨부파일 다운로드")
