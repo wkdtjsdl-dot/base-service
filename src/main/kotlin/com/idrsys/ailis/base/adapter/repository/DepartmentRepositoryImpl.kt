@@ -1,13 +1,14 @@
 package com.idrsys.ailis.base.adapter.repository
 
 import com.idrsys.ailis.base.adapter.persistence.mapper.toDepartment
+import com.idrsys.ailis.base.adapter.persistence.mapper.toDepartmentType
 import com.idrsys.ailis.base.application.dto.request.department.DepartmentAutoSearchParam
 import com.idrsys.ailis.base.application.dto.request.department.DepartmentSearchParam
 import com.idrsys.ailis.base.application.dto.request.department.DepartmentSimpleSearchParam
 import com.idrsys.ailis.base.application.dto.response.DeptAutoCompleteResponse
 import com.idrsys.ailis.base.application.required.repository.DepartmentCustomRepository
 import com.idrsys.ailis.base.domain.model.Department
-import com.idrsys.ailis.base.generated.jooq.BaseScm
+import com.idrsys.ailis.base.generated.jooq.Tables.CCO_DEPT_TYPE
 import com.idrsys.ailis.base.generated.jooq.tables.CcoDept.CCO_DEPT
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
@@ -15,6 +16,7 @@ import kotlinx.coroutines.reactive.asFlow
 import kotlinx.coroutines.reactive.awaitFirstOrNull
 import org.jooq.Condition
 import org.jooq.DSLContext
+import org.jooq.impl.DSL
 import org.springframework.data.repository.kotlin.CoroutineCrudRepository
 import org.springframework.r2dbc.core.DatabaseClient
 import org.springframework.stereotype.Repository
@@ -36,7 +38,7 @@ class DepartmentRepositoryImpl(
             .where(CCO_DEPT.USE_YN.isTrue)
 
         return databaseClient.sql(query.sql)
-            .map { row, _ -> row.toDepartment() }
+            .map { row, _ -> row.toDepartmentType() }
             .all()
             .asFlow()
     }
@@ -91,14 +93,23 @@ class DepartmentRepositoryImpl(
         val conditions = mutableListOf<Condition>(CCO_DEPT.USE_YN.isTrue)
         param.deptCd?.takeIf { it.isNotBlank() }?.let { conditions.add(CCO_DEPT.DEPT_CD.likeIgnoreCase("%${it.trim()}%")) }
         param.deptNm?.takeIf { it.isNotBlank() }?.let { conditions.add(CCO_DEPT.DEPT_NM.likeIgnoreCase("%${it.trim()}%")) }
-        param.deptTypeCd?.takeIf { it.isNotBlank() }?.let {
-            conditions.add(CCO_DEPT.DEPT_TYPE_CD.eq(it))
-            conditions.add(CCO_DEPT.DEPT_LVL.eq(4)) // 영업소레벨 //TODO
-        }
+        param.upDeptCd?.takeIf { it.isNotBlank() }?.let { conditions.add(CCO_DEPT.UP_DEPT_CD.eq(it)) }
+        param.deptTypeCd?.takeIf { it.isNotBlank() }
+            ?.let { conditions.add(DSL.exists(DSL.selectOne().from(CCO_DEPT_TYPE)
+                .where(CCO_DEPT_TYPE.DEPT_CD.eq(CCO_DEPT.DEPT_CD).and(CCO_DEPT_TYPE.DEPT_TYPE_CD.eq(it)))))
+            }
 
-        val query = dslContext.selectFrom(CCO_DEPT)
+        val query = dslContext
+            .select(CCO_DEPT.fields().toList() + CCO_DEPT_TYPE.DEPT_TYPE_CD)
+            .from(CCO_DEPT)
+            .join(CCO_DEPT_TYPE)
+            .on(CCO_DEPT.DEPT_CD.eq(CCO_DEPT_TYPE.DEPT_CD))
             .where(conditions)
-            .orderBy(CCO_DEPT.DEPT_LVL.asc(), CCO_DEPT.SORT_ORDER.asc())
+            .orderBy(
+                CCO_DEPT.DEPT_NM.asc(),
+                CCO_DEPT.DEPT_LVL.asc(),
+                CCO_DEPT.SORT_ORDER.asc()
+            )
 
         var statement = databaseClient.sql(query.sql)
         query.bindValues.forEachIndexed { index, value ->

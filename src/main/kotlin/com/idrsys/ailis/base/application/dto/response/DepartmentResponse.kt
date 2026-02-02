@@ -15,7 +15,8 @@ data class DepartmentListResponse(
     val deptCd: String,
     val deptNm: String,
     val deptHeadNm: String?,
-    val useYn: Boolean
+    val useYn: Boolean,
+    val deptTypeCd: String?
 )
 
 data class DepartmentDetailResponse(
