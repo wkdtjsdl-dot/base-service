@@ -41,6 +41,11 @@ Content-Type: application/json
 ### 사용자 조회
 GET {{api-service}}/api/base/users/TEST001
 Content-Type: application/json
+
+### 영업소 별 담당자 조회
+GET {{api-service}}/api/base/users/dept/90500200
+Content-Type: application/json
+
 ### 관리자 Login 요청
 POST {{api-service}}/api/auth/adminLogin
 Content-Type: application/json

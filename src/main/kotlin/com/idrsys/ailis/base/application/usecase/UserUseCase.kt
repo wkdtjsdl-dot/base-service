@@ -2,8 +2,9 @@ package com.idrsys.ailis.base.application.usecase
 
 import com.idrsys.ailis.base.application.dto.request.user.UserAutoCompleteSearchParam
 import com.idrsys.ailis.base.application.dto.request.user.UserRegisterCommand
-import com.idrsys.ailis.base.application.dto.request.user.UserUpdateCommand
 import com.idrsys.ailis.base.application.dto.request.user.UserSearchParam
+import com.idrsys.ailis.base.application.dto.request.user.UserUpdateCommand
+import com.idrsys.ailis.base.application.dto.response.DepartmentByUser
 import com.idrsys.ailis.base.application.dto.response.UserAutoCompleteResponse
 import com.idrsys.ailis.base.application.dto.response.UserResponse
 import com.idrsys.ailis.base.domain.model.User
@@ -22,5 +23,7 @@ interface UserUseCase {
     suspend fun incrementLoginFailNum(adminId: String): User
     suspend fun clearLoginFailNum(adminId: String): User
     suspend fun resetPassword(userId: String, updater: String)
+    suspend fun getDepartmentIdUser(deptId: String): Flow<DepartmentByUser>
     fun getUserAutoCompleteList(searchParam: UserAutoCompleteSearchParam): Flow<UserAutoCompleteResponse>
+
 }

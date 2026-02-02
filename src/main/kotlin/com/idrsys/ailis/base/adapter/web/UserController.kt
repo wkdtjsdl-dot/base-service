@@ -4,6 +4,7 @@ import com.idrsys.ailis.base.application.dto.request.user.UserAutoCompleteSearch
 import com.idrsys.ailis.base.application.dto.request.user.UserRegisterCommand
 import com.idrsys.ailis.base.application.dto.request.user.UserUpdateCommand
 import com.idrsys.ailis.base.application.dto.request.user.UserSearchParam
+import com.idrsys.ailis.base.application.dto.response.DepartmentByUser
 import com.idrsys.ailis.base.application.dto.response.UserAutoCompleteResponse
 import com.idrsys.ailis.base.application.dto.response.UserResponse
 import com.idrsys.ailis.base.application.usecase.UserUseCase
@@ -79,6 +80,14 @@ class UserController(
         @JwtAuthorization auth: AuthenticationAdmin
     ) {
         userUseCase.resetPassword(userId, auth.adminId)
+    }
+
+    @GetMapping("/dept/{deptId}")
+    @Operation(summary = "getUserAutoCompleteList", description = "영업소 별 담당자 조회")
+    suspend fun getDepartmentIdUser(
+        @PathVariable deptId: String,
+    ): Flow<DepartmentByUser> {
+        return userUseCase.getDepartmentIdUser(deptId)
     }
 
 

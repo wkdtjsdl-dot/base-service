@@ -1,7 +1,9 @@
 package com.idrsys.ailis.base.adapter.persistence.mapper
 
+import com.idrsys.ailis.base.application.dto.response.DepartmentByUser
 import com.idrsys.ailis.base.domain.model.Department
 import com.idrsys.ailis.base.generated.jooq.Tables.CCO_DEPT_TYPE
+import com.idrsys.ailis.base.generated.jooq.Tables.CCO_USER
 import com.idrsys.ailis.base.generated.jooq.tables.CcoDept.CCO_DEPT
 import io.r2dbc.spi.Row
 
@@ -108,5 +110,14 @@ internal fun Row.toDepartmentType(): Department {
         updater = req(CCO_DEPT.UPDATER),
         updateDtime = req(CCO_DEPT.UPDATE_DTIME),
         branchBcd = opt(CCO_DEPT.BRANCH_BCD),
+    )
+}
+
+internal fun Row.toDepartmentByUser(): DepartmentByUser {
+    return DepartmentByUser(
+        deptCd = req(CCO_DEPT.DEPT_CD),
+        deptNm = req(CCO_DEPT.DEPT_NM),
+        userId = req(CCO_USER.USER_ID),
+        userNm = req(CCO_USER.USER_NM)
     )
 }

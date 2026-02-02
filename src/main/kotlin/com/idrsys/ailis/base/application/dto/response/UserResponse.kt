@@ -80,3 +80,10 @@ data class UserAutoCompleteResponse(
     val userId: String,   // NOT NULL (PK)
     val userNm: String    // NOT NULL
 )
+
+data class DepartmentByUser(
+    val deptCd: String?,
+    val deptNm: String?,
+    val userId: String?,
+    val userNm: String?
+)
