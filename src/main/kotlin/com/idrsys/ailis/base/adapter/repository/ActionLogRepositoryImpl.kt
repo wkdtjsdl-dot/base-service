@@ -4,6 +4,7 @@ import com.idrsys.ailis.base.application.dto.request.actionlog.ActionLogSearchPa
 import com.idrsys.ailis.base.application.dto.response.ActionLogResponse
 import com.idrsys.ailis.base.application.required.repository.ActionLogCustomRepository
 import com.idrsys.ailis.base.domain.model.ActionLog
+import com.idrsys.ailis.base.generated.jooq.tables.CcoDept
 import com.idrsys.ailis.base.generated.jooq.tables.CcoUser
 import com.idrsys.ailis.base.generated.jooq.tables.CsyActionLog
 import kotlinx.coroutines.flow.toList
@@ -32,6 +33,7 @@ class ActionLogRepositoryImpl(
 
     private val CSY_ACTION_LOG = CsyActionLog.CSY_ACTION_LOG
     private val CCO_USER = CcoUser.CCO_USER
+    private val CCO_DEPT = CcoDept.CCO_DEPT
 
     override suspend fun save(actionLog: ActionLog): ActionLog {
         return actionLogDataRepository.save(actionLog)
@@ -71,7 +73,7 @@ class ActionLogRepositoryImpl(
             CSY_ACTION_LOG.CREATE_DTIME,
             // CcoUser 조인 필드
             CCO_USER.DEPT_CD.`as`("deptCd"),
-            CCO_USER.DEPT_CD.`as`("deptNm"),
+            CCO_DEPT.DEPT_NM.`as`("deptNm"),
             CCO_USER.USER_ID.`as`("userId"),
             CCO_USER.USER_NM.`as`("userNm")
         )
@@ -79,6 +81,7 @@ class ActionLogRepositoryImpl(
         val baseQuery = dslContext.select(selectFields)
             .from(CSY_ACTION_LOG)
             .leftJoin(CCO_USER).on(CSY_ACTION_LOG.CREATOR.eq(CCO_USER.USER_ID))
+            .join(CCO_DEPT).on(CCO_USER.DEPT_CD.eq(CCO_DEPT.DEPT_CD))
             .where(conditions)
 
         // Total Count Query
