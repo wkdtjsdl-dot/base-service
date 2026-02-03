@@ -43,7 +43,7 @@ GET {{api-service}}/api/base/users/TEST001
 Content-Type: application/json
 
 ### 영업소 별 담당자 조회
-GET {{api-service}}/api/base/users/dept/90500200
+GET {{api-service}}/api/base/users/search?deptCd=90100100
 Content-Type: application/json
 
 ### 관리자 Login 요청

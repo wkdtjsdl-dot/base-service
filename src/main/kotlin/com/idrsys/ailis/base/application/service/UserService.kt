@@ -4,7 +4,6 @@ import com.idrsys.ailis.base.application.dto.request.user.UserAutoCompleteSearch
 import com.idrsys.ailis.base.application.dto.request.user.UserRegisterCommand
 import com.idrsys.ailis.base.application.dto.request.user.UserSearchParam
 import com.idrsys.ailis.base.application.dto.request.user.UserUpdateCommand
-import com.idrsys.ailis.base.application.dto.response.DepartmentByUser
 import com.idrsys.ailis.base.application.dto.response.UserAutoCompleteResponse
 import com.idrsys.ailis.base.application.dto.response.UserResponse
 import com.idrsys.ailis.base.application.required.repository.UserCustomRepository
@@ -110,10 +109,6 @@ class UserService(
         user.auditUpdate(updater, now)
 
         userRepository.save(user)
-    }
-
-    override suspend fun getDepartmentIdUser(deptId: String): Flow<DepartmentByUser> {
-        return userRepository.findByDeptId(deptId)
     }
 
     override suspend fun incrementLoginFailNum(adminId: String): User =

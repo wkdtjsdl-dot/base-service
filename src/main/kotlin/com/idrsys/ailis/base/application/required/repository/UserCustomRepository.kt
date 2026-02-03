@@ -3,7 +3,6 @@ package com.idrsys.ailis.base.application.required.repository
 import com.idrsys.ailis.base.application.dto.query.UserAutoCompleteInfo
 import com.idrsys.ailis.base.application.dto.request.user.UserAutoCompleteSearchParam
 import com.idrsys.ailis.base.application.dto.request.user.UserSearchParam
-import com.idrsys.ailis.base.application.dto.response.DepartmentByUser
 import com.idrsys.ailis.base.domain.model.Department
 import com.idrsys.ailis.base.domain.model.User
 import kotlinx.coroutines.flow.Flow
@@ -22,8 +21,6 @@ interface UserCustomRepository {
     suspend fun existsById(userId: String): Boolean
 
     suspend fun countUsers(searchParam: UserSearchParam): Long
-
-    suspend fun findByDeptId(deptId: String): Flow<DepartmentByUser>
 
     fun findUsers(searchParam: UserSearchParam, pageable: Pageable): Flow<User>
 
