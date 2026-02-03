@@ -73,7 +73,8 @@ data class AdminInfoResponse(
     val email: String?,
     val adminName: String,
     val deptCd: String?,
-    val deptNm: String?
+    val deptNm: String?,
+    val roleCodes: List<String> = emptyList()
 )
 
 data class UserAutoCompleteResponse(

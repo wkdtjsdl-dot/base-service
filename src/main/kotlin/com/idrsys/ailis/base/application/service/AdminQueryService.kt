@@ -2,6 +2,7 @@ package com.idrsys.ailis.base.application.service
 
 import com.idrsys.ailis.base.application.dto.response.AdminInfoResponse
 import com.idrsys.ailis.base.application.dto.response.UserDetailsResponse
+import com.idrsys.ailis.base.application.required.repository.DepartmentCustomRepository
 import com.idrsys.ailis.base.application.usecase.AdminQueryUseCase
 import com.idrsys.ailis.base.application.required.repository.RoleAuthMappingCustomRepository
 import com.idrsys.ailis.base.application.required.repository.UserCustomRepository
@@ -12,6 +13,7 @@ import org.springframework.transaction.annotation.Transactional
 @Transactional(readOnly = false)
 class AdminQueryService(
     private val userRepository: UserCustomRepository,
+    private val deptRepository: DepartmentCustomRepository,
     private val roleAuthMappingRepository: RoleAuthMappingCustomRepository
 ) : AdminQueryUseCase {
 
@@ -45,18 +47,21 @@ class AdminQueryService(
         val user = userRepository.findById(adminId)
             ?: throw RuntimeException("Admin not found: $adminId")
 
-        val authorities = mutableListOf<String>()
-        user.basicRoleCd.let { authorities.add(it) }
+        val roles = mutableListOf<String>()
+        user.basicRoleCd.let { roles.add(it) }
         user.addRoleLst?.let { additionalRoles ->
-            authorities.addAll(additionalRoles.split(",").map { it.trim() })
+            roles.addAll(additionalRoles.split(",").map { it.trim() })
         }
+
+        val deptNm = user.deptCd?.let { deptRepository.findById(it)?.deptNm }
 
         return AdminInfoResponse(
             adminId = user.userId,
             adminName = user.userNm,
             email = user.emailAddr,
-            deptCd = user.deptCd, // TODO: 부서명을 가져오기 위해서는 Department 조인 필요
-            deptNm = ""
+            deptCd = user.deptCd,
+            deptNm = deptNm ?: "",
+            roleCodes = roles
         )
     }
 }
