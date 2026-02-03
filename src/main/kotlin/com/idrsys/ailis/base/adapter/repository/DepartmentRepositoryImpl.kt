@@ -1,14 +1,16 @@
 package com.idrsys.ailis.base.adapter.repository
 
 import com.idrsys.ailis.base.adapter.persistence.mapper.toDepartment
+import com.idrsys.ailis.base.adapter.persistence.mapper.toDepartmentWithDeptTypes
+import com.idrsys.ailis.base.application.dto.query.DepartmentQuery
 import com.idrsys.ailis.base.application.dto.request.department.DepartmentAutoSearchParam
 import com.idrsys.ailis.base.application.dto.request.department.DepartmentSearchParam
 import com.idrsys.ailis.base.application.dto.request.department.DepartmentSimpleSearchParam
 import com.idrsys.ailis.base.application.dto.response.DeptAutoCompleteResponse
 import com.idrsys.ailis.base.application.required.repository.DepartmentCustomRepository
 import com.idrsys.ailis.base.domain.model.Department
-import com.idrsys.ailis.base.generated.jooq.BaseScm
 import com.idrsys.ailis.base.generated.jooq.tables.CcoDept.CCO_DEPT
+import com.idrsys.ailis.base.generated.jooq.tables.CcoDeptType.CCO_DEPT_TYPE
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.reactive.asFlow
@@ -204,5 +206,44 @@ class DepartmentRepositoryImpl(
             .all()
             .collectList()
             .awaitFirstOrNull() ?: emptyList()
+    }
+
+    override suspend fun findByIdWithDeptTypes(deptCd: String): DepartmentQuery? {
+        // 1. Department 기본 정보 조회
+        val deptQuery = dslContext
+            .selectFrom(CCO_DEPT)
+            .where(CCO_DEPT.DEPT_CD.eq(deptCd))
+
+        var deptStatement = databaseClient.sql(deptQuery.sql)
+        deptQuery.bindValues.forEachIndexed { index, value ->
+            deptStatement = deptStatement.bind(index, value!!)
+        }
+
+        val department = deptStatement
+            .map { row, _ -> row.toDepartment() }
+            .one()
+            .awaitFirstOrNull() ?: return null
+
+        // 2. DeptType 코드 리스트 조회
+        val deptTypesQuery = dslContext
+            .select(CCO_DEPT_TYPE.DEPT_TYPE_CD)
+            .from(CCO_DEPT_TYPE)
+            .where(CCO_DEPT_TYPE.DEPT_CD.eq(deptCd))
+            .and(CCO_DEPT_TYPE.USE_YN.isTrue)
+            .orderBy(CCO_DEPT_TYPE.DEPT_TYPE_CD.asc())
+
+        var deptTypesStatement = databaseClient.sql(deptTypesQuery.sql)
+        deptTypesQuery.bindValues.forEachIndexed { index, value ->
+            deptTypesStatement = deptTypesStatement.bind(index, value!!)
+        }
+
+        val deptTypeCodes = deptTypesStatement
+            .map { row, _ -> row.get("dept_type_cd", String::class.java) ?: "" }
+            .all()
+            .collectList()
+            .awaitFirstOrNull() ?: emptyList()
+
+        // 3. Department + DeptTypes 조합
+        return department.toDepartmentWithDeptTypes(deptTypeCodes)
     }
 }

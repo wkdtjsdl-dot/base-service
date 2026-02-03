@@ -3,6 +3,14 @@ package com.idrsys.ailis.base.application.dto.response
 import com.fasterxml.jackson.annotation.JsonInclude
 import java.time.LocalDate
 
+/**
+ * 부서유형 응답 DTO
+ */
+data class DeptTypeResponse(
+    val deptTypeCd: String,
+    val deptTypeNm: String
+)
+
 data class DepartmentResponse(
     val deptCd: String,
     val deptNm: String,
@@ -28,7 +36,7 @@ data class DepartmentDetailResponse(
     val deptLvl: Int,
     val sortOrder: Int,
     val deptheadId: String?,
-    val deptTypeCd: String,
+    val deptTypes: List<DeptTypeResponse>? = null,
     val locDivCd: String?,
     val deptOpenDt: LocalDate?,
     val deptCloseDt: LocalDate?,

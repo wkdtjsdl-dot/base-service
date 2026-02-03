@@ -1,5 +1,6 @@
 package com.idrsys.ailis.base.adapter.persistence.mapper
 
+import com.idrsys.ailis.base.application.dto.query.DepartmentQuery
 import com.idrsys.ailis.base.domain.model.Department
 import com.idrsys.ailis.base.generated.jooq.tables.CcoDept.CCO_DEPT
 import io.r2dbc.spi.Row
@@ -75,5 +76,40 @@ internal fun Row.toDepartmentOrNull(): Department? {
         updater = req(CCO_DEPT.UPDATER),
         updateDtime = req(CCO_DEPT.UPDATE_DTIME),
         branchBcd = opt(CCO_DEPT.BRANCH_BCD),
+    )
+}
+
+/**
+ * Department 도메인 모델을 DepartmentWithDeptTypes Query DTO로 변환
+ */
+internal fun Department.toDepartmentWithDeptTypes(deptTypeCodes: List<String>): DepartmentQuery {
+    return DepartmentQuery(
+        deptCd = this.deptCd,
+        upDeptCd = this.upDeptCd,
+        deptNm = this.deptNm,
+        deptAbbrNm = this.deptAbbrNm,
+        deptEngNm = this.deptEngNm,
+        deptEngAbbrNm = this.deptEngAbbrNm,
+        deptLvl = this.deptLvl,
+        sortOrder = this.sortOrder,
+        deptheadId = this.deptheadId,
+        deptTypes = deptTypeCodes,
+        locDivCd = this.locDivCd,
+        deptOpenDt = this.deptOpenDt,
+        deptCloseDt = this.deptCloseDt,
+        telNo = this.telNo,
+        faxNo = this.faxNo,
+        zipcd = this.zipcd,
+        addr1 = this.addr1,
+        addr2 = this.addr2,
+        bzoffiCd = this.bzoffiCd,
+        useYn = this.useYn,
+        barcodeStartNo = this.barcodeStartNo,
+        barcodeEndNo = this.barcodeEndNo,
+        branchBcd = this.branchBcd,
+        creator = this.creator,
+        createDtime = this.createDtime,
+        updater = this.updater,
+        updateDtime = this.updateDtime
     )
 }

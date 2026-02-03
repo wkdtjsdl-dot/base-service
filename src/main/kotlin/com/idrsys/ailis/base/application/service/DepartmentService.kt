@@ -12,11 +12,15 @@ import com.idrsys.ailis.base.application.dto.response.DepartmentListSimpleRespon
 import com.idrsys.ailis.base.application.dto.response.DepartmentResponse
 import com.idrsys.ailis.base.application.dto.response.DepartmentTreeResponse
 import com.idrsys.ailis.base.application.dto.response.DeptAutoCompleteResponse
+import com.idrsys.ailis.base.application.dto.response.DeptTypeResponse
 import com.idrsys.ailis.base.application.dto.response.UserResponse
 import com.idrsys.ailis.base.application.usecase.DepartmentUseCase
 import com.idrsys.ailis.base.domain.model.Department
 import com.idrsys.ailis.base.application.required.repository.DepartmentCustomRepository
+import com.idrsys.ailis.base.application.required.repository.DeptTypeCustomRepository
+import com.idrsys.ailis.base.application.required.repository.SysCodeCustomRepository
 import com.idrsys.ailis.base.application.required.repository.UserCustomRepository
+import com.idrsys.ailis.base.domain.model.DeptType
 import com.idrsys.ailis.base.shared.exception.DepartmentNotFoundException
 import com.idrsys.ailis.base.shared.exception.DuplicateDepartmentException
 import com.idrsys.ailis.base.shared.mapper.DepartmentMapper
@@ -36,7 +40,9 @@ import java.time.LocalDateTime
 @Transactional(readOnly = false)
 class DepartmentService(
     private val departmentRepository: DepartmentCustomRepository,
+    private val deptTypeRepository: DeptTypeCustomRepository,
     private val userRepository: UserCustomRepository,
+    private val sysCodeRepository: SysCodeCustomRepository,
     private val userMapper: UserMapper,
     private val departmentMapper: DepartmentMapper
 ) : DepartmentUseCase {
@@ -103,9 +109,15 @@ class DepartmentService(
             throw DuplicateDepartmentException("이미 존재하는 부서 ID입니다: ${command.deptCd}")
         }
 
-        val newDepartment = departmentMapper.toDomain(command, creator, LocalDateTime.now()).apply { setAsNew() }
+        // Command → Department 직접 변환 (1단계)
+        val newDepartment = departmentMapper.commandToDomain(command, creator, LocalDateTime.now())
+            .apply { setAsNew() }
+        val savedDepartment = departmentRepository.save(newDepartment)
 
-        return departmentRepository.save(newDepartment)
+        // DeptType 저장 (별도 테이블)
+        saveDepartmentDeptTypes(savedDepartment.deptCd, command.deptTypes, creator)
+
+        return savedDepartment
     }
 
     override suspend fun updateDepartment(departmentId: String, command: DepartmentUpdateCommand, updater: String): Department {
@@ -113,16 +125,35 @@ class DepartmentService(
             ?: throw DepartmentNotFoundException("부서를 찾을 수 없습니다: $departmentId")
 
         department.update(command, updater)
+        val updatedDepartment = departmentRepository.save(department)
 
-        return departmentRepository.save(department)
+        // DeptType 업데이트 (추가/삭제 처리)
+        updateDepartmentDeptTypes(departmentId, command.deptTypes, updater)
+
+        return updatedDepartment
     }
 
     @Transactional(readOnly = true)
     override suspend fun findDepartmentById(departmentId: String): DepartmentDetailResponse {
-        val department = departmentRepository.findById(departmentId)
+        val departmentWithDeptTypes = departmentRepository.findByIdWithDeptTypes(departmentId)
             ?: throw DepartmentNotFoundException("부서를 찾을 수 없습니다: $departmentId")
 
-        return departmentMapper.toDetailResponse(department)
+        // 시스템 코드 조회 (DT: 부서유형)
+        val deptTypeSystemCodes = sysCodeRepository.findByCateCds(listOf("DT"))
+        val codeNameMap = deptTypeSystemCodes.associate { it.cd to it.cdNm }
+
+        // DeptTypeResponse 생성 (코드 -> 코드명 치환)
+        val deptTypes = departmentWithDeptTypes.deptTypes.map { code ->
+            DeptTypeResponse(
+                deptTypeCd = code,
+                deptTypeNm = codeNameMap[code] ?: code
+            )
+        }
+
+        // MapStruct 자동 매핑 + deptTypes만 수동 설정
+        return departmentMapper.queryToDetailResponse(departmentWithDeptTypes).copy(
+            deptTypes = deptTypes
+        )
     }
 
     @Transactional(readOnly = true)
@@ -208,5 +239,97 @@ class DepartmentService(
             keyword = keyword
         )
         return departmentRepository.findByKeywordForAutoComplete(params)
+    }
+
+    /**
+     * 부서 등록 시 DeptType 저장
+     */
+    private suspend fun saveDepartmentDeptTypes(deptCd: String, deptTypes: List<String>, creator: String) {
+        if (deptTypes.isEmpty()) return
+
+        // Fetch ALL existing records (including soft-deleted)
+        val existingDeptTypes = deptTypeRepository.findByDeptCdIncludingDeleted(deptCd).toList()
+        val existingMap = existingDeptTypes.associateBy { it.deptTypeCd }
+
+        deptTypes.forEach { typeCode ->
+            val existing = existingMap[typeCode]
+
+            when {
+                existing == null -> {
+                    // INSERT: New record
+                    val deptType = DeptType(
+                        deptTypeId = null,
+                        deptCd = deptCd,
+                        deptTypeCd = typeCode,
+                        useYn = true,
+                        creator = creator,
+                        createDtime = LocalDateTime.now(),
+                        updater = creator,
+                        updateDtime = LocalDateTime.now()
+                    )
+                    deptTypeRepository.save(deptType)
+                }
+                existing.useYn -> {
+                    // SKIP: Already active, no action needed
+                }
+                else -> {
+                    // REACTIVATE: Soft-deleted record
+                    existing.reactivate(creator)
+                    deptTypeRepository.save(existing)
+                }
+            }
+        }
+    }
+
+    /**
+     * 부서 수정 시 DeptType 업데이트
+     * - 추가된 타입: 새로 저장
+     * - 삭제된 타입: soft delete (useYn = false)
+     * - 변경 없는 타입: 유지
+     * - 재활성화: soft-deleted 레코드를 다시 활성화
+     */
+    private suspend fun updateDepartmentDeptTypes(deptCd: String, newDeptTypes: List<String>, updater: String) {
+        // 1. Fetch ALL existing records (including soft-deleted)
+        val existingDeptTypes = deptTypeRepository.findByDeptCdIncludingDeleted(deptCd).toList()
+        val existingMap = existingDeptTypes.associateBy { it.deptTypeCd }
+        val newCodesSet = newDeptTypes.toSet()
+
+        // 2. Process each type code in the new list
+        newDeptTypes.forEach { typeCode ->
+            val existing = existingMap[typeCode]
+
+            when {
+                existing == null -> {
+                    // INSERT: New record
+                    val deptType = DeptType(
+                        deptTypeId = null,
+                        deptCd = deptCd,
+                        deptTypeCd = typeCode,
+                        useYn = true,
+                        creator = updater,
+                        createDtime = LocalDateTime.now(),
+                        updater = updater,
+                        updateDtime = LocalDateTime.now()
+                    )
+                    deptTypeRepository.save(deptType)
+                }
+                existing.useYn -> {
+                    // SKIP: Already active
+                }
+                else -> {
+                    // REACTIVATE: Soft-deleted record
+                    existing.reactivate(updater)
+                    deptTypeRepository.save(existing)
+                }
+            }
+        }
+
+        // 3. Soft delete records NOT in new list but currently active
+        existingDeptTypes
+            .filter { it.useYn && it.deptTypeCd !in newCodesSet }
+            .forEach {
+                it.delete(updater)
+                deptTypeRepository.save(it)
+            }
     }
 }

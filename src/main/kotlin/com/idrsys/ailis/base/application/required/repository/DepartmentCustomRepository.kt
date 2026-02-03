@@ -1,5 +1,6 @@
 package com.idrsys.ailis.base.application.required.repository
 
+import com.idrsys.ailis.base.application.dto.query.DepartmentQuery
 import com.idrsys.ailis.base.application.dto.request.department.DepartmentAutoSearchParam
 import com.idrsys.ailis.base.application.dto.request.department.DepartmentSearchParam
 import com.idrsys.ailis.base.application.dto.request.department.DepartmentSimpleSearchParam
@@ -12,6 +13,8 @@ interface DepartmentCustomRepository {
     suspend fun save(department: Department): Department
 
     suspend fun findById(deptCd: String): Department?
+
+    suspend fun findByIdWithDeptTypes(deptCd: String): DepartmentQuery?
 
     suspend fun existsById(deptCd: String): Boolean
 

@@ -2,6 +2,7 @@ package com.idrsys.ailis.base.application.dto.request.department
 
 
 import jakarta.validation.constraints.NotBlank
+import jakarta.validation.constraints.NotEmpty
 import jakarta.validation.constraints.NotNull
 import java.time.LocalDate
 
@@ -16,8 +17,8 @@ data class DepartmentRegisterCommand(
     val deptLvl: Int,
     @field:NotNull
     val sortOrder: Int,
-    @field:NotBlank
-    val deptTypeCd: String,
+    @field:NotEmpty  // List는 NotEmpty 사용 (최소 1개 필수)
+    val deptTypes: List<String> = emptyList(),  // 부서유형 코드 리스트 ["DT_SO", "DT_BC"]
     val deptAbbrNm: String?,
     val deptEngNm: String?,
     val deptEngAbbrNm: String?,
@@ -47,8 +48,8 @@ data class DepartmentUpdateCommand(
     @field:NotNull
     val sortOrder: Int,
     val deptheadId: String?,
-    @field:NotBlank
-    val deptTypeCd: String,
+    @field:NotEmpty  // List는 NotEmpty 사용 (최소 1개 필수)
+    val deptTypes: List<String> = emptyList(),  // 부서유형 코드 리스트 ["DT_SO", "DT_BC"]
     val locDivCd: String?,
     val deptOpenDt: LocalDate?,
     val deptCloseDt: LocalDate?,

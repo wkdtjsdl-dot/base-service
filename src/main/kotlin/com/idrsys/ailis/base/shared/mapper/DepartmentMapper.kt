@@ -1,5 +1,6 @@
 package com.idrsys.ailis.base.shared.mapper
 
+import com.idrsys.ailis.base.application.dto.query.DepartmentQuery
 import com.idrsys.ailis.base.application.dto.request.department.DepartmentRegisterCommand
 import com.idrsys.ailis.base.application.dto.response.DepartmentDetailResponse
 import com.idrsys.ailis.base.application.dto.response.DepartmentListSimpleResponse
@@ -11,8 +12,12 @@ import org.mapstruct.Mappings
 import java.time.LocalDateTime
 
 @Mapper(componentModel = "spring")
-interface DepartmentMapper {
+abstract class DepartmentMapper {
 
+    /**
+     * Command → DepartmentQuery (조회용 DTO)
+     * Repository JOIN 결과를 담을 때 사용
+     */
     @Mappings(
         Mapping(target = "creator", source = "creator"),
         Mapping(target = "createDtime", source = "now"),
@@ -20,11 +25,35 @@ interface DepartmentMapper {
         Mapping(target = "updateDtime", source = "now"),
         Mapping(target = "locDivCd", expression = "java(null)")
     )
-    fun toDomain(command: DepartmentRegisterCommand, creator: String, now: LocalDateTime): Department
+    abstract fun toDomain(command: DepartmentRegisterCommand, creator: String, now: LocalDateTime): DepartmentQuery
 
-    fun toDetailResponse(department: Department): DepartmentDetailResponse
+    /**
+     * Command → Department (등록용)
+     * deptTypeCd는 별도 테이블로 관리하므로 null 설정
+     */
+    @Mappings(
+        Mapping(target = "creator", source = "creator"),
+        Mapping(target = "createDtime", source = "now"),
+        Mapping(target = "updater", source = "creator"),
+        Mapping(target = "updateDtime", source = "now"),
+        Mapping(target = "deptTypeCd", expression = "java(null)"),
+        Mapping(target = "locDivCd", expression = "java(null)")
+    )
+    abstract fun commandToDomain(command: DepartmentRegisterCommand, creator: String, now: LocalDateTime): Department
 
-    fun toResponse(department: Department): DepartmentResponse
+    /**
+     * DepartmentQuery를 Department 도메인 모델로 변환
+     * deptTypeCd는 더 이상 사용하지 않으므로 null로 설정
+     */
+    @Mapping(target = "deptTypeCd", expression = "java(null)")
+    abstract fun queryToDomain(query: DepartmentQuery): Department
 
-    fun toSimpleResponse(department: Department): DepartmentListSimpleResponse
+    abstract fun toDetailResponse(department: Department): DepartmentDetailResponse
+
+    @Mapping(target = "deptTypes", ignore = true)
+    abstract fun queryToDetailResponse(departmentQuery: DepartmentQuery): DepartmentDetailResponse
+
+    abstract fun toResponse(department: Department): DepartmentResponse
+
+    abstract fun toSimpleResponse(department: Department): DepartmentListSimpleResponse
 }
