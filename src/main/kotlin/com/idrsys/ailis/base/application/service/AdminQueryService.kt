@@ -13,7 +13,6 @@ import org.springframework.transaction.annotation.Transactional
 @Transactional(readOnly = false)
 class AdminQueryService(
     private val userRepository: UserCustomRepository,
-    private val deptRepository: DepartmentCustomRepository,
     private val roleAuthMappingRepository: RoleAuthMappingCustomRepository
 ) : AdminQueryUseCase {
 
@@ -44,23 +43,20 @@ class AdminQueryService(
 
     @Transactional(readOnly = true)
     override suspend fun getAdminInfo(adminId: String): AdminInfoResponse {
-        val user = userRepository.findById(adminId)
-            ?: throw RuntimeException("Admin not found: $adminId")
+        val (user, department) = userRepository.findUserWithDeptById(adminId) ?: throw RuntimeException("Admin not found: $adminId")
 
         val roles = mutableListOf<String>()
         user.basicRoleCd.let { roles.add(it) }
         user.addRoleLst?.let { additionalRoles ->
-            roles.addAll(additionalRoles.split(",").map { it.trim() })
+            roles.addAll(additionalRoles.split(",").map { it.trim() }.filter { it.isNotBlank() })
         }
-
-        val deptNm = user.deptCd?.let { deptRepository.findById(it)?.deptNm }
 
         return AdminInfoResponse(
             adminId = user.userId,
             adminName = user.userNm,
             email = user.emailAddr,
             deptCd = user.deptCd,
-            deptNm = deptNm ?: "",
+            deptNm = department?.let { department.deptNm } ?: "",
             roleCodes = roles
         )
     }
