@@ -3,14 +3,12 @@ package com.idrsys.ailis.base.adapter.repository
 import com.idrsys.ailis.base.adapter.persistence.mapper.toDepartment
 import com.idrsys.ailis.base.adapter.persistence.mapper.toDepartmentWithDeptTypes
 import com.idrsys.ailis.base.application.dto.query.DepartmentQuery
-import com.idrsys.ailis.base.adapter.persistence.mapper.toDepartmentType
 import com.idrsys.ailis.base.application.dto.request.department.DepartmentAutoSearchParam
 import com.idrsys.ailis.base.application.dto.request.department.DepartmentSearchParam
 import com.idrsys.ailis.base.application.dto.request.department.DepartmentSimpleSearchParam
 import com.idrsys.ailis.base.application.dto.response.DeptAutoCompleteResponse
 import com.idrsys.ailis.base.application.required.repository.DepartmentCustomRepository
 import com.idrsys.ailis.base.domain.model.Department
-import com.idrsys.ailis.base.generated.jooq.Tables.CCO_DEPT_TYPE
 import com.idrsys.ailis.base.generated.jooq.tables.CcoDept.CCO_DEPT
 import com.idrsys.ailis.base.generated.jooq.tables.CcoDeptType.CCO_DEPT_TYPE
 import kotlinx.coroutines.flow.Flow
@@ -19,7 +17,6 @@ import kotlinx.coroutines.reactive.asFlow
 import kotlinx.coroutines.reactive.awaitFirstOrNull
 import org.jooq.Condition
 import org.jooq.DSLContext
-import org.jooq.impl.DSL
 import org.springframework.data.repository.kotlin.CoroutineCrudRepository
 import org.springframework.r2dbc.core.DatabaseClient
 import org.springframework.stereotype.Repository
@@ -93,20 +90,36 @@ class DepartmentRepositoryImpl(
     }
 
     override fun findBy(param: DepartmentSearchParam): Flow<Department> {
-        val conditions = mutableListOf<Condition>(CCO_DEPT.USE_YN.isTrue)
-        param.deptCd?.takeIf { it.isNotBlank() }?.let { conditions.add(CCO_DEPT.DEPT_CD.likeIgnoreCase("%${it.trim()}%")) }
-        param.deptNm?.takeIf { it.isNotBlank() }?.let { conditions.add(CCO_DEPT.DEPT_NM.likeIgnoreCase("%${it.trim()}%")) }
-        param.deptTypeCd?.takeIf { it.isNotBlank() }?.let {
-            conditions.add(CCO_DEPT.DEPT_TYPE_CD.eq(it))
-            conditions.add(CCO_DEPT.DEPT_LVL.eq(4)) // 영업소레벨 //TODO
+        val deptConditions = mutableListOf<Condition>(CCO_DEPT.USE_YN.isTrue)
+
+        param.deptCd?.takeIf { it.isNotBlank() }?.let {
+            deptConditions.add(CCO_DEPT.DEPT_CD.likeIgnoreCase("%${it.trim()}%"))
+        }
+        param.deptNm?.takeIf { it.isNotBlank() }?.let {
+            deptConditions.add(CCO_DEPT.DEPT_NM.likeIgnoreCase("%${it.trim()}%"))
         }
 
-        val query = dslContext.selectFrom(CCO_DEPT)
-            .where(conditions)
-            .orderBy(CCO_DEPT.DEPT_LVL.asc(), CCO_DEPT.SORT_ORDER.asc())
+        // Build query with conditional JOIN for dept type filtering
+        val baseQuery = dslContext
+            .selectDistinct(*CCO_DEPT.fields())
+            .from(CCO_DEPT)
 
-        var statement = databaseClient.sql(query.sql)
-        query.bindValues.forEachIndexed { index, value ->
+        // ALL dept type filtering uses JOIN (including DT_TS)
+        val finalQuery = if (param.deptTypeCd?.isNotBlank() == true) {
+            baseQuery
+                .innerJoin(CCO_DEPT_TYPE)
+                .on(CCO_DEPT_TYPE.DEPT_CD.eq(CCO_DEPT.DEPT_CD))
+                .where(deptConditions)
+                .and(CCO_DEPT_TYPE.DEPT_TYPE_CD.eq(param.deptTypeCd))
+                .and(CCO_DEPT_TYPE.USE_YN.isTrue)
+        } else {
+            baseQuery.where(deptConditions)
+        }
+
+        val orderedQuery = finalQuery.orderBy(CCO_DEPT.DEPT_LVL.asc(), CCO_DEPT.SORT_ORDER.asc())
+
+        var statement = databaseClient.sql(orderedQuery.sql)
+        orderedQuery.bindValues.forEachIndexed { index, value ->
             statement = statement.bind(index, value!!)
         }
 
@@ -117,9 +130,14 @@ class DepartmentRepositoryImpl(
     }
 
     override fun findByDeptTypeCd(deptTypeCd: String): Flow<Department> {
-        val query = dslContext.selectFrom(CCO_DEPT)
-            .where(CCO_DEPT.DEPT_TYPE_CD.eq(deptTypeCd))
-            .and(CCO_DEPT.USE_YN.isTrue)
+        val query = dslContext
+            .selectDistinct(*CCO_DEPT.fields())
+            .from(CCO_DEPT)
+            .innerJoin(CCO_DEPT_TYPE)
+            .on(CCO_DEPT_TYPE.DEPT_CD.eq(CCO_DEPT.DEPT_CD))
+            .where(CCO_DEPT.USE_YN.isTrue)
+            .and(CCO_DEPT_TYPE.DEPT_TYPE_CD.eq(deptTypeCd))
+            .and(CCO_DEPT_TYPE.USE_YN.isTrue)
             .orderBy(CCO_DEPT.DEPT_LVL.asc(), CCO_DEPT.SORT_ORDER.asc())
 
         var statement = databaseClient.sql(query.sql)
@@ -134,28 +152,44 @@ class DepartmentRepositoryImpl(
     }
 
     override fun findBy(param: DepartmentSimpleSearchParam): Flow<Department> {
-        val conditions = mutableListOf<Condition>(CCO_DEPT.USE_YN.isTrue)
-        param.deptCd?.takeIf { it.isNotBlank() }?.let { conditions.add(CCO_DEPT.DEPT_CD.likeIgnoreCase("%${it.trim()}%")) }
-        param.deptNm?.takeIf { it.isNotBlank() }?.let { conditions.add(CCO_DEPT.DEPT_NM.likeIgnoreCase("%${it.trim()}%")) }
-        if (param.deptTypeCd == "DT_TS") {
-            conditions.add(CCO_DEPT.TST_DEPT_YN.isTrue)
-        } else {
-        param.deptTypeCd?.takeIf { it.isNotBlank() }?.let {
-            conditions.add(CCO_DEPT.DEPT_TYPE_CD.eq(it))
-        }
-        }
-        if (param.deptLvls.isNotEmpty()) {
-            conditions.add(CCO_DEPT.DEPT_LVL.`in`(param.deptLvls))
-        }
-        param.upDeptCd?.takeIf { it.isNotBlank() }?.let {
-            conditions.add(CCO_DEPT.UP_DEPT_CD.eq(it))
-        }
-        val query = dslContext.selectFrom(CCO_DEPT)
-            .where(conditions)
-            .orderBy(CCO_DEPT.DEPT_LVL.asc(), CCO_DEPT.SORT_ORDER.asc())
+        val deptConditions = mutableListOf<Condition>(CCO_DEPT.USE_YN.isTrue)
 
-        var statement = databaseClient.sql(query.sql)
-        query.bindValues.forEachIndexed { index, value ->
+        param.deptCd?.takeIf { it.isNotBlank() }?.let {
+            deptConditions.add(CCO_DEPT.DEPT_CD.likeIgnoreCase("%${it.trim()}%"))
+        }
+        param.deptNm?.takeIf { it.isNotBlank() }?.let {
+            deptConditions.add(CCO_DEPT.DEPT_NM.likeIgnoreCase("%${it.trim()}%"))
+        }
+
+        if (param.deptLvls.isNotEmpty()) {
+            deptConditions.add(CCO_DEPT.DEPT_LVL.`in`(param.deptLvls))
+        }
+
+        param.upDeptCd?.takeIf { it.isNotBlank() }?.let {
+            deptConditions.add(CCO_DEPT.UP_DEPT_CD.eq(it))
+        }
+
+        // Build query with conditional JOIN for dept type filtering
+        val baseQuery = dslContext
+            .selectDistinct(*CCO_DEPT.fields())
+            .from(CCO_DEPT)
+
+        // ALL dept type filtering uses JOIN (including DT_TS)
+        val finalQuery = if (param.deptTypeCd?.isNotBlank() == true) {
+            baseQuery
+                .innerJoin(CCO_DEPT_TYPE)
+                .on(CCO_DEPT_TYPE.DEPT_CD.eq(CCO_DEPT.DEPT_CD))
+                .where(deptConditions)
+                .and(CCO_DEPT_TYPE.DEPT_TYPE_CD.eq(param.deptTypeCd))
+                .and(CCO_DEPT_TYPE.USE_YN.isTrue)
+        } else {
+            baseQuery.where(deptConditions)
+        }
+
+        val orderedQuery = finalQuery.orderBy(CCO_DEPT.DEPT_LVL.asc(), CCO_DEPT.SORT_ORDER.asc())
+
+        var statement = databaseClient.sql(orderedQuery.sql)
+        orderedQuery.bindValues.forEachIndexed { index, value ->
             statement = statement.bind(index, value!!)
         }
 
@@ -166,36 +200,54 @@ class DepartmentRepositoryImpl(
     }
 
     override suspend fun findByKeywordForAutoComplete(param: DepartmentAutoSearchParam): List<DeptAutoCompleteResponse> {
-        val conditions = mutableListOf<Condition>(CCO_DEPT.USE_YN.isTrue)
-        param.deptCd?.takeIf { it.isNotBlank() }?.let { conditions.add(CCO_DEPT.DEPT_CD.likeIgnoreCase("%${it.trim()}%")) }
-        param.deptNm?.takeIf { it.isNotBlank() }?.let { conditions.add(CCO_DEPT.DEPT_NM.likeIgnoreCase("%${it.trim()}%")) }
-        if (param.deptTypeCd == "DT_TS") {
-            conditions.add(CCO_DEPT.TST_DEPT_YN.isTrue)
-        } else {
-            param.deptTypeCd?.takeIf { it.isNotBlank() }?.let {
-                conditions.add(CCO_DEPT.DEPT_TYPE_CD.eq(it))
-            }
+        // Base conditions for CCO_DEPT
+        val deptConditions = mutableListOf<Condition>(CCO_DEPT.USE_YN.isTrue)
+
+        param.deptCd?.takeIf { it.isNotBlank() }?.let {
+            deptConditions.add(CCO_DEPT.DEPT_CD.likeIgnoreCase("%${it.trim()}%"))
         }
+        param.deptNm?.takeIf { it.isNotBlank() }?.let {
+            deptConditions.add(CCO_DEPT.DEPT_NM.likeIgnoreCase("%${it.trim()}%"))
+        }
+
         if (param.deptLvls.isNotEmpty()) {
-            conditions.add(CCO_DEPT.DEPT_LVL.`in`(param.deptLvls))
+            deptConditions.add(CCO_DEPT.DEPT_LVL.`in`(param.deptLvls))
         }
+
         param.upDeptCd?.takeIf { it.isNotBlank() }?.let {
-            conditions.add(CCO_DEPT.UP_DEPT_CD.eq(it))
+            deptConditions.add(CCO_DEPT.UP_DEPT_CD.eq(it))
         }
-        param.keyword?.takeIf { it.isNotBlank() } ?.let { conditions.add(CCO_DEPT.DEPT_CD.likeIgnoreCase("%$it%").or(CCO_DEPT.DEPT_NM.likeIgnoreCase("%$it%"))) } ?: return emptyList()
 
-
-        val query = dslContext
-            .select(
-                CCO_DEPT.DEPT_CD,
-                CCO_DEPT.DEPT_NM
+        // Keyword filter (mandatory)
+        param.keyword?.takeIf { it.isNotBlank() }?.let {
+            deptConditions.add(
+                CCO_DEPT.DEPT_CD.likeIgnoreCase("%$it%")
+                    .or(CCO_DEPT.DEPT_NM.likeIgnoreCase("%$it%"))
             )
-            .from(CCO_DEPT)
-            .where(conditions)
-            .orderBy(CCO_DEPT.DEPT_CD.asc())
+        } ?: return emptyList()
 
-        var statement = databaseClient.sql(query.sql)
-        query.bindValues.forEachIndexed { index, value ->
+        // Build query with conditional JOIN for dept type filtering
+        val baseQuery = dslContext
+            .selectDistinct(CCO_DEPT.DEPT_CD, CCO_DEPT.DEPT_NM)
+            .from(CCO_DEPT)
+
+        // ALL dept type filtering uses JOIN (including DT_TS)
+        val finalQuery = if (param.deptTypeCd?.isNotBlank() == true) {
+            baseQuery
+                .innerJoin(CCO_DEPT_TYPE)
+                .on(CCO_DEPT_TYPE.DEPT_CD.eq(CCO_DEPT.DEPT_CD))
+                .where(deptConditions)
+                .and(CCO_DEPT_TYPE.DEPT_TYPE_CD.eq(param.deptTypeCd))
+                .and(CCO_DEPT_TYPE.USE_YN.isTrue)
+        } else {
+            // No type filter
+            baseQuery.where(deptConditions)
+        }
+
+        val orderedQuery = finalQuery.orderBy(CCO_DEPT.DEPT_CD.asc())
+
+        var statement = databaseClient.sql(orderedQuery.sql)
+        orderedQuery.bindValues.forEachIndexed { index, value ->
             statement = statement.bind(index, value!!)
         }
 
@@ -248,5 +300,38 @@ class DepartmentRepositoryImpl(
 
         // 3. Department + DeptTypes 조합
         return department.toDepartmentWithDeptTypes(deptTypeCodes)
+    }
+
+    override suspend fun findDeptTypesByDeptCds(deptCds: List<String>): Map<String, List<String>> {
+        if (deptCds.isEmpty()) {
+            return emptyMap()
+        }
+
+        // Query all dept types for given department codes in single batch
+        val query = dslContext
+            .select(CCO_DEPT_TYPE.DEPT_CD, CCO_DEPT_TYPE.DEPT_TYPE_CD)
+            .from(CCO_DEPT_TYPE)
+            .where(CCO_DEPT_TYPE.DEPT_CD.`in`(deptCds))
+            .and(CCO_DEPT_TYPE.USE_YN.isTrue)
+            .orderBy(CCO_DEPT_TYPE.DEPT_CD.asc(), CCO_DEPT_TYPE.DEPT_TYPE_CD.asc())
+
+        var statement = databaseClient.sql(query.sql)
+        query.bindValues.forEachIndexed { index, value ->
+            statement = statement.bind(index, value!!)
+        }
+
+        // Fetch all results and group by deptCd
+        val results = statement
+            .map { row, _ ->
+                val deptCd = row.get("dept_cd", String::class.java) ?: ""
+                val deptTypeCd = row.get("dept_type_cd", String::class.java) ?: ""
+                Pair(deptCd, deptTypeCd)
+            }
+            .all()
+            .collectList()
+            .awaitFirstOrNull() ?: emptyList()
+
+        // Group by deptCd -> List<deptTypeCd>
+        return results.groupBy({ it.first }, { it.second })
     }
 }

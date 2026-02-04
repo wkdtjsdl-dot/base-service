@@ -79,10 +79,18 @@ class DepartmentService(
         // 1. 부서조회
         val departments = departmentRepository.findBy(param).toList()
 
-        // 2. 부서 소속된 userId 목록 조회
+        // 2. 부서 소속된 ID 목록 조회
+        val deptCds = departments.map { it.deptCd }.distinct()
         val userIds = departments.mapNotNull { it.deptheadId }.distinct()
 
-        // 3. 수집된 userId in 절 조회
+        // 3. 부서 유형 일괄 조회
+        val deptTypesByDeptCd = if (deptCds.isNotEmpty()) {
+            departmentRepository.findDeptTypesByDeptCds(deptCds)
+        } else {
+            emptyMap()
+        }
+
+        // 4. 수집된 userId in 절 조회
         val userNameById = if (userIds.isNotEmpty()) {
             userRepository.findAllByIdIn(userIds)
                 .toList()
@@ -91,7 +99,7 @@ class DepartmentService(
             emptyMap()
         }
 
-        // 4. userId 이름으로 치환
+        // 5. userId 이름으로 치환
         return flow {
             departments.forEach { dept ->
                 emit(DepartmentListResponse(
@@ -100,6 +108,7 @@ class DepartmentService(
                     deptHeadNm = dept.deptheadId?.let { userNameById[it] },
                     useYn = dept.useYn,
                     deptTypeCd = dept.deptTypeCd,
+                    deptTypes = deptTypesByDeptCd[dept.deptCd] ?: emptyList(),
                     branchBcd = dept.branchBcd
                 ))
             }

@@ -31,4 +31,6 @@ interface DepartmentCustomRepository {
     fun findBy(param: DepartmentSimpleSearchParam): Flow<Department>
 
     suspend fun findByKeywordForAutoComplete(param: DepartmentAutoSearchParam): List<DeptAutoCompleteResponse>
+
+    suspend fun findDeptTypesByDeptCds(deptCds: List<String>): Map<String, List<String>>
 }
