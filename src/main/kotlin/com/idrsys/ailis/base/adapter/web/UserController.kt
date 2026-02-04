@@ -2,8 +2,8 @@ package com.idrsys.ailis.base.adapter.web
 
 import com.idrsys.ailis.base.application.dto.request.user.UserAutoCompleteSearchParam
 import com.idrsys.ailis.base.application.dto.request.user.UserRegisterCommand
-import com.idrsys.ailis.base.application.dto.request.user.UserUpdateCommand
 import com.idrsys.ailis.base.application.dto.request.user.UserSearchParam
+import com.idrsys.ailis.base.application.dto.request.user.UserUpdateCommand
 import com.idrsys.ailis.base.application.dto.response.UserAutoCompleteResponse
 import com.idrsys.ailis.base.application.dto.response.UserResponse
 import com.idrsys.ailis.base.application.usecase.UserUseCase
@@ -80,7 +80,6 @@ class UserController(
     ) {
         userUseCase.resetPassword(userId, auth.adminId)
     }
-
 
     @GetMapping("/autoComplete")
     @Operation(summary = "getUserAutoCompleteList", description = "사용자 자동완성 조회")

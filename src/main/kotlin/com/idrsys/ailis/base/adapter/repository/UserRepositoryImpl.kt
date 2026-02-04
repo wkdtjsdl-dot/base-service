@@ -1,14 +1,14 @@
 package com.idrsys.ailis.base.adapter.repository
 
-import com.idrsys.ailis.base.adapter.persistence.mapper.toUserAutoCompleteInfo
 import com.idrsys.ailis.base.adapter.persistence.mapper.toDepartmentOrNull
 import com.idrsys.ailis.base.adapter.persistence.mapper.toUser
+import com.idrsys.ailis.base.adapter.persistence.mapper.toUserAutoCompleteInfo
 import com.idrsys.ailis.base.application.dto.query.UserAutoCompleteInfo
 import com.idrsys.ailis.base.application.dto.request.user.UserAutoCompleteSearchParam
 import com.idrsys.ailis.base.application.dto.request.user.UserSearchParam
-import com.idrsys.ailis.base.domain.model.User
 import com.idrsys.ailis.base.application.required.repository.UserCustomRepository
 import com.idrsys.ailis.base.domain.model.Department
+import com.idrsys.ailis.base.domain.model.User
 import com.idrsys.ailis.base.generated.jooq.Tables.CCO_DEPT
 import com.idrsys.ailis.base.generated.jooq.tables.CcoUser.CCO_USER
 import kotlinx.coroutines.flow.Flow

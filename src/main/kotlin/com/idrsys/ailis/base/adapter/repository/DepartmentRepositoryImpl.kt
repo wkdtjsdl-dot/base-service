@@ -3,12 +3,14 @@ package com.idrsys.ailis.base.adapter.repository
 import com.idrsys.ailis.base.adapter.persistence.mapper.toDepartment
 import com.idrsys.ailis.base.adapter.persistence.mapper.toDepartmentWithDeptTypes
 import com.idrsys.ailis.base.application.dto.query.DepartmentQuery
+import com.idrsys.ailis.base.adapter.persistence.mapper.toDepartmentType
 import com.idrsys.ailis.base.application.dto.request.department.DepartmentAutoSearchParam
 import com.idrsys.ailis.base.application.dto.request.department.DepartmentSearchParam
 import com.idrsys.ailis.base.application.dto.request.department.DepartmentSimpleSearchParam
 import com.idrsys.ailis.base.application.dto.response.DeptAutoCompleteResponse
 import com.idrsys.ailis.base.application.required.repository.DepartmentCustomRepository
 import com.idrsys.ailis.base.domain.model.Department
+import com.idrsys.ailis.base.generated.jooq.Tables.CCO_DEPT_TYPE
 import com.idrsys.ailis.base.generated.jooq.tables.CcoDept.CCO_DEPT
 import com.idrsys.ailis.base.generated.jooq.tables.CcoDeptType.CCO_DEPT_TYPE
 import kotlinx.coroutines.flow.Flow
@@ -17,6 +19,7 @@ import kotlinx.coroutines.reactive.asFlow
 import kotlinx.coroutines.reactive.awaitFirstOrNull
 import org.jooq.Condition
 import org.jooq.DSLContext
+import org.jooq.impl.DSL
 import org.springframework.data.repository.kotlin.CoroutineCrudRepository
 import org.springframework.r2dbc.core.DatabaseClient
 import org.springframework.stereotype.Repository
