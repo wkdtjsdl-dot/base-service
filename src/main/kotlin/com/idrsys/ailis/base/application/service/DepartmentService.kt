@@ -90,7 +90,15 @@ class DepartmentService(
             emptyMap()
         }
 
-        // 4. 수집된 userId in 절 조회
+        // 4. 시스템 코드 조회 (DT: 부서유형)
+        val deptTypeSystemCodes = if (deptTypesByDeptCd.isNotEmpty()) {
+            sysCodeRepository.findByCateCds(listOf("DT"))
+                .associate { it.cd to it.cdNm }
+        } else {
+            emptyMap()
+        }
+
+        // 5. 수집된 userId in 절 조회
         val userNameById = if (userIds.isNotEmpty()) {
             userRepository.findAllByIdIn(userIds)
                 .toList()
@@ -99,16 +107,23 @@ class DepartmentService(
             emptyMap()
         }
 
-        // 5. userId 이름으로 치환
+        // 6. userId 이름으로 치환 및 DeptTypeResponse 생성
         return flow {
             departments.forEach { dept ->
+                val deptTypes = deptTypesByDeptCd[dept.deptCd]?.map { code ->
+                    DeptTypeResponse(
+                        deptTypeCd = code,
+                        deptTypeNm = deptTypeSystemCodes[code] ?: code
+                    )
+                } ?: emptyList()
+
                 emit(DepartmentListResponse(
                     deptCd = dept.deptCd,
                     deptNm = dept.deptNm,
                     deptHeadNm = dept.deptheadId?.let { userNameById[it] },
                     useYn = dept.useYn,
                     deptTypeCd = dept.deptTypeCd,
-                    deptTypes = deptTypesByDeptCd[dept.deptCd] ?: emptyList(),
+                    deptTypes = deptTypes,
                     branchBcd = dept.branchBcd
                 ))
             }

@@ -15,7 +15,7 @@ interface UserUseCase {
     suspend fun getUsers(): Flow<UserResponse>
     suspend fun getUser(id: String): UserResponse
     suspend fun getUsersByIds(userIds: List<String>): List<UserResponse>
-    fun getUsersWithDept(searchParam: UserSearchParam): Flow<UserResponse>
+    suspend fun getUsersWithDept(searchParam: UserSearchParam): Flow<UserResponse>
     suspend fun getUserPage(searchParam: UserSearchParam, pageable: Pageable): Page<UserResponse>
     suspend fun registerUser(command: UserRegisterCommand, creator: String): UserResponse
     suspend fun updateUser(userId: String, command: UserUpdateCommand, updater: String): UserResponse

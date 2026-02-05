@@ -4,8 +4,11 @@ import com.idrsys.ailis.base.application.dto.request.user.UserAutoCompleteSearch
 import com.idrsys.ailis.base.application.dto.request.user.UserRegisterCommand
 import com.idrsys.ailis.base.application.dto.request.user.UserSearchParam
 import com.idrsys.ailis.base.application.dto.request.user.UserUpdateCommand
+import com.idrsys.ailis.base.application.dto.response.DeptTypeResponse
 import com.idrsys.ailis.base.application.dto.response.UserAutoCompleteResponse
 import com.idrsys.ailis.base.application.dto.response.UserResponse
+import com.idrsys.ailis.base.application.required.repository.DepartmentCustomRepository
+import com.idrsys.ailis.base.application.required.repository.SysCodeCustomRepository
 import com.idrsys.ailis.base.application.required.repository.UserCustomRepository
 import com.idrsys.ailis.base.application.usecase.UserUseCase
 import com.idrsys.ailis.base.domain.model.User
@@ -13,6 +16,7 @@ import com.idrsys.ailis.base.shared.exception.NotFoundException
 import com.idrsys.ailis.base.shared.mapper.DepartmentMapper
 import com.idrsys.ailis.base.shared.mapper.UserMapper
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.toList
 import org.springframework.data.domain.Page
@@ -29,7 +33,9 @@ class UserService(
     private val userRepository: UserCustomRepository,
     private val passwordEncoder: PasswordEncoder,
     private val userMapper: UserMapper,
-    private val departmentMapper: DepartmentMapper
+    private val departmentMapper: DepartmentMapper,
+    private val departmentRepository: DepartmentCustomRepository,
+    private val sysCodeRepository: SysCodeCustomRepository
 ) : UserUseCase {
     @Transactional(readOnly = true)
     override suspend fun getUsers(): Flow<UserResponse> {
@@ -53,12 +59,45 @@ class UserService(
     }
 
     @Transactional(readOnly = true)
-    override fun getUsersWithDept(searchParam: UserSearchParam): Flow<UserResponse> {
-        return userRepository.findUsersWithDept(searchParam, Pageable.unpaged())
-            .map { (user, dept) ->
-                val deptResponse = dept?.let(departmentMapper::toDetailResponse)
-                userMapper.toResponse(user).copy(dept = deptResponse)
+    override suspend fun getUsersWithDept(searchParam: UserSearchParam): Flow<UserResponse> {
+        // 1. Fetch users with departments
+        val userDeptPairs = userRepository.findUsersWithDept(searchParam, Pageable.unpaged())
+            .toList()
+
+        // 2. Collect unique dept codes
+        val deptCds = userDeptPairs.mapNotNull { (_, dept) -> dept?.deptCd }.distinct()
+
+        // 3. Batch fetch dept types
+        val deptTypesByDeptCd = if (deptCds.isNotEmpty()) {
+            departmentRepository.findDeptTypesByDeptCds(deptCds)
+        } else {
+            emptyMap()
+        }
+
+        // 4. Batch fetch system codes for dept type names
+        val deptTypeSystemCodes = if (deptTypesByDeptCd.isNotEmpty()) {
+            sysCodeRepository.findByCateCds(listOf("DT"))
+                .associate { it.cd to it.cdNm }
+        } else {
+            emptyMap()
+        }
+
+        // 5. Enrich responses with dept types
+        return flow {
+            userDeptPairs.forEach { (user, dept) ->
+                val deptResponse = dept?.let { department ->
+                    val deptTypes = deptTypesByDeptCd[department.deptCd]?.map { code ->
+                        DeptTypeResponse(
+                            deptTypeCd = code,
+                            deptTypeNm = deptTypeSystemCodes[code] ?: code
+                        )
+                    } ?: emptyList()
+
+                    departmentMapper.toDetailResponse(department).copy(deptTypes = deptTypes)
+                }
+                emit(userMapper.toResponse(user).copy(dept = deptResponse))
             }
+        }
     }
 
     @Transactional(readOnly = true)
@@ -66,11 +105,42 @@ class UserService(
         val total = userRepository.countUsers(searchParam)
         if (total == 0L) return PageImpl(emptyList(), pageable, 0)
 
-        val users = userRepository.findUsersWithDept(searchParam, pageable)
-            .map { (user, dept) ->
-                val deptResponse = dept?.let(departmentMapper::toDetailResponse)
-                userMapper.toResponse(user).copy(dept = deptResponse)
-            }.toList()
+        // 1. Fetch users with departments
+        val userDeptPairs = userRepository.findUsersWithDept(searchParam, pageable)
+            .toList()
+
+        // 2. Collect unique dept codes
+        val deptCds = userDeptPairs.mapNotNull { (_, dept) -> dept?.deptCd }.distinct()
+
+        // 3. Batch fetch dept types
+        val deptTypesByDeptCd = if (deptCds.isNotEmpty()) {
+            departmentRepository.findDeptTypesByDeptCds(deptCds)
+        } else {
+            emptyMap()
+        }
+
+        // 4. Batch fetch system codes for dept type names
+        val deptTypeSystemCodes = if (deptTypesByDeptCd.isNotEmpty()) {
+            sysCodeRepository.findByCateCds(listOf("DT"))
+                .associate { it.cd to it.cdNm }
+        } else {
+            emptyMap()
+        }
+
+        // 5. Enrich responses with dept types
+        val users = userDeptPairs.map { (user, dept) ->
+            val deptResponse = dept?.let { department ->
+                val deptTypes = deptTypesByDeptCd[department.deptCd]?.map { code ->
+                    DeptTypeResponse(
+                        deptTypeCd = code,
+                        deptTypeNm = deptTypeSystemCodes[code] ?: code
+                    )
+                } ?: emptyList()
+
+                departmentMapper.toDetailResponse(department).copy(deptTypes = deptTypes)
+            }
+            userMapper.toResponse(user).copy(dept = deptResponse)
+        }
 
         return PageImpl(users, pageable, total)
     }
