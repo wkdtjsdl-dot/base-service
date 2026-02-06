@@ -29,24 +29,15 @@ abstract class DepartmentMapper {
 
     /**
      * Command → Department (등록용)
-     * deptTypeCd는 별도 테이블로 관리하므로 null 설정
      */
     @Mappings(
         Mapping(target = "creator", source = "creator"),
         Mapping(target = "createDtime", source = "now"),
         Mapping(target = "updater", source = "creator"),
         Mapping(target = "updateDtime", source = "now"),
-        Mapping(target = "deptTypeCd", expression = "java(null)"),
         Mapping(target = "locDivCd", expression = "java(null)")
     )
     abstract fun commandToDomain(command: DepartmentRegisterCommand, creator: String, now: LocalDateTime): Department
-
-    /**
-     * DepartmentQuery를 Department 도메인 모델로 변환
-     * deptTypeCd는 더 이상 사용하지 않으므로 null로 설정
-     */
-    @Mapping(target = "deptTypeCd", expression = "java(null)")
-    abstract fun queryToDomain(query: DepartmentQuery): Department
 
     abstract fun toDetailResponse(department: Department): DepartmentDetailResponse
 

@@ -122,7 +122,6 @@ class DepartmentService(
                     deptNm = dept.deptNm,
                     deptHeadNm = dept.deptheadId?.let { userNameById[it] },
                     useYn = dept.useYn,
-                    deptTypeCd = dept.deptTypeCd,
                     deptTypes = deptTypes,
                     branchBcd = dept.branchBcd
                 ))

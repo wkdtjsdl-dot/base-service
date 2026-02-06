@@ -20,7 +20,6 @@ class Department(
     deptLvl: Int,
     sortOrder: Int,
     deptheadId: String?,
-    deptTypeCd: String?,
     locDivCd: String?,
     deptOpenDt: LocalDate?,
     deptCloseDt: LocalDate?,
@@ -73,10 +72,6 @@ class Department(
 
     @Column("depthead_id")
     var deptheadId: String? = deptheadId
-        private set
-
-    @Column("dept_type_cd")
-    var deptTypeCd: String? = deptTypeCd
         private set
 
     @Column("loc_div_cd")
