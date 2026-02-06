@@ -1,6 +1,7 @@
 package com.idrsys.ailis.base.application.service
 
 import com.idrsys.ailis.base.application.dto.request.attachedfile.AttachedFileGroupCreateCommand
+import com.idrsys.ailis.base.application.dto.response.AttachedFileAddUserResponse
 import com.idrsys.ailis.base.application.dto.response.AttachedFileGroupResponse
 import com.idrsys.ailis.base.application.required.repository.AttachedFileCustomRepository
 import com.idrsys.ailis.base.application.usecase.AttachedFileUseCase
@@ -11,6 +12,7 @@ import com.idrsys.reactive.config.ReactiveUploadProperties
 import com.idrsys.reactive.upload.AttachedFileDto
 import com.idrsys.reactive.upload.ReactiveUploader
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.toList
 import org.springframework.core.io.buffer.DataBuffer
 import org.springframework.http.codec.multipart.FilePart
 import org.springframework.stereotype.Service
@@ -28,6 +30,7 @@ class AttachedFileService(
     private val attachedFileMapper: AttachedFileMapper,
     private val uploader: ReactiveUploader,
     private val uploadConfig: ReactiveUploadProperties,
+    private val userService: UserService
 ) : AttachedFileUseCase {
     override suspend fun uploadAttachedFile(fileType: AttachedFileType, file: FilePart, pathParams: Map<String, String>?): AttachedFileDto {
         val bucketName = if (fileType.isSecureBucket()) uploadConfig.s3.secureBucket ?: "" else uploadConfig.s3.bucket ?: ""
@@ -42,8 +45,27 @@ class AttachedFileService(
         attachedFileRepository.findByIds(ids)
 
     @Transactional(readOnly = true)
-    override suspend fun getAttachedFilesByGroupId(groupId: String): List<AttachedFile> =
-        attachedFileRepository.findByAttachedGroupId(groupId)
+    override suspend fun getAttachedFilesByGroupId(groupId: String): List<AttachedFileAddUserResponse> {
+        val attachedFiles = attachedFileRepository.findByAttachedGroupId(groupId)
+
+        if (attachedFiles.isEmpty()) {
+            return emptyList()
+        }
+
+        val userIds = attachedFiles.map { it.creator }.toMutableSet()
+        attachedFiles.map { it.updater }.toCollection(userIds)
+
+        val userResponses = userService.getUsersByIds(userIds.toList())
+        val userMap = userResponses.associate { it.userId to it.userNm }
+
+        return attachedFiles.map { attachedFile ->
+            attachedFileMapper.toAttachedFileAddUserResponse(
+                attachedFile,
+                userMap[attachedFile.creator] ?: attachedFile.creator,
+                userMap[attachedFile.updater] ?: attachedFile.updater
+            )
+        }
+    }
 
     @Transactional(readOnly = true)
     override suspend fun getAttachedFilesByGroupList(groupList: List<String>): List<AttachedFileGroupResponse> {

@@ -238,6 +238,12 @@ GET {{api-service}}/api/base/attachements/download/16d703b6-7e04-4610-b2a9-19847
 Content-Type: application/json
 Cookie: accessToken={{accessToken}}; refreshToken={{refreshToken}}
 
+### 7. 첨부파일그룹아이디로 첨부파일 목록 조회
+GET {{api-service}}/api/base/attachements/by-groupid/20dd3ecc-8ad1-4519-aad0-44b670b52f35
+Content-Type: application/json
+Cookie: accessToken={{accessToken}}; refreshToken={{refreshToken}}
+
+
 
 ### 파일목록 그룹 리스트 조회
 GET {{api-service}}/api/base/attachements/group-list?

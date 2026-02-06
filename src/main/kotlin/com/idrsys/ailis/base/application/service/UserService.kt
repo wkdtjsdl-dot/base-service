@@ -9,6 +9,7 @@ import com.idrsys.ailis.base.application.dto.response.UserAutoCompleteResponse
 import com.idrsys.ailis.base.application.dto.response.UserResponse
 import com.idrsys.ailis.base.application.required.repository.DepartmentCustomRepository
 import com.idrsys.ailis.base.application.required.repository.SysCodeCustomRepository
+import com.idrsys.ailis.base.application.dto.response.UserNameResponse
 import com.idrsys.ailis.base.application.required.repository.UserCustomRepository
 import com.idrsys.ailis.base.application.usecase.UserUseCase
 import com.idrsys.ailis.base.domain.model.User
@@ -198,4 +199,16 @@ class UserService(
         return userRepository.findUserAutoComplete(searchParam)
             .map(userMapper::toUserAutoCompleteResponse)
     }
+
+    @Transactional(readOnly = true)
+    override suspend fun getNamesByIds(userIds: List<String>): List<UserNameResponse> {
+        return userRepository.findAllByIdIn(userIds)
+            .map { user ->
+                UserNameResponse(
+                    userCd = user.userId,
+                    userNm = user.userNm
+                )
+            }.toList()
+    }
+
 }

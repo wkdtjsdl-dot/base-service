@@ -5,6 +5,7 @@ import com.idrsys.ailis.base.application.dto.request.user.UserRegisterCommand
 import com.idrsys.ailis.base.application.dto.request.user.UserSearchParam
 import com.idrsys.ailis.base.application.dto.request.user.UserUpdateCommand
 import com.idrsys.ailis.base.application.dto.response.UserAutoCompleteResponse
+import com.idrsys.ailis.base.application.dto.response.UserNameResponse
 import com.idrsys.ailis.base.application.dto.response.UserResponse
 import com.idrsys.ailis.base.domain.model.User
 import kotlinx.coroutines.flow.Flow
@@ -23,5 +24,7 @@ interface UserUseCase {
     suspend fun clearLoginFailNum(adminId: String): User
     suspend fun resetPassword(userId: String, updater: String)
     fun getUserAutoCompleteList(searchParam: UserAutoCompleteSearchParam): Flow<UserAutoCompleteResponse>
+    suspend fun getNamesByIds(userIds: List<String>): List<UserNameResponse>
+
 
 }

@@ -1,6 +1,7 @@
 package com.idrsys.ailis.base.adapter.web
 
 import com.idrsys.ailis.base.application.dto.request.attachedfile.AttachedFileGroupCreateCommand
+import com.idrsys.ailis.base.application.dto.response.AttachedFileAddUserResponse
 import com.idrsys.ailis.base.application.dto.response.AttachedFileGroupResponse
 import com.idrsys.ailis.base.application.dto.response.AttachedFileResponse
 import com.idrsys.ailis.base.application.usecase.AttachedFileUseCase
@@ -63,7 +64,7 @@ class AttachedFileController(private val attachedFileUseCase: AttachedFileUseCas
     @GetMapping("/by-groupid/{groupId}")
     @Operation(summary = "getAttachedFilesByGroupId", description = "첨부파일그룹아이디로 첨부파일 목록 조회")
     @Parameter(name = "groupId", description = "첨부파일 Group ID", `in` = ParameterIn.PATH)
-    suspend fun getAttachedFilesByGroupId(@PathVariable("groupId") groupId: String): ResponseEntity<List<AttachedFile>> =
+    suspend fun getAttachedFilesByGroupId(@PathVariable("groupId") groupId: String): ResponseEntity<List<AttachedFileAddUserResponse>> =
         ResponseEntity.ok(attachedFileUseCase.getAttachedFilesByGroupId(groupId))
 
     @GetMapping("/image/{id}")

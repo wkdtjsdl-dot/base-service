@@ -1,6 +1,7 @@
 package com.idrsys.ailis.base.application.usecase
 
 import com.idrsys.ailis.base.application.dto.request.attachedfile.AttachedFileGroupCreateCommand
+import com.idrsys.ailis.base.application.dto.response.AttachedFileAddUserResponse
 import com.idrsys.ailis.base.application.dto.response.AttachedFileGroupResponse
 import com.idrsys.ailis.base.domain.enums.AttachedFileType
 import com.idrsys.ailis.base.domain.model.AttachedFile
@@ -15,7 +16,7 @@ interface AttachedFileUseCase {
 
     suspend fun getAttachedFileListByIds(ids: List<String>): List<AttachedFile>
 
-    suspend fun getAttachedFilesByGroupId(groupId: String): List<AttachedFile>
+    suspend fun getAttachedFilesByGroupId(groupId: String): List<AttachedFileAddUserResponse>
 
     suspend fun getAttachedFilesByGroupList(groupList: List<String>): List<AttachedFileGroupResponse>
 
