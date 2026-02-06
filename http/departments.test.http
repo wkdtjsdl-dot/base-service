@@ -94,7 +94,7 @@ Accept: application/json
 Cookie: accessToken={{accessToken}}; refreshToken={{refreshToken}}
 
 ### 부서 목록 리스트 조회 (검색)
-GET {{api-service}}/api/base/departments/search
+GET {{api-service}}/api/base/departments/search?deptTypeCd=DT_SO&upDeptCd=90100000
 Content-Type: application/json
 Accept: application/json
 Cookie: accessToken={{accessToken}}; refreshToken={{refreshToken}}

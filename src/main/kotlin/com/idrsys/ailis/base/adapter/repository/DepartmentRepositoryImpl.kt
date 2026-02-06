@@ -99,6 +99,10 @@ class DepartmentRepositoryImpl(
             deptConditions.add(CCO_DEPT.DEPT_NM.likeIgnoreCase("%${it.trim()}%"))
         }
 
+        param.upDeptCd?.takeIf { it.isNotBlank() }?.let {
+            deptConditions.add(CCO_DEPT.UP_DEPT_CD.eq(it))
+        }
+
         // Build query with conditional JOIN for dept type filtering
         val baseQuery = dslContext
             .selectDistinct(*CCO_DEPT.fields())
