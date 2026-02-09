@@ -28,5 +28,7 @@ interface UserCustomRepository {
 
     fun findAllByIdIn(userIds: List<String>): Flow<User>
 
+    fun findAllWithDeptByIdIn(userIds: List<String>): Flow<Pair<User, Department?>>
+
     fun findUserAutoComplete(searchParam: UserAutoCompleteSearchParam): Flow<UserAutoCompleteInfo>
 }

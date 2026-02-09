@@ -150,6 +150,33 @@ class UserRepositoryImpl(
             .asFlow()
     }
 
+    override fun findAllWithDeptByIdIn(userIds: List<String>): Flow<Pair<User, Department?>> {
+        if (userIds.isEmpty()) {
+            return emptyFlow()
+        }
+
+        val query = dslContext
+            .select(
+                CCO_USER.asterisk(),
+                CCO_DEPT.asterisk()
+            )
+            .from(CCO_USER)
+            .leftJoin(CCO_DEPT).on(CCO_USER.DEPT_CD.eq(CCO_DEPT.DEPT_CD))
+            .where(CCO_USER.USER_ID.`in`(userIds))
+
+        var sql = databaseClient.sql(query.sql)
+        query.bindValues.forEachIndexed { i, v -> sql = sql.bind(i, v!!) }
+
+        return sql
+            .map { row, _ ->
+                val user = row.toUser()
+                val dept = row.toDepartmentOrNull()
+                user to dept
+            }
+            .all()
+            .asFlow()
+    }
+
     private fun applyPaging(q: org.jooq.SelectLimitStep<out org.jooq.Record>, pageable: Pageable): Query {
         if(pageable.isUnpaged) return q
         else return q.limit(pageable.pageSize).offset(pageable.offset)

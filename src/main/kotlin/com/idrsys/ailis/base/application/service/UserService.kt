@@ -54,8 +54,11 @@ class UserService(
 
     @Transactional(readOnly = true)
     override suspend fun getUsersByIds(userIds: List<String>): List<UserResponse> {
-        return userRepository.findAllByIdIn(userIds)
-            .map(userMapper::toResponse)
+        return userRepository.findAllWithDeptByIdIn(userIds)
+            .map { (user, dept) ->
+                val deptResponse = dept?.let(departmentMapper::toDetailResponse)
+                userMapper.toResponse(user).copy(dept = deptResponse)
+            }
             .toList()
     }
 
