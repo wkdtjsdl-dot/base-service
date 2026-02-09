@@ -103,12 +103,10 @@ class DepartmentRepositoryImpl(
             deptConditions.add(CCO_DEPT.UP_DEPT_CD.eq(it))
         }
 
-        // Build query with conditional JOIN for dept type filtering
         val baseQuery = dslContext
             .selectDistinct(*CCO_DEPT.fields())
             .from(CCO_DEPT)
 
-        // ALL dept type filtering uses JOIN (including DT_TS)
         val finalQuery = if (param.deptTypeCd?.isNotBlank() == true) {
             baseQuery
                 .innerJoin(CCO_DEPT_TYPE)
@@ -120,7 +118,7 @@ class DepartmentRepositoryImpl(
             baseQuery.where(deptConditions)
         }
 
-        val orderedQuery = finalQuery.orderBy(CCO_DEPT.DEPT_LVL.asc(), CCO_DEPT.SORT_ORDER.asc())
+        val orderedQuery = finalQuery.orderBy(CCO_DEPT.DEPT_NM.asc(), CCO_DEPT.DEPT_LVL.asc(), CCO_DEPT.SORT_ORDER.asc())
 
         var statement = databaseClient.sql(orderedQuery.sql)
         orderedQuery.bindValues.forEachIndexed { index, value ->
