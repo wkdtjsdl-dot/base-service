@@ -117,7 +117,7 @@ class UserRepositoryImpl(
             .from(CCO_USER)
             .leftJoin(CCO_DEPT).on(CCO_USER.DEPT_CD.eq(CCO_DEPT.DEPT_CD))
             .where(conditions)
-            .orderBy(CCO_USER.USER_ID.asc())
+            .orderBy(CCO_USER.USER_NM.asc())
             .let { applyPaging(it, pageable) }
 
         var sql = databaseClient.sql(query.sql)
