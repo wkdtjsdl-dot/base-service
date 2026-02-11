@@ -50,9 +50,10 @@ class DepartmentController(
     @GetMapping("/search")
     @Operation(summary = "searchDepartmentsAsList", description = "부서 목록 리스트 조회")
     suspend fun searchDepartmentsAsList(
-        @ParameterObject param: DepartmentSearchParam
+        @ParameterObject param: DepartmentSearchParam,
+        @JwtAuthorization @Parameter(hidden = true) auth: AuthenticationAdmin
     ): Flow<DepartmentListResponse> {
-        return departmentUseCase.searchDepartments(param)
+        return departmentUseCase.searchDepartments(param, auth)
     }
 
     @GetMapping("/{departmentId}")

@@ -8,6 +8,7 @@ import com.idrsys.ailis.base.application.dto.request.user.UserSearchParam
 import com.idrsys.ailis.base.application.dto.response.*
 import com.idrsys.ailis.base.application.dto.response.UserResponse
 import com.idrsys.ailis.base.domain.model.Department
+import com.idrsys.ailis.base.shared.vo.AuthenticationAdmin
 import kotlinx.coroutines.flow.Flow
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
@@ -15,7 +16,7 @@ import org.springframework.data.domain.Pageable
 interface DepartmentUseCase {
     suspend fun findAll(): Flow<DepartmentResponse>
     suspend fun findAllAsTree(): List<DepartmentTreeResponse>
-    suspend fun searchDepartments(param: DepartmentSearchParam): Flow<DepartmentListResponse>
+    suspend fun searchDepartments(param: DepartmentSearchParam, auth: AuthenticationAdmin): Flow<DepartmentListResponse>
     suspend fun registerDepartment(command: DepartmentRegisterCommand, creator: String): Department
     suspend fun updateDepartment(departmentId: String, command: DepartmentUpdateCommand, updater: String): Department
     suspend fun findDepartmentById(departmentId: String): DepartmentDetailResponse

@@ -25,6 +25,7 @@ import com.idrsys.ailis.base.shared.exception.DepartmentNotFoundException
 import com.idrsys.ailis.base.shared.exception.DuplicateDepartmentException
 import com.idrsys.ailis.base.shared.mapper.DepartmentMapper
 import com.idrsys.ailis.base.shared.mapper.UserMapper
+import com.idrsys.ailis.base.shared.vo.AuthenticationAdmin
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
@@ -75,9 +76,24 @@ class DepartmentService(
     }
 
     @Transactional(readOnly = true)
-    override suspend fun searchDepartments(param: DepartmentSearchParam): Flow<DepartmentListResponse> {
+    override suspend fun searchDepartments(param: DepartmentSearchParam, auth: AuthenticationAdmin): Flow<DepartmentListResponse> {
+        // RO_SLCP 역할을 가진 사용자는 본인의 부서만 조회 가능
+        val filteredParam = if (auth.roleCodes.contains("RO_SLCP")) {
+            val user = userRepository.findById(auth.adminId)
+            val userDeptCd = user?.deptCd
+
+            // 사용자의 부서 코드가 있으면 해당 부서로 필터링
+            if (userDeptCd != null) {
+                param.copy(deptCd = userDeptCd)
+            } else {
+                param
+            }
+        } else {
+            param
+        }
+
         // 1. 부서조회
-        val departments = departmentRepository.findBy(param).toList()
+        val departments = departmentRepository.findBy(filteredParam).toList()
 
         // 2. 부서 소속된 ID 목록 조회
         val deptCds = departments.map { it.deptCd }.distinct()
