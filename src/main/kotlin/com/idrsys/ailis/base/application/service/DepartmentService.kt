@@ -82,8 +82,18 @@ class DepartmentService(
             val user = userRepository.findById(auth.adminId)
             val userDeptCd = user?.deptCd
 
-            // 사용자의 부서 코드가 있으면 해당 부서로 필터링
-            if (userDeptCd != null) {
+            // DT_BC 검색 시 상위 부서 코드 사용 (DT_SO처럼 동작)
+            if (param.deptTypeCd == "DT_BC" && userDeptCd != null) {
+                val userDepartment = departmentRepository.findById(userDeptCd)
+                val parentDeptCd = userDepartment?.upDeptCd
+
+                if (parentDeptCd != null) {
+                    param.copy(deptCd = parentDeptCd)
+                } else {
+                    param.copy(deptCd = userDeptCd)  // 상위 부서 없으면 본인 부서 사용
+                }
+            } else if (userDeptCd != null) {
+                // 사용자의 부서 코드가 있으면 해당 부서로 필터링
                 param.copy(deptCd = userDeptCd)
             } else {
                 param
