@@ -167,6 +167,10 @@ class UserService(
 
         val now = LocalDateTime.now()
         user.update(command)
+        if (!command.pswd.isNullOrBlank()) {
+            val encoded = passwordEncoder.encode(command.pswd)
+            user.resetPassword(encoded, now)
+        }
         user.auditUpdate(updater, now)
 
         val updateUser = userRepository.save(user)

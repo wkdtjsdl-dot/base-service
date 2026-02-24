@@ -45,6 +45,7 @@ data class UserUpdateCommand(
     val offcExtnTelNo: String?,
     val emplDivCd: String,
     val userStat: UserStatEnum,
+    val pswd: String? = null,
     val ecnyDt: LocalDate,
     val lcnyDt: LocalDate?,
     val basicRoleCd: String,
