@@ -19,5 +19,6 @@ data class NotificationResponse(
     val creator: String,
     val createDtime: LocalDateTime,
     val updater: String,
-    val updateDtime: LocalDateTime
+    val updateDtime: LocalDateTime,
+    val notiTargetCds: List<String> = emptyList()
 )

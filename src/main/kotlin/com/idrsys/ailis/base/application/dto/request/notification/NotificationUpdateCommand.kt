@@ -12,5 +12,6 @@ data class NotificationUpdateCommand(
     val topPutupEndDt: LocalDate?,
     val rprsImgFileGrupId: String?,
     val notiAtchFileGrupId: String?,
-    val useYn: Boolean
+    val useYn: Boolean,
+    val notiTargetCds: List<String> = emptyList()
 )

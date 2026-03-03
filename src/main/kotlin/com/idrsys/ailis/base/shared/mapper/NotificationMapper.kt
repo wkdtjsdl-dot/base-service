@@ -10,6 +10,7 @@ import java.time.LocalDateTime
 @Mapper(componentModel = "spring",
         unmappedTargetPolicy = ReportingPolicy.IGNORE)
 interface NotificationMapper {
+    @Mapping(target = "notiTargetCds", expression = "java(java.util.Collections.emptyList())")
     fun toResponse(model: Notification): NotificationResponse
 
     fun toResponse(models: List<Notification>): List<NotificationResponse>
