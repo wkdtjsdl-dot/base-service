@@ -185,6 +185,26 @@ class DepartmentService(
         return updatedDepartment
     }
 
+    override suspend fun upsertDepartment(command: DepartmentRegisterCommand, creator: String): Department {
+
+        val department = departmentRepository.findById(command.deptCd)
+
+        return department?.let {
+            it.update(departmentMapper.toUpdateCommand(command), creator)
+            val updated = departmentRepository.save(it)
+            updateDepartmentDeptTypes(it.deptCd, command.deptTypes, creator)
+            updated
+        } ?: run {
+            val newDepartment = departmentMapper
+                .commandToDomain(command, creator, LocalDateTime.now())
+                .apply { setAsNew() }
+
+            val saved = departmentRepository.save(newDepartment)
+            saveDepartmentDeptTypes(saved.deptCd, command.deptTypes, creator)
+            saved
+        }
+    }
+
     @Transactional(readOnly = true)
     override suspend fun findDepartmentById(departmentId: String): DepartmentDetailResponse {
         val departmentWithDeptTypes = departmentRepository.findByIdWithDeptTypes(departmentId)

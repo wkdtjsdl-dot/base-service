@@ -2,6 +2,7 @@ package com.idrsys.ailis.base.shared.mapper
 
 import com.idrsys.ailis.base.application.dto.query.DepartmentQuery
 import com.idrsys.ailis.base.application.dto.request.department.DepartmentRegisterCommand
+import com.idrsys.ailis.base.application.dto.request.department.DepartmentUpdateCommand
 import com.idrsys.ailis.base.application.dto.response.DepartmentDetailResponse
 import com.idrsys.ailis.base.application.dto.response.DepartmentListSimpleResponse
 import com.idrsys.ailis.base.application.dto.response.DepartmentResponse
@@ -38,6 +39,8 @@ abstract class DepartmentMapper {
         Mapping(target = "locDivCd", expression = "java(null)")
     )
     abstract fun commandToDomain(command: DepartmentRegisterCommand, creator: String, now: LocalDateTime): Department
+
+    abstract fun toUpdateCommand(command: DepartmentRegisterCommand): DepartmentUpdateCommand
 
     abstract fun toDetailResponse(department: Department): DepartmentDetailResponse
 

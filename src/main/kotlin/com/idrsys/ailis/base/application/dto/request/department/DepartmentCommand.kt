@@ -58,9 +58,15 @@ data class DepartmentUpdateCommand(
     val zipcd: String?,
     val addr1: String?,
     val addr2: String?,
+    val bzse: String?,
     val bzoffiCd: String?,
     @field:NotNull
     val useYn: Boolean,
     val barcodeStartNo: String?,
     val barcodeEndNo: String?
+)
+
+data class DepartmentRegisterWrapper(
+    val command: DepartmentRegisterCommand,
+    val authId: String
 )

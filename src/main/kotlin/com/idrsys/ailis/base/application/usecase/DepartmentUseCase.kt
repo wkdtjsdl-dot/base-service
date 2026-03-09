@@ -19,6 +19,7 @@ interface DepartmentUseCase {
     suspend fun searchDepartments(param: DepartmentSearchParam, auth: AuthenticationAdmin): Flow<DepartmentListResponse>
     suspend fun registerDepartment(command: DepartmentRegisterCommand, creator: String): Department
     suspend fun updateDepartment(departmentId: String, command: DepartmentUpdateCommand, updater: String): Department
+    suspend fun upsertDepartment(command: DepartmentRegisterCommand, creator: String): Department
     suspend fun findDepartmentById(departmentId: String): DepartmentDetailResponse
     suspend fun deleteDepartment(departmentId: String, updater: String)
     suspend fun getUsersByDepartment(departmentId: String, param: UserSearchParam, pageable: Pageable): Page<UserResponse>
