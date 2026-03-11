@@ -103,7 +103,7 @@ spec:
         container('kaniko') {
           sh "executor --dockerfile=Dockerfile \
           --context=dir://${env.WORKSPACE} \
-          --destination=${DOCKER_REGISTRY_URL}/ailis/base-service:${ACTIVE_PROFILE}-${env.version}-${BUILD_NUMBER}"
+          --destination=${DOCKER_REGISTRY_URL}/ailis-${ACTIVE_PROFILE}/base-service:${ACTIVE_PROFILE}-${env.version}-${BUILD_NUMBER}"
         }
       }
     }
