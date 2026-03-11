@@ -39,7 +39,7 @@ spec:
     string name: 'DEPLOY_REMOTE_HOST', defaultValue: '172.19.207.198'
     string name: 'DEPLOY_CREDENTIALS_ID', defaultValue: 'k8s-manager-credential'
     string name: 'ACTIVE_PROFILE', defaultValue: 'dev'
-    string name: 'JOOQ_URL', defaultValue: 'jdbc:postgresql://172.19.207.212:30432/ailis'
+    string name: 'JOOQ_URL', defaultValue: 'jdbc:postgresql://172.19.207.210:30432/ailis'
     string name: 'JOOQ_USER', defaultValue: ''
     password name: 'JOOQ_PASSWORD', defaultValue: ''
   }
