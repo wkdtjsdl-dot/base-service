@@ -124,7 +124,7 @@ class AttachedFileController(private val attachedFileUseCase: AttachedFileUseCas
     }
 
     @GetMapping("/download/group/{groupId}")
-    @Operation(summary = "downloadFileByGroupId", description = "그룹ID로 첨부파일 다운로드 (그룹 내 최신 파일 1개)")
+    @Operation(summary = "downloadFileByGroupId", description = "그룹ID로 첨부파일 다운로드 동의서 , 의뢰서 다운로드로 다른 프로세스로 인하여 grupId로 다운로드 ")
     @Parameter(name = "groupId", description = "첨부파일 그룹 ID", `in` = ParameterIn.PATH)
     suspend fun downloadFileByGroupId(
         @PathVariable("groupId") groupId: String,

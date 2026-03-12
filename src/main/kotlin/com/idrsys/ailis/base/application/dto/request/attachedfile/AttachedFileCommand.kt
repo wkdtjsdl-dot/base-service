@@ -91,3 +91,18 @@ data class AttachedFileGroupCreateCommand(
         }
     }
 }
+
+/**
+ * JWT 없이 내부 서비스에서 호출하는 첨부파일 그룹 생성 요청
+ * - AttachedFileGroupCreateCommand + updater 포함
+ */
+data class AttachedFileGroupInnerCreateCommand(
+    val attachedFileGroupId: String?,
+    val newFiles: List<AttachedFileCreateCommand> = emptyList(),
+    val updater: String
+) {
+    fun toGroupCreateCommand() = AttachedFileGroupCreateCommand(
+        attachedFileGroupId = attachedFileGroupId,
+        newFiles = newFiles
+    )
+}

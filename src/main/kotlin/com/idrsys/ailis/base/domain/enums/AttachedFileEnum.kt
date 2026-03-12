@@ -16,6 +16,9 @@ enum class AttachedFileType(private val typeName: String, private val bucketType
     REQ_DOC("검사의뢰 의뢰서류", BucketType.SECURE),
     REQ_EXCEL("검사의뢰 엑셀 접수", BucketType.SECURE),
     RST_DOC("결과서", BucketType.SECURE),
+    LIMS_PDF("LIMS 결과 PDF", BucketType.SECURE),
+    LIMS_PAGE_IMAGE("LIMS 페이지별 이미지", BucketType.SECURE),
+    LIMS_MERGED_IMAGE("LIMS 통이미지", BucketType.SECURE),
     ;
 
     fun getBucketType(): BucketType = this.bucketType
