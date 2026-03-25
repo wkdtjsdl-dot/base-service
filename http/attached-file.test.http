@@ -254,3 +254,13 @@ GET {{api-service}}/api/base/attachements/group-list?
 Content-Type: application/json
 Accept: application/json
 Cookie: accessToken={{accessToken}}; refreshToken={{refreshToken}}
+
+### 이너 첨부파일그룹아이디와 타입으로 첨부파일 조회
+GET {{base-service}}/api/inner/attachments/group/2615fca0-6ca2-4e22-bb7b-f918fe92b18f/type/LIMS_PDF
+Content-Type: application/json
+Cookie: accessToken={{accessToken}}; refreshToken={{refreshToken}}
+
+### 이너 첨부파일그룹아이디로 첨부파일 목록 조회
+GET {{base-service}}/api/inner/attachments/download/e7b03294-ca6b-4520-a577-f586ee6def9d
+Content-Type: application/json
+Cookie: accessToken={{accessToken}}; refreshToken={{refreshToken}}

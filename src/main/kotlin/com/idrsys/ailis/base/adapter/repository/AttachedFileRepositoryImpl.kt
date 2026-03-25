@@ -2,11 +2,13 @@ package com.idrsys.ailis.base.adapter.repository
 
 import com.idrsys.ailis.base.adapter.persistence.mapper.toAttachedFile
 import com.idrsys.ailis.base.application.required.repository.AttachedFileCustomRepository
+import com.idrsys.ailis.base.domain.enums.AttachedFileType
 import com.idrsys.ailis.base.domain.model.AttachedFile
 import com.idrsys.ailis.base.generated.jooq.tables.CsyAtchFile.CSY_ATCH_FILE
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.reactive.asFlow
 import kotlinx.coroutines.reactor.awaitSingle
+import kotlinx.coroutines.reactor.awaitSingleOrNull
 import org.jooq.DSLContext
 import org.springframework.data.repository.kotlin.CoroutineCrudRepository
 import org.springframework.r2dbc.core.DatabaseClient
@@ -68,6 +70,23 @@ class AttachedFileRepositoryImpl(
             .all()
             .asFlow()
             .toList()
+    }
+
+    override suspend fun findByAttachedGroupIdAndType(attachedGroupId: String, type: AttachedFileType): AttachedFile? {
+        val query = dslContext.selectFrom(CSY_ATCH_FILE)
+            .where(CSY_ATCH_FILE.ATCH_GRUP_ID.eq(attachedGroupId))
+            .and(CSY_ATCH_FILE.FILE_TYPE_CD.eq(type.name))
+            .and(CSY_ATCH_FILE.USE_YN.isTrue)
+
+        var statement = databaseClient.sql(query.sql)
+        query.bindValues.forEachIndexed { index, value ->
+            statement = statement.bind(index, value)
+        }
+
+        return statement
+            .map { row, _ -> row.toAttachedFile() }
+            .one()
+            .awaitSingleOrNull()
     }
 
     override suspend fun findByAttachedGroupList(attachedGroupIdList: List<String>): List<AttachedFile> {

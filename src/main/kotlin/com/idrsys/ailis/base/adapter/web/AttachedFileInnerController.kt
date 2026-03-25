@@ -3,6 +3,8 @@ package com.idrsys.ailis.base.adapter.web
 import com.idrsys.ailis.base.application.dto.response.AttachedFileAddUserResponse
 import com.idrsys.ailis.base.application.dto.response.AttachedFileGroupResponse
 import com.idrsys.ailis.base.application.usecase.AttachedFileUseCase
+import com.idrsys.ailis.base.domain.enums.AttachedFileType
+import com.idrsys.ailis.base.domain.model.AttachedFile
 import io.swagger.v3.oas.annotations.Operation
 import io.swagger.v3.oas.annotations.Parameter
 import io.swagger.v3.oas.annotations.enums.ParameterIn
@@ -27,6 +29,14 @@ class AttachedFileInnerController(
     @Parameter(name = "groupId", description = "첨부파일 Group ID", `in` = ParameterIn.PATH)
     suspend fun getAttachedFilesByGroupId(@PathVariable("groupId") groupId: String): ResponseEntity<List<AttachedFileAddUserResponse>> =
         ResponseEntity.ok(attachedFileUseCase.getAttachedFilesByGroupId(groupId))
+
+    @GetMapping("/group/{groupId}/type/{type}")
+    @Operation(summary = "getAttachedFileByType", description = "내부용 첨부파일 ID와 타입으로 파일 조회")
+    suspend fun getAttachedFileByIdAndType(
+        @PathVariable groupId: String,
+        @PathVariable type: AttachedFileType,
+    ): ResponseEntity<AttachedFile> =
+        ResponseEntity.ok(attachedFileUseCase.getAttachedFileByGroupIdAndType(groupId, type))
 
     @GetMapping("/group-list")
     @Operation(summary = "getAttachedFilesByGroupId", description = "내부용 첨부파일그룹 ID 리스트로 파일 목록 조회")

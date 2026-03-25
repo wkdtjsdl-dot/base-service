@@ -18,6 +18,8 @@ interface AttachedFileUseCase {
 
     suspend fun getAttachedFilesByGroupId(groupId: String): List<AttachedFileAddUserResponse>
 
+    suspend fun getAttachedFileByGroupIdAndType(groupId: String, type: AttachedFileType): AttachedFile
+
     suspend fun getAttachedFilesByGroupList(groupList: List<String>): List<AttachedFileGroupResponse>
 
     suspend fun downloadFile(id: String): Pair<AttachedFile, Flow<DataBuffer>>

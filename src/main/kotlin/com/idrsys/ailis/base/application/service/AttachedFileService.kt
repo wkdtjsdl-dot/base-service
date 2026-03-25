@@ -12,11 +12,12 @@ import com.idrsys.reactive.config.ReactiveUploadProperties
 import com.idrsys.reactive.upload.AttachedFileDto
 import com.idrsys.reactive.upload.ReactiveUploader
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.toList
 import org.springframework.core.io.buffer.DataBuffer
+import org.springframework.http.HttpStatus
 import org.springframework.http.codec.multipart.FilePart
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
+import org.springframework.web.server.ResponseStatusException
 import java.time.LocalDateTime
 import java.util.*
 import kotlin.io.path.Path
@@ -43,6 +44,10 @@ class AttachedFileService(
     @Transactional(readOnly = true)
     override suspend fun getAttachedFileListByIds(ids: List<String>): List<AttachedFile> =
         attachedFileRepository.findByIds(ids)
+
+    override suspend fun getAttachedFileByGroupIdAndType(groupId: String, type: AttachedFileType): AttachedFile =
+        attachedFileRepository.findByAttachedGroupIdAndType(groupId, type)
+            ?: throw ResponseStatusException(HttpStatus.NOT_FOUND, "해당 타입의 파일을 찾을 수 없습니다.")
 
     @Transactional(readOnly = true)
     override suspend fun getAttachedFilesByGroupId(groupId: String): List<AttachedFileAddUserResponse> {
