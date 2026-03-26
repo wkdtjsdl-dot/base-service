@@ -18,6 +18,7 @@ import org.springframework.http.codec.multipart.FilePart
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import org.springframework.web.server.ResponseStatusException
+import java.nio.file.Path
 import java.time.LocalDateTime
 import java.util.*
 import kotlin.io.path.Path
@@ -216,14 +217,47 @@ class AttachedFileService(
         basePath: String,
         filePath: String,
         fileName: String
-    ): java.nio.file.Path {
-        val base = Path(basePath).normalize()
-        val full = (base / filePath.removePrefix("/") / fileName).normalize()
+    ): Path {
+        val base = Path(basePath).normalize().toAbsolutePath()
 
-        require(full.startsWith(base)) {
+        val normalizedFilePath = filePath
+            .replace('\\', '/')
+            .trim()
+
+        require(normalizedFilePath.isNotBlank()) {
+            "Invalid file path: filePath is blank"
+        }
+
+        require(normalizedFilePath.startsWith("/")) {
+            "Invalid file path: filePath must start with '/'"
+        }
+
+        val pathSegments = normalizedFilePath
+            .split('/')
+            .filter { it.isNotBlank() }
+
+        require(pathSegments.none { it == "." || it == ".." }) {
+            "Invalid file path: illegal path segment in $filePath"
+        }
+
+        val safeFileName = fileName
+            .replace('\\', '/')
+            .substringAfterLast('/')
+            .trim()
+
+        require(safeFileName.isNotBlank() && safeFileName != "." && safeFileName != "..") {
+            "Invalid file name: $fileName"
+        }
+
+        val fullPath = pathSegments
+            .fold(base) { acc, segment -> acc.resolve(segment) }
+            .resolve(safeFileName)
+            .normalize()
+
+        require(fullPath.startsWith(base)) {
             "Invalid file path: path traversal detected for file $fileName"
         }
 
-        return full
+        return fullPath
     }
 }
