@@ -14,7 +14,7 @@ import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.RestController
 
 @RestController
-@RequestMapping("/api/base")
+@RequestMapping("/api")
 @Tag(name = "SmsLogController", description = "SMS 발송로그 Controller")
 class SmsLogController(
     private val smsLogUseCase: SmsLogUseCase
