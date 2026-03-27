@@ -15,9 +15,8 @@
 | selector       | String?       | 선택자 (nullable)       |
 | method         | String?       | 메소드 (nullable)       |
 | authCd         | String        | 권한코드                 |
-| useYn          | Char          | 사용여부                 |
-| delYn          | Char          | 삭제여부                 |
-| creater        | String        | 생성자                  |
+| useYn          | Boolean       | 사용여부                 |
+| creator        | String        | 생성자                  |
 | createDtime    | LocalDateTime | 생성일시                 |
 | updater        | String        | 수정자                  |
 | updateDtime    | LocalDateTime | 수정일시                 |
@@ -25,5 +24,5 @@
 ## 특이사항
 - resourceId는 시퀀스로 자동 생성됩니다.
 - selector와 method는 선택적 필드입니다.
-- useYn, delYn은 'Y'/'N' 값을 가지는 단일 문자입니다.
-- 모든 날짜/시간 필드는 타임존 정보를 포함합니다.
+- useYn은 true/false 값을 가지는 Boolean 타입입니다.
+- 날짜/시간 필드는 `LocalDateTime` 타입을 사용하며, 타임존 정보는 포함하지 않습니다.

@@ -1,11 +1,10 @@
 package com.idrsys.ailis.base.domain.model
 
-import com.idrsys.ailis.base.domain.vo.AuditVo
+import com.idrsys.ailis.base.application.dto.request.ResourceUpdateCommand
 import org.springframework.data.annotation.Id
 import org.springframework.data.relational.core.mapping.Column
-import org.springframework.data.relational.core.mapping.Embedded
 import org.springframework.data.relational.core.mapping.Table
-import java.time.ZonedDateTime
+import java.time.LocalDateTime
 
 @Table("base_scm.csy_resource")
 class Resource(
@@ -17,16 +16,15 @@ class Resource(
     selector: String?,
     method: String?,
     authCd: String,
-    useYn: String,
-    delYn: String,
-    creater: String,
-    createDtime: ZonedDateTime,
+    useYn: Boolean = true,
+    creator: String,
+    createDtime: LocalDateTime,
     updater: String,
-    updateDtime: ZonedDateTime
+    updateDtime: LocalDateTime
 ) {
     @Id
     @Column("resource_id")
-    val id: Long? = resourceId
+    val resourceId: Long? = resourceId
 
     @Column("resource_nm")
     var resourceNm: String = resourceNm
@@ -57,19 +55,15 @@ class Resource(
         private set
 
     @Column("use_yn")
-    var useYn: String = useYn
+    var useYn: Boolean = useYn
         private set
 
-    @Column("del_yn")
-    var delYn: String = delYn
-        private set
-
-    @Column("creater")
-    var creater: String = creater
+    @Column("creator")
+    var creator: String = creator
         private set
 
     @Column("create_dtime")
-    var createDtime: ZonedDateTime = createDtime
+    var createDtime: LocalDateTime = createDtime
         private set
 
     @Column("updater")
@@ -77,6 +71,28 @@ class Resource(
         private set
 
     @Column("update_dtime")
-    var updateDtime: ZonedDateTime = updateDtime
+    var updateDtime: LocalDateTime = updateDtime
         private set
+
+    fun delete(updater: String) {
+        this.useYn = false
+        this.updater = updater
+        this.updateDtime = LocalDateTime.now()
+    }
+
+    fun update(command: ResourceUpdateCommand) {
+        this.resourceNm = command.resourceNm
+        this.resourceTypeCd = command.resourceTypeCd
+        this.path = command.path
+        this.depth = command.depth
+        this.selector = command.selector
+        this.method = command.method
+        this.authCd = command.authCd
+        this.useYn = command.useYn
+    }
+
+    fun auditUpdate(updater: String, now: LocalDateTime) {
+        this.updater = updater
+        this.updateDtime = now
+    }
 }

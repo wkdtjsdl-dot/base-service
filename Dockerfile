@@ -5,4 +5,4 @@ EXPOSE 8200
 
 ARG SPRING_PROFILE=dev
 
-ENTRYPOINT ["java","-Djava.security.egd=file:/dev/./urandom","-Dspring.profiles.active=${SPRING_PROFILE}","-Duser.timezone=UTC","-jar","/app.jar"]
+ENTRYPOINT ["java","-Djava.security.egd=file:/dev/./urandom","-Dspring.profiles.active=${SPRING_PROFILE}","-Duser.timezone=Asia/Seoul","-jar","/app.jar"]

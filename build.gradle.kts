@@ -3,7 +3,7 @@ plugins {
     kotlin("plugin.spring") version "1.9.25"
     id("org.springframework.boot") version "3.5.5"
     id("io.spring.dependency-management") version "1.1.7"
-    kotlin("kapt") version "1.5.30"
+    kotlin("kapt") version "1.9.25"
     id("nu.studer.jooq") version "8.2"
 }
 
@@ -38,12 +38,13 @@ dependencies {
     implementation("com.fasterxml.jackson.module:jackson-module-kotlin")
     implementation("io.projectreactor.kotlin:reactor-kotlin-extensions")
     implementation("org.jetbrains.kotlin:kotlin-reflect")
-    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-reactor")
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-reactive")
     implementation("io.github.oshai:kotlin-logging-jvm:7.0.0")
-    implementation("com.idrsys.comm-on:auto-config:3.2.6.3-idr")
-    implementation("com.idrsys.comm-on:data-lib:3.2.6.3-idr")
-    implementation("com.idrsys.comm-on:webmvc-lib:3.2.6.3-idr")
-    implementation("com.idrsys.comm-on:kowebflux-lib:0.0.1")
+    implementation("org.springframework.kafka:spring-kafka")
+    implementation("io.projectreactor.kafka:reactor-kafka:1.3.23")
+    implementation("com.idrsys.comm-on:ko-r2dbc-lib:0.0.2")
+    implementation("com.idrsys.comm-on:kowebflux-lib:0.0.4")
+    implementation("com.idrsys.comm-on:event-lib:3.2.6.1-idr")
     implementation("org.mapstruct:mapstruct:1.5.5.Final")
     implementation("org.springdoc:springdoc-openapi-starter-webflux-api:2.8.13")
     implementation("org.springdoc:springdoc-openapi-starter-webflux-ui:2.8.13")
@@ -54,12 +55,15 @@ dependencies {
     kapt("org.mapstruct:mapstruct-processor:1.5.5.Final")
     developmentOnly("org.springframework.boot:spring-boot-devtools")
     runtimeOnly("org.postgresql:postgresql")
-    runtimeOnly("org.postgresql:r2dbc-postgresql")
+    implementation("org.postgresql:r2dbc-postgresql")
     jooqGenerator("org.postgresql:postgresql")
+    implementation("org.jooq:jooq:3.20.7")
+    implementation("software.amazon.awssdk:s3:2.29.39")
     testImplementation("org.springframework.boot:spring-boot-starter-test")
     testImplementation("io.projectreactor:reactor-test")
     testImplementation("org.jetbrains.kotlin:kotlin-test-junit5")
     testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test")
+    testImplementation("org.mockito.kotlin:mockito-kotlin:5.1.0")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 }
 
@@ -86,6 +90,7 @@ tasks.test {
 }
 
 jooq {
+    version.set("3.20.7")
     configurations {
         create("main") {
             generateSchemaSourceOnCompilation.set(true)

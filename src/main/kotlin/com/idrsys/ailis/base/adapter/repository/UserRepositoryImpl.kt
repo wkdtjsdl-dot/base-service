@@ -1,222 +1,239 @@
 package com.idrsys.ailis.base.adapter.repository
 
-import com.idrsys.ailis.base.application.dto.request.UserSearchCommand
+import com.idrsys.ailis.base.adapter.persistence.mapper.toDepartmentOrNull
+import com.idrsys.ailis.base.adapter.persistence.mapper.toUser
+import com.idrsys.ailis.base.adapter.persistence.mapper.toUserAutoCompleteInfo
+import com.idrsys.ailis.base.application.dto.query.UserAutoCompleteInfo
+import com.idrsys.ailis.base.application.dto.request.user.UserAutoCompleteSearchParam
+import com.idrsys.ailis.base.application.dto.request.user.UserSearchParam
+import com.idrsys.ailis.base.application.required.repository.UserCustomRepository
+import com.idrsys.ailis.base.domain.model.Department
 import com.idrsys.ailis.base.domain.model.User
-import com.idrsys.ailis.base.domain.repository.UserCustomRepository
+import com.idrsys.ailis.base.generated.jooq.Tables.CCO_DEPT
 import com.idrsys.ailis.base.generated.jooq.tables.CcoUser.CCO_USER
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.reactive.asFlow
 import kotlinx.coroutines.reactive.awaitSingle
+import kotlinx.coroutines.reactor.awaitSingleOrNull
+import org.jooq.Condition
 import org.jooq.DSLContext
-import org.jooq.impl.DSL
+import org.jooq.Query
 import org.springframework.data.domain.Pageable
-import org.springframework.data.r2dbc.core.R2dbcEntityTemplate
 import org.springframework.data.repository.kotlin.CoroutineCrudRepository
 import org.springframework.r2dbc.core.DatabaseClient
 import org.springframework.stereotype.Repository
-import java.time.LocalDate
-import java.time.OffsetDateTime
 
 @Repository
 interface UserDataRepository : CoroutineCrudRepository<User, String>
 
 @Repository
 class UserRepositoryImpl(
-    private val r2dbcEntityTemplate: R2dbcEntityTemplate,
     private val userDataRepository: UserDataRepository,
     private val dslContext: DSLContext,
     private val databaseClient: DatabaseClient
 ) : UserCustomRepository {
+    override fun findAll(): Flow<User> {
+        return userDataRepository.findAll()
+    }
 
     override suspend fun save(user: User): User {
-        return if (user.isNew) {
-            r2dbcEntityTemplate.insert(user).awaitSingle()
-        } else {
-            r2dbcEntityTemplate.update(user).awaitSingle()
-        }
+        return userDataRepository.save(user)
     }
 
     override suspend fun findById(userId: String): User? {
         return userDataRepository.findById(userId)
     }
 
+    override suspend fun findUserWithDeptById(userId: String): Pair<User, Department?>? {
+        val query = dslContext
+            .select(
+                CCO_USER.asterisk(),
+                CCO_DEPT.asterisk()
+            )
+            .from(CCO_USER)
+            .leftJoin(CCO_DEPT).on(CCO_USER.DEPT_CD.eq(CCO_DEPT.DEPT_CD))
+            .where(CCO_USER.USER_ID.eq(userId))
+
+        var sql = databaseClient.sql(query.sql)
+        query.bindValues.forEachIndexed { i, v -> sql = sql.bind(i, v) }
+
+        return sql
+            .map { row, _ ->
+                val user = row.toUser()
+                val dept = row.toDepartmentOrNull()
+                user to dept
+            }
+            .one()
+            .awaitSingleOrNull()
+
+    }
+
     override suspend fun existsById(userId: String): Boolean {
         return userDataRepository.existsById(userId)
     }
 
-    override fun findByUserNm(userNm: String): Flow<User> {
-        return r2dbcEntityTemplate.select(User::class.java)
-            .matching(org.springframework.data.relational.core.query.Query.query(
-                org.springframework.data.relational.core.query.Criteria.where("user_nm").`is`(userNm)
-            ))
+    override suspend fun countUsers(searchParam: UserSearchParam): Long {
+        val conditions = buildConditions(searchParam)
+        val query = dslContext.selectCount()
+            .from(CCO_USER)
+            .leftJoin(CCO_DEPT).on(CCO_USER.DEPT_CD.eq(CCO_DEPT.DEPT_CD))
+            .where(conditions)
+
+        var sql = databaseClient.sql(query.sql)
+        query.bindValues.forEachIndexed { i, v -> sql = sql.bind(i, v) }
+
+        return sql
+            .map { row, _ -> row.get(0, java.lang.Long::class.java)!!.toLong() }
+            .one()
+            .awaitSingle()
+    }
+
+    override fun findUsers(searchParam: UserSearchParam, pageable: Pageable): Flow<User> {
+        val conditions = buildConditions(searchParam)
+
+        val query = dslContext.selectFrom(CCO_USER)
+            .where(conditions)
+            .orderBy(CCO_USER.USER_ID.asc())
+            .let { applyPaging(it, pageable) }
+
+        var sql = databaseClient.sql(query.sql)
+        query.bindValues.forEachIndexed { i, v -> sql = sql.bind(i, v) }
+
+        return sql
+            .map { row, _ -> row.toUser() }
             .all()
             .asFlow()
     }
 
-    override fun findByDeptCd(deptCd: String): Flow<User> {
-        return r2dbcEntityTemplate.select(User::class.java)
-            .matching(org.springframework.data.relational.core.query.Query.query(
-                org.springframework.data.relational.core.query.Criteria.where("dept_cd").`is`(deptCd)
-            ))
+    override fun findUsersWithDept(searchParam: UserSearchParam, pageable: Pageable): Flow<Pair<User, Department?>> {
+        val conditions = buildConditions(searchParam)
+
+        val query = dslContext
+            .select(
+                CCO_USER.asterisk(),
+                CCO_DEPT.asterisk()
+            )
+            .from(CCO_USER)
+            .leftJoin(CCO_DEPT).on(CCO_USER.DEPT_CD.eq(CCO_DEPT.DEPT_CD))
+            .where(conditions)
+            .orderBy(CCO_USER.USER_NM.asc())
+            .let { applyPaging(it, pageable) }
+
+        var sql = databaseClient.sql(query.sql)
+        query.bindValues.forEachIndexed { i, v -> sql = sql.bind(i, v) }
+
+        return sql
+            .map { row, _ ->
+                val user = row.toUser()
+                val dept = row.toDepartmentOrNull()
+                user to dept
+            }
             .all()
             .asFlow()
     }
 
-    override fun findByEmailAddr(emailAddr: String): Flow<User> {
-        return r2dbcEntityTemplate.select(User::class.java)
-            .matching(org.springframework.data.relational.core.query.Query.query(
-                org.springframework.data.relational.core.query.Criteria.where("email_addr").`is`(emailAddr)
-            ))
-            .all()
-            .asFlow()
-    }
-
-    override suspend fun existsByUserId(userId: String): Boolean {
-        return existsById(userId)
-    }
-
-    override suspend fun existsByEmailAddr(emailAddr: String): Boolean {
-        return r2dbcEntityTemplate.exists(
-            org.springframework.data.relational.core.query.Query.query(
-                org.springframework.data.relational.core.query.Criteria.where("email_addr").`is`(emailAddr)
-            ),
-            User::class.java
-        ).awaitSingle()
-    }
-
-    override fun findAll(command: UserSearchCommand, pageable: Pageable): Flow<User> {
-        // 기본 조건 설정
-        var conditions = CCO_USER.DEL_YN.eq(DSL.param("delYn", "N"))
-
-        // useYn 조건 추가
-        command.useYn?.let { useYn ->
-            conditions = conditions.and(CCO_USER.USE_YN.eq(DSL.param("useYn", useYn.toString())))
+    override fun findAllByIdIn(userIds: List<String>): Flow<User> {
+        if (userIds.isEmpty()) {
+            return emptyFlow()
         }
 
-        // 검색 키워드 조건 추가
-        command.keyword?.let { keyword ->
-            val searchCondition = when (command.searchType) {
-                UserSearchCommand.SearchType.USER_NAME ->
-                    CCO_USER.USER_NM.like(DSL.param("userNmKeyword", "%$keyword%"))
-                UserSearchCommand.SearchType.EMAIL ->
-                    CCO_USER.EMAIL_ADDR.like(DSL.param("emailKeyword", "%$keyword%"))
-                UserSearchCommand.SearchType.DEPT_CODE ->
-                    CCO_USER.DEPT_CD.eq(DSL.param("deptCdKeyword", keyword))
-                UserSearchCommand.SearchType.ALL ->
-                    CCO_USER.USER_NM.like(DSL.param("allUserNmKeyword", "%$keyword%"))
-                        .or(CCO_USER.EMAIL_ADDR.like(DSL.param("allEmailKeyword", "%$keyword%")))
-                        .or(CCO_USER.DEPT_CD.like(DSL.param("allDeptCdKeyword", "%$keyword%")))
-            }
-            conditions = conditions.and(searchCondition)
+        val query = dslContext.selectFrom(CCO_USER)
+            .where(CCO_USER.USER_ID.`in`(userIds))
+
+        var sql = databaseClient.sql(query.sql)
+        query.bindValues.forEachIndexed { i, v -> sql = sql.bind(i, v!!) }
+
+        return sql
+            .map { row, _ -> row.toUser() }
+            .all()
+            .asFlow()
+    }
+
+    override fun findAllWithDeptByIdIn(userIds: List<String>): Flow<Pair<User, Department?>> {
+        if (userIds.isEmpty()) {
+            return emptyFlow()
         }
 
         val query = dslContext
             .select(
-                CCO_USER.USER_ID,
-                CCO_USER.USER_NM,
-                CCO_USER.DEPT_CD,
-                CCO_USER.EMP_NO,
-                CCO_USER.LANG_TYPE_CD,
-                CCO_USER.NATN_CD,
-                CCO_USER.USER_ENG_NM,
-                CCO_USER.OFPO_CD,
-                CCO_USER.JBPO_CD,
-                CCO_USER.EMAIL_ADDR,
-                CCO_USER.BZ_MOBL_PHNO,
-                CCO_USER.MOBL_PHNO,
-                CCO_USER.OFFC_TEL_NO,
-                CCO_USER.OFFC_EXTN_TEL_NO,
-                CCO_USER.EMPL_DIV_CD,
-                CCO_USER.USER_STAT,
-                CCO_USER.PSWD,
-                CCO_USER.PSWD_CHNG_DT,
-                CCO_USER.PSWD_INTL_YN,
-                CCO_USER.LOGIN_FAIL_NUM,
-                CCO_USER.LAST_LOGIN_DTIME,
-                CCO_USER.ECNY_DT,
-                CCO_USER.LCNY_DT,
-                CCO_USER.BASIC_ROLE_CD,
-                CCO_USER.ADD_ROLE_LST,
-                CCO_USER.REMARK,
-                CCO_USER.USE_YN,
-                CCO_USER.DEL_YN,
-                CCO_USER.CREATER,
-                CCO_USER.CREATE_DTIME,
-                CCO_USER.UPDATER,
-                CCO_USER.UPDATE_DTIME
+                CCO_USER.asterisk(),
+                CCO_DEPT.asterisk()
             )
+            .from(CCO_USER)
+            .leftJoin(CCO_DEPT).on(CCO_USER.DEPT_CD.eq(CCO_DEPT.DEPT_CD))
+            .where(CCO_USER.USER_ID.`in`(userIds))
+
+        var sql = databaseClient.sql(query.sql)
+        query.bindValues.forEachIndexed { i, v -> sql = sql.bind(i, v!!) }
+
+        return sql
+            .map { row, _ ->
+                val user = row.toUser()
+                val dept = row.toDepartmentOrNull()
+                user to dept
+            }
+            .all()
+            .asFlow()
+    }
+
+    private fun applyPaging(q: org.jooq.SelectLimitStep<out org.jooq.Record>, pageable: Pageable): Query {
+        if(pageable.isUnpaged) return q
+        else return q.limit(pageable.pageSize).offset(pageable.offset)
+    }
+
+    private fun buildConditions(searchParam: UserSearchParam): List<Condition> {
+        val conds = mutableListOf<Condition>()
+
+        if (!searchParam.q.isNullOrBlank()) {
+            val like = "%${searchParam.q.trim()}%"
+            conds += CCO_USER.USER_NM.likeIgnoreCase(like)
+                .or(CCO_USER.EMAIL_ADDR.likeIgnoreCase(like))
+                .or(CCO_USER.USER_ID.likeIgnoreCase(like))
+                .or(CCO_DEPT.DEPT_NM.likeIgnoreCase(like))
+        }
+
+        searchParam.userId?.takeIf { it.isNotBlank() }?.let { conds += CCO_USER.USER_ID.likeIgnoreCase("%$it%") }
+        searchParam.userNm?.takeIf { it.isNotBlank() }?.let { conds += CCO_USER.USER_NM.likeIgnoreCase("%$it%") }
+        searchParam.emailAddr?.takeIf { it.isNotBlank() }?.let { conds += CCO_USER.EMAIL_ADDR.likeIgnoreCase("%$it%") }
+        searchParam.deptCd?.takeIf { it.isNotBlank() }?.let { conds += CCO_USER.DEPT_CD.likeIgnoreCase("%$it%") }
+        searchParam.deptNm?.takeIf { it.isNotBlank() }?.let { conds += CCO_DEPT.DEPT_NM.likeIgnoreCase("%$it%") }
+        searchParam.deptCds?.takeIf { it.isNotEmpty() }?.let { conds += CCO_USER.DEPT_CD.`in`(it) }
+        searchParam.useYn?.let { conds += CCO_USER.USE_YN.eq(it) }
+        return conds
+    }
+
+    override fun findUserAutoComplete(searchParam: UserAutoCompleteSearchParam): Flow<UserAutoCompleteInfo> {
+        val keyword = searchParam.userIdNm?.takeIf { it.isNotBlank() }
+            ?: return emptyFlow()
+
+        val conditions = mutableListOf<Condition>()
+
+        // 1. userId OR userNm LIKE 검색
+        conditions += CCO_USER.USER_ID.containsIgnoreCase(keyword)
+            .or(CCO_USER.USER_NM.containsIgnoreCase(keyword))
+
+        // 2. useYn = true 필터
+        conditions += CCO_USER.USE_YN.isTrue
+
+        // 3. 쿼리 생성
+        val query = dslContext.select(
+            CCO_USER.USER_ID,
+            CCO_USER.USER_NM
+        )
             .from(CCO_USER)
             .where(conditions)
             .orderBy(CCO_USER.USER_ID.asc())
-            .limit(DSL.param("pageSize", pageable.pageSize))
-            .offset(DSL.param("pageOffset", pageable.offset.toInt()))
+            .limit(50)  // 자동완성 결과 제한
 
-        var bindQuery = databaseClient.sql(query.sql)
-            .bind("delYn", "N")
+        // 4. SQL 바인딩
+        var sql = databaseClient.sql(query.sql)
+        query.bindValues.forEachIndexed { i, v -> sql = sql.bind(i, v) }
 
-        // 파라미터 바인딩
-        command.useYn?.let { useYn ->
-            bindQuery = bindQuery.bind("useYn", useYn.toString())
-        }
-
-        command.keyword?.let { keyword ->
-            when (command.searchType) {
-                UserSearchCommand.SearchType.USER_NAME ->
-                    bindQuery = bindQuery.bind("userNmKeyword", "%$keyword%")
-                UserSearchCommand.SearchType.EMAIL ->
-                    bindQuery = bindQuery.bind("emailKeyword", "%$keyword%")
-                UserSearchCommand.SearchType.DEPT_CODE ->
-                    bindQuery = bindQuery.bind("deptCdKeyword", keyword)
-                UserSearchCommand.SearchType.ALL -> {
-                    bindQuery = bindQuery
-                        .bind("allUserNmKeyword", "%$keyword%")
-                        .bind("allEmailKeyword", "%$keyword%")
-                        .bind("allDeptCdKeyword", "%$keyword%")
-                }
-            }
-        }
-
-        return bindQuery
-            .bind("pageSize", pageable.pageSize)
-            .bind("pageOffset", pageable.offset.toInt())
-            .fetch()
+        // 5. Flow 반환
+        return sql
+            .map { row, _ -> row.toUserAutoCompleteInfo() }
             .all()
-            .map { row ->
-                User(
-                    userId = row["user_id"] as String,
-                    userNm = row["user_nm"] as String,
-                    deptCd = row["dept_cd"] as String?,
-                    empNo = row["emp_no"] as String?,
-                    langTypeCd = row["lang_type_cd"] as String?,
-                    natnCd = row["natn_cd"] as String?,
-                    userEngNm = row["user_eng_nm"] as String?,
-                    ofpoCd = row["ofpo_cd"] as String?,
-                    jbpoCd = row["jbpo_cd"] as String?,
-                    emailAddr = row["email_addr"] as String?,
-                    bzMoblPhno = row["bz_mobl_phno"] as String?,
-                    moblPhno = row["mobl_phno"] as String?,
-                    offcTelNo = row["offc_tel_no"] as String?,
-                    offcExtnTelNo = row["offc_extn_tel_no"] as String?,
-                    emplDivCd = row["empl_div_cd"] as String,
-                    userStat = row["user_stat"] as String,
-                    pswd = row["pswd"] as String?,
-                    pswdChngDt = (row["pswd_chng_dt"] as OffsetDateTime?)?.toLocalDateTime(),
-                    pswdIntlYn = (row["pswd_intl_yn"] as String).first(),
-                    loginFailNum = row["login_fail_num"] as Int,
-                    lastLoginDtime = (row["last_login_dtime"] as OffsetDateTime?)?.toLocalDateTime(),
-                    ecnyDt = row["ecny_dt"] as LocalDate,
-                    lcnyDt = row["lcny_dt"] as LocalDate?,
-                    basicRoleCd = row["basic_role_cd"] as String,
-                    addRoleLst = row["add_role_lst"] as String?,
-                    remark = row["remark"] as String?,
-                    useYn = (row["use_yn"] as String).first(),
-                    delYn = (row["del_yn"] as String).first(),
-                    creater = row["creater"] as String,
-                    createDtime = (row["create_dtime"] as OffsetDateTime).toZonedDateTime(),
-                    updater = row["updater"] as String,
-                    updateDtime = (row["update_dtime"] as OffsetDateTime).toZonedDateTime()
-                )
-            }
             .asFlow()
     }
 }

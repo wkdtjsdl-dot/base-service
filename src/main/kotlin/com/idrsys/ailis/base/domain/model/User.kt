@@ -1,12 +1,14 @@
 package com.idrsys.ailis.base.domain.model
 
+import com.idrsys.ailis.base.application.dto.request.user.UserUpdateCommand
+import com.idrsys.ailis.base.domain.enums.UserStatEnum
 import org.springframework.data.annotation.Id
 import org.springframework.data.annotation.Transient
+import org.springframework.data.domain.Persistable
 import org.springframework.data.relational.core.mapping.Column
 import org.springframework.data.relational.core.mapping.Table
 import java.time.LocalDate
 import java.time.LocalDateTime
-import java.time.ZonedDateTime
 
 @Table("base_scm.cco_user")
 class User(
@@ -25,10 +27,10 @@ class User(
     offcTelNo: String?,
     offcExtnTelNo: String?,
     emplDivCd: String,
-    userStat: String,
+    userStat: UserStatEnum,
     pswd: String?,
-    pswdChngDt: LocalDateTime?,
-    pswdIntlYn: Char,
+    pswdChngDtime: LocalDateTime?,
+    pswdIntlYn: Boolean,
     loginFailNum: Int,
     lastLoginDtime: LocalDateTime?,
     ecnyDt: LocalDate,
@@ -36,13 +38,13 @@ class User(
     basicRoleCd: String,
     addRoleLst: String?,
     remark: String?,
-    useYn: Char,
-    delYn: Char,
-    creater: String,
-    createDtime: ZonedDateTime,
+    loginPossYn: Boolean,
+    useYn: Boolean,
+    creator: String,
+    createDtime: LocalDateTime,
     updater: String,
-    updateDtime: ZonedDateTime
-) {
+    updateDtime: LocalDateTime
+) : Persistable<String> {
     @Id
     @Column("user_id")
     val userId: String = userId
@@ -104,19 +106,19 @@ class User(
         private set
 
     @Column("user_stat")
-    var userStat: String = userStat
+    var userStat: UserStatEnum = userStat
         private set
 
     @Column("pswd")
     var pswd: String? = pswd
         private set
 
-    @Column("pswd_chng_dt")
-    var pswdChngDt: LocalDateTime? = pswdChngDt
+    @Column("pswd_chng_dtime")
+    var pswdChngDtime: LocalDateTime? = pswdChngDtime
         private set
 
     @Column("pswd_intl_yn")
-    var pswdIntlYn: Char = pswdIntlYn
+    var pswdIntlYn: Boolean = pswdIntlYn
         private set
 
     @Column("login_fail_num")
@@ -147,20 +149,20 @@ class User(
     var remark: String? = remark
         private set
 
+    @Column("login_poss_yn")
+    var loginPossYn: Boolean = loginPossYn
+        private set
+
     @Column("use_yn")
-    var useYn: Char = useYn
+    var useYn: Boolean = useYn
         private set
 
-    @Column("del_yn")
-    var delYn: Char = delYn
-        private set
-
-    @Column("creater")
-    var creater: String = creater
+    @Column("creator")
+    var creator: String = creator
         private set
 
     @Column("create_dtime")
-    var createDtime: ZonedDateTime = createDtime
+    var createDtime: LocalDateTime = createDtime
         private set
 
     @Column("updater")
@@ -168,9 +170,65 @@ class User(
         private set
 
     @Column("update_dtime")
-    var updateDtime: ZonedDateTime = updateDtime
+    var updateDtime: LocalDateTime = updateDtime
         private set
 
     @Transient
-    var isNew: Boolean = false
+    private var _isNew: Boolean = isNew
+
+    override fun getId(): String = userId
+
+    override fun isNew(): Boolean = _isNew
+
+    fun setNew() {
+        this._isNew = true
+    }
+
+    fun delete(updater: String) {
+        this.useYn = false
+        this.updater = updater
+        this.updateDtime = LocalDateTime.now()
+    }
+
+    fun incrementLoginFailNum() {
+        if (this.loginFailNum < 5)
+            this.loginFailNum += 1
+    }
+
+    fun clearLoginFailNum() {
+        this.loginFailNum = 0
+    }
+    fun update(command: UserUpdateCommand) {
+        this.userNm = command.userNm
+        this.deptCd = command.deptCd
+        this.empNo = command.empNo
+        this.langTypeCd = command.langTypeCd
+        this.natnCd = command.natnCd
+        this.userEngNm = command.userEngNm
+        this.ofpoCd = command.ofpoCd
+        this.jbpoCd = command.jbpoCd
+        this.emailAddr = command.emailAddr
+        this.bzMoblPhno = command.bzMoblPhno
+        this.moblPhno = command.moblPhno
+        this.offcTelNo = command.offcTelNo
+        this.offcExtnTelNo = command.offcExtnTelNo
+        this.emplDivCd = command.emplDivCd
+        this.userStat = command.userStat
+        this.ecnyDt = command.ecnyDt
+        this.lcnyDt = command.lcnyDt
+        this.basicRoleCd = command.basicRoleCd
+        this.addRoleLst = command.addRoleLst
+        this.remark = command.remark
+        this.loginPossYn = command.loginPossYn
+        this.useYn = command.useYn
+    }
+    fun resetPassword(encoded: String, now: LocalDateTime) {
+        this.pswd = encoded
+        this.pswdChngDtime = now
+        this.pswdIntlYn = true
+    }
+    fun auditUpdate(updater: String, now: LocalDateTime) {
+        this.updater = updater
+        this.updateDtime = now
+    }
 }

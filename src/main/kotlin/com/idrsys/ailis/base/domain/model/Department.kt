@@ -1,11 +1,13 @@
 package com.idrsys.ailis.base.domain.model
 
+import com.idrsys.ailis.base.application.dto.request.department.DepartmentUpdateCommand
 import org.springframework.data.annotation.Id
 import org.springframework.data.annotation.Transient
+import org.springframework.data.domain.Persistable
 import org.springframework.data.relational.core.mapping.Column
 import org.springframework.data.relational.core.mapping.Table
 import java.time.LocalDate
-import java.time.ZonedDateTime
+import java.time.LocalDateTime
 
 @Table("base_scm.cco_dept")
 class Department(
@@ -18,7 +20,6 @@ class Department(
     deptLvl: Int,
     sortOrder: Int,
     deptheadId: String?,
-    deptTypeCd: String,
     locDivCd: String?,
     deptOpenDt: LocalDate?,
     deptCloseDt: LocalDate?,
@@ -27,13 +28,16 @@ class Department(
     zipcd: String?,
     addr1: String?,
     addr2: String?,
-    useYn: String,
-    delYn: String,
-    creater: String,
-    createDtime: ZonedDateTime,
+    bzoffiCd: String?,
+    useYn: Boolean,
+    barcodeStartNo: String?,
+    barcodeEndNo: String?,
+    branchBcd: String?,
+    creator: String,
+    createDtime: LocalDateTime,
     updater: String,
-    updateDtime: ZonedDateTime
-) {
+    updateDtime: LocalDateTime
+) : Persistable<String> {
     @Id
     @Column("dept_cd")
     val deptCd: String = deptCd
@@ -70,10 +74,6 @@ class Department(
     var deptheadId: String? = deptheadId
         private set
 
-    @Column("dept_type_cd")
-    var deptTypeCd: String = deptTypeCd
-        private set
-
     @Column("loc_div_cd")
     var locDivCd: String? = locDivCd
         private set
@@ -106,20 +106,32 @@ class Department(
     var addr2: String? = addr2
         private set
 
+    @Column("bzoffi_cd")
+    var bzoffiCd: String? = bzoffiCd
+        private set
+
     @Column("use_yn")
-    var useYn: String = useYn
+    var useYn: Boolean = useYn
         private set
 
-    @Column("del_yn")
-    var delYn: String = delYn
+    @Column("barcode_start_no")
+    var barcodeStartNo: String? = barcodeStartNo
         private set
 
-    @Column("creater")
-    var creater: String = creater
+    @Column("barcode_end_no")
+    var barcodeEndNo: String? = barcodeEndNo
+        private set
+
+    @Column("branch_bcd")
+    var branchBcd: String? = branchBcd
+        private set
+
+    @Column("creator")
+    var creator: String = creator
         private set
 
     @Column("create_dtime")
-    var createDtime: ZonedDateTime = createDtime
+    var createDtime: LocalDateTime = createDtime
         private set
 
     @Column("updater")
@@ -127,9 +139,48 @@ class Department(
         private set
 
     @Column("update_dtime")
-    var updateDtime: ZonedDateTime = updateDtime
+    var updateDtime: LocalDateTime = updateDtime
         private set
 
     @Transient
-    var isNew: Boolean = false
+    private var _isNew: Boolean = false
+
+    fun setAsNew() {
+        this._isNew = true
+    }
+
+    override fun getId(): String = deptCd
+
+    override fun isNew(): Boolean = _isNew
+
+    fun update(command: DepartmentUpdateCommand, updater: String) {
+        this.upDeptCd = command.upDeptCd
+        this.deptNm = command.deptNm
+        this.deptAbbrNm = command.deptAbbrNm
+        this.deptEngNm = command.deptEngNm
+        this.deptEngAbbrNm = command.deptEngAbbrNm
+        this.deptLvl = command.deptLvl
+        this.sortOrder = command.sortOrder
+        this.deptheadId = command.deptheadId
+        this.locDivCd = command.locDivCd
+        this.deptOpenDt = command.deptOpenDt
+        this.deptCloseDt = command.deptCloseDt
+        this.telNo = command.telNo
+        this.faxNo = command.faxNo
+        this.zipcd = command.zipcd
+        this.addr1 = command.addr1
+        this.addr2 = command.addr2
+        this.bzoffiCd = command.bzoffiCd
+        this.useYn = command.useYn
+        this.barcodeStartNo = command.barcodeStartNo
+        this.barcodeEndNo = command.barcodeEndNo
+        this.updater = updater
+        this.updateDtime = LocalDateTime.now()
+    }
+
+    fun delete(updater: String) {
+        this.useYn = false
+        this.updater = updater
+        this.updateDtime = LocalDateTime.now()
+    }
 }
