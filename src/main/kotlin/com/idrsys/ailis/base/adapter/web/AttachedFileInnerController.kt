@@ -3,6 +3,7 @@ package com.idrsys.ailis.base.adapter.web
 import com.idrsys.ailis.base.application.dto.response.AttachedFileAddUserResponse
 import com.idrsys.ailis.base.application.dto.response.AttachedFileGroupResponse
 import com.idrsys.ailis.base.application.usecase.AttachedFileUseCase
+import com.idrsys.ailis.base.shared.util.resolveFileName
 import com.idrsys.ailis.base.domain.enums.AttachedFileType
 import com.idrsys.ailis.base.domain.model.AttachedFile
 import io.swagger.v3.oas.annotations.Operation
@@ -56,7 +57,7 @@ class AttachedFileInnerController(
             .header(
                 HttpHeaders.CONTENT_DISPOSITION,
                 ContentDisposition.attachment()
-                    .filename(attachedFile.orgFileName, StandardCharsets.UTF_8)
+                    .filename(resolveFileName(attachedFile.orgFileName, attachedFile.fileExtension), StandardCharsets.UTF_8)
                     .build()
                     .toString()
             )
