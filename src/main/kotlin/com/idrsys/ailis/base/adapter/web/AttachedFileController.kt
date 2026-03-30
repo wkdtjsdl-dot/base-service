@@ -7,6 +7,7 @@ import com.idrsys.ailis.base.application.dto.response.AttachedFileResponse
 import com.idrsys.ailis.base.application.usecase.AttachedFileUseCase
 import com.idrsys.ailis.base.domain.enums.AttachedFileType
 import com.idrsys.ailis.base.domain.model.AttachedFile
+import com.idrsys.ailis.base.shared.util.resolveFileName
 import com.idrsys.ailis.base.shared.vo.AuthenticationAdmin
 import com.idrsys.reactive.upload.AttachedFileDto
 import com.idrsys.web.annotation.JwtAuthorization
@@ -151,14 +152,5 @@ class AttachedFileController(private val attachedFileUseCase: AttachedFileUseCas
     ): ResponseEntity<List<AttachedFileGroupResponse>> =
         ResponseEntity.ok(attachedFileUseCase.getAttachedFilesByGroupList(groupList))
 
-    private fun resolveFileName(orgFileName: String, fileExtension: String?): String {
-        if (fileExtension.isNullOrBlank()) return orgFileName
-        val suffix = ".$fileExtension"
-        return if (orgFileName.endsWith(suffix, ignoreCase = true)) {
-            orgFileName
-        } else {
-            "$orgFileName$suffix"
-        }
-    }
 }
 
