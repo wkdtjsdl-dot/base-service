@@ -88,7 +88,7 @@ class AttachedFileController(private val attachedFileUseCase: AttachedFileUseCas
             .header(
                 HttpHeaders.CONTENT_DISPOSITION,
                 ContentDisposition.inline()
-                    .filename(attachedFile.orgFileName, StandardCharsets.UTF_8)
+                    .filename(resolveFileName(attachedFile.orgFileName, attachedFile.fileExtension), StandardCharsets.UTF_8)
                     .build()
                     .toString()
             )
@@ -109,7 +109,7 @@ class AttachedFileController(private val attachedFileUseCase: AttachedFileUseCas
             .header(
                 HttpHeaders.CONTENT_DISPOSITION,
                 ContentDisposition.attachment()
-                    .filename(attachedFile.orgFileName, StandardCharsets.UTF_8)
+                    .filename(resolveFileName(attachedFile.orgFileName, attachedFile.fileExtension), StandardCharsets.UTF_8)
                     .build()
                     .toString()
             )
@@ -137,7 +137,7 @@ class AttachedFileController(private val attachedFileUseCase: AttachedFileUseCas
             .header(
                 HttpHeaders.CONTENT_DISPOSITION,
                 ContentDisposition.attachment()
-                    .filename(attachedFile.orgFileName, StandardCharsets.UTF_8)
+                    .filename(resolveFileName(attachedFile.orgFileName, attachedFile.fileExtension), StandardCharsets.UTF_8)
                     .build()
                     .toString()
             )
@@ -150,5 +150,15 @@ class AttachedFileController(private val attachedFileUseCase: AttachedFileUseCas
         @RequestParam("groupList") groupList: List<String>
     ): ResponseEntity<List<AttachedFileGroupResponse>> =
         ResponseEntity.ok(attachedFileUseCase.getAttachedFilesByGroupList(groupList))
+
+    private fun resolveFileName(orgFileName: String, fileExtension: String?): String {
+        if (fileExtension.isNullOrBlank()) return orgFileName
+        val suffix = ".$fileExtension"
+        return if (orgFileName.endsWith(suffix, ignoreCase = true)) {
+            orgFileName
+        } else {
+            "$orgFileName$suffix"
+        }
+    }
 }
 

@@ -56,11 +56,21 @@ class AttachedFileInnerController(
             .header(
                 HttpHeaders.CONTENT_DISPOSITION,
                 ContentDisposition.attachment()
-                    .filename(attachedFile.orgFileName, StandardCharsets.UTF_8)
+                    .filename(resolveFileName(attachedFile.orgFileName, attachedFile.fileExtension), StandardCharsets.UTF_8)
                     .build()
                     .toString()
             )
             .body(dataBufferFlow)
+    }
+
+    private fun resolveFileName(orgFileName: String, fileExtension: String?): String {
+        if (fileExtension.isNullOrBlank()) return orgFileName
+        val suffix = ".$fileExtension"
+        return if (orgFileName.endsWith(suffix, ignoreCase = true)) {
+            orgFileName
+        } else {
+            "$orgFileName$suffix"
+        }
     }
 
     @DeleteMapping("/groups/{groupId}")

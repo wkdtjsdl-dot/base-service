@@ -174,7 +174,7 @@ class AttachedFileService(
                 additionalInfoCd = command.additionalInfoCd,
                 filePath = command.filePath,
                 fileName = command.realFileName,
-                orgFileName = command.orgFileName,
+                orgFileName = stripExtension(command.orgFileName, command.fileExtension),
                 fileExtension = command.fileExtension,
                 fileSize = command.fileSize,
                 mimeType = command.mimeType,
@@ -201,6 +201,16 @@ class AttachedFileService(
     @Transactional
     override suspend fun logicallyDeleteAttachedFileGroup(groupId: String) {
         attachedFileRepository.updateUseYnByAttachedGroupId(groupId, false)
+    }
+
+    private fun stripExtension(orgFileName: String, fileExtension: String?): String {
+        if (fileExtension.isNullOrBlank()) return orgFileName
+        val suffix = ".$fileExtension"
+        return if (orgFileName.endsWith(suffix, ignoreCase = true)) {
+            orgFileName.dropLast(suffix.length)
+        } else {
+            orgFileName
+        }
     }
 
     /**
