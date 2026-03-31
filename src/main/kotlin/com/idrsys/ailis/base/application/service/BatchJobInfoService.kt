@@ -1,5 +1,6 @@
 package com.idrsys.ailis.base.application.service
 
+import com.idrsys.ailis.base.application.dto.request.batchjob.BatchJobCancelEvent
 import com.idrsys.ailis.base.application.dto.request.batchjob.BatchJobInfoCreateCommand
 import com.idrsys.ailis.base.application.dto.request.batchjob.BatchJobInfoSearchParam
 import com.idrsys.ailis.base.application.dto.request.batchjob.BatchJobInfoUpdateCommand
@@ -12,6 +13,7 @@ import com.idrsys.ailis.base.application.usecase.BatchJobInfoUseCase
 import com.idrsys.ailis.base.domain.model.BatchJobInfo
 import com.idrsys.ailis.base.shared.exception.NotFoundException
 import com.idrsys.ailis.base.shared.mapper.BatchJobInfoMapper
+import com.idrsys.event.kafka.producer.ReactiveEventProducer
 import io.github.oshai.kotlinlogging.KotlinLogging
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
@@ -79,7 +81,35 @@ class BatchJobInfoService(
     override suspend fun updateBatchJobInfo(jobId: Long, command: BatchJobInfoUpdateCommand, updater: String): BatchJobInfo {
         val batchJob = batchJobInfoRepository.findById(jobId) ?: throw NotFoundException(jobId.toString())
         batchJob.update(command, updater)
-        val updateBatchJob = batchJobInfoRepository.save(batchJob)
-        return updateBatchJob
+        val updatedBatchJob = batchJobInfoRepository.save(batchJob)
+
+        // Publish schedule/cancel event to data-coll-service
+        val isScheduled = updatedBatchJob.batchTypeCd == "BT_SC"
+        try {
+            if (command.useYn && isScheduled && !command.runSche.isNullOrBlank() && !command.jobId.isNullOrBlank()) {
+                val schedulePayload = ScheduledBatchJobResponse(
+                    batchJobId = updatedBatchJob.batchJobId!!,
+                    batchJobNm = updatedBatchJob.batchJobNm,
+                    jobId = updatedBatchJob.jobId!!,
+                    runSche = updatedBatchJob.runSche!!,
+                    picId = updatedBatchJob.picId,
+                    dupRunYn = updatedBatchJob.dupRunYn
+                )
+                ReactiveEventProducer.coPubEvent(ROUTING_KEY_SCHEDULE_REQUESTED, null, schedulePayload)
+                log.debug { "Batch schedule event published: batchJobId=${updatedBatchJob.batchJobId}" }
+            } else if (!command.useYn) {
+                ReactiveEventProducer.coPubEvent(ROUTING_KEY_CANCEL_REQUESTED, null, BatchJobCancelEvent(updatedBatchJob.batchJobId!!))
+                log.debug { "Batch cancel event published: batchJobId=${updatedBatchJob.batchJobId}" }
+            }
+        } catch (e: Exception) {
+            log.warn { "Failed to publish batch schedule event: ${e.message}" }
+        }
+
+        return updatedBatchJob
+    }
+
+    companion object {
+        private const val ROUTING_KEY_SCHEDULE_REQUESTED = "batch-job.schedule-requested"
+        private const val ROUTING_KEY_CANCEL_REQUESTED = "batch-job.cancel-requested"
     }
 }

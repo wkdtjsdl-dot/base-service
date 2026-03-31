@@ -28,3 +28,9 @@ data class RunBatchJobCommand(
 ) : VersionDto {
     override fun getVersion(): String = "1.0"
 }
+
+data class BatchJobCancelEvent(
+    val batchJobId: Long
+) : VersionDto {
+    override fun getVersion(): String = "1.0"
+}
