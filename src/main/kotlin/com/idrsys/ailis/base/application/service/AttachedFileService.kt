@@ -8,6 +8,7 @@ import com.idrsys.ailis.base.application.usecase.AttachedFileUseCase
 import com.idrsys.ailis.base.domain.enums.AttachedFileType
 import com.idrsys.ailis.base.domain.model.AttachedFile
 import com.idrsys.ailis.base.shared.mapper.AttachedFileMapper
+import com.idrsys.ailis.base.shared.util.stripExtension
 import com.idrsys.reactive.config.ReactiveUploadProperties
 import com.idrsys.reactive.upload.AttachedFileDto
 import com.idrsys.reactive.upload.ReactiveUploader
@@ -174,7 +175,7 @@ class AttachedFileService(
                 additionalInfoCd = command.additionalInfoCd,
                 filePath = command.filePath,
                 fileName = command.realFileName,
-                orgFileName = command.orgFileName,
+                orgFileName = stripExtension(command.orgFileName, command.fileExtension),
                 fileExtension = command.fileExtension,
                 fileSize = command.fileSize,
                 mimeType = command.mimeType,
