@@ -34,3 +34,7 @@ data class BatchJobCancelEvent(
 ) : VersionDto {
     override fun getVersion(): String = "1.0"
 }
+
+data class BatchJobRunCommand(
+    val execParams: Map<String, String> = emptyMap()
+)

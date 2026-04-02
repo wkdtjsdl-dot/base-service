@@ -3,6 +3,7 @@ package com.idrsys.ailis.base.application.usecase
 import com.idrsys.ailis.base.application.dto.request.batchjob.BatchJobInfoCreateCommand
 import com.idrsys.ailis.base.application.dto.request.batchjob.BatchJobInfoSearchParam
 import com.idrsys.ailis.base.application.dto.request.batchjob.BatchJobInfoUpdateCommand
+import com.idrsys.ailis.base.application.dto.request.batchjob.BatchJobRunCommand
 import com.idrsys.ailis.base.application.dto.request.batchjob.BatchRunResultSearchParam
 import com.idrsys.ailis.base.application.dto.response.BatchJobInfoResponse
 import com.idrsys.ailis.base.application.dto.response.BatchRunResultResponse
@@ -26,4 +27,6 @@ interface BatchJobInfoUseCase {
     suspend fun createBatchJobInfo(command: BatchJobInfoCreateCommand, creator: String): BatchJobInfo
 
     suspend fun updateBatchJobInfo(jobId: Long, command: BatchJobInfoUpdateCommand, updater: String): BatchJobInfo
+
+    suspend fun runBatchJob(jobId: Long, command: BatchJobRunCommand, executor: String)
 }
