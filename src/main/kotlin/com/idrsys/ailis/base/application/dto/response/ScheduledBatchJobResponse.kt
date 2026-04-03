@@ -1,5 +1,7 @@
 package com.idrsys.ailis.base.application.dto.response
 
+import com.idrsys.event.kafka.producer.VersionDto
+
 /**
  * 스케줄링용 경량 배치 작업 응답 DTO
  * Inner API 전용: data-coll-service의 배치 작업 스케줄링에 필요한 최소 정보만 포함
@@ -34,4 +36,6 @@ data class ScheduledBatchJobResponse(
      * 중복 실행 여부
      */
     val dupRunYn: Boolean
-)
+) : VersionDto {
+    override fun getVersion(): String = "1.0"
+}

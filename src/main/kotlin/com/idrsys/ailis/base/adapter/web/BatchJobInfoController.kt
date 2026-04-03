@@ -3,6 +3,7 @@ package com.idrsys.ailis.base.adapter.web
 import com.idrsys.ailis.base.application.dto.request.batchjob.BatchJobInfoCreateCommand
 import com.idrsys.ailis.base.application.dto.request.batchjob.BatchJobInfoSearchParam
 import com.idrsys.ailis.base.application.dto.request.batchjob.BatchJobInfoUpdateCommand
+import com.idrsys.ailis.base.application.dto.request.batchjob.BatchJobRunCommand
 import com.idrsys.ailis.base.application.dto.request.batchjob.BatchRunResultSearchParam
 import com.idrsys.ailis.base.application.dto.response.BatchJobInfoResponse
 import com.idrsys.ailis.base.application.dto.response.BatchRunResultResponse
@@ -79,6 +80,17 @@ class BatchJobInfoController(
     @Operation(summary = "getBatchJobInfo", description = "배치작업정보 단건 조회")
     suspend fun getBatchJobInfo(@PathVariable jobId: Long): BatchJobInfoResponse? {
         return batchJobInfoUseCase.getBatchJobInfo(jobId)
+    }
+
+    @PostMapping("/{jobId}/run")
+    @ResponseStatus(HttpStatus.OK)
+    @Operation(summary = "runBatchJob", description = "배치작업 수동 실행")
+    suspend fun runBatchJob(
+        @PathVariable jobId: Long,
+        @RequestBody(required = false) command: BatchJobRunCommand?,
+        @JwtAuthorization @Parameter(hidden = true) auth: AuthenticationAdmin
+    ) {
+        batchJobInfoUseCase.runBatchJob(jobId, command ?: BatchJobRunCommand(), auth.adminId)
     }
 
     @PutMapping("/{jobId}")

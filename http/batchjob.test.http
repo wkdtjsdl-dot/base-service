@@ -92,3 +92,22 @@ Cookie: accessToken={{accessToken}}; refreshToken={{refreshToken}}
 POST {{api-service}}/api/base/batch-jobs/result/run/5183
 Content-Type: application/json
 Cookie: accessToken={{accessToken}}; refreshToken={{refreshToken}}
+
+### 배치 수동 실행 (파라미터 없이)
+POST {{api-service}}/api/base/batch-jobs/1/run
+Content-Type: application/json
+Cookie: accessToken={{accessToken}}; refreshToken={{refreshToken}}
+
+{}
+
+### 배치 수동 실행 (파라미터 포함)
+POST {{api-service}}/api/base/batch-jobs/3/run
+Content-Type: application/json
+Cookie: accessToken={{accessToken}}; refreshToken={{refreshToken}}
+
+{
+  "execParams": {
+    "startDt": "20250901",
+    "endDt": "20251231"
+  }
+}
