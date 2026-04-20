@@ -1,22 +1,28 @@
 package com.idrsys.ailis.base.adapter.repository
 
+import com.idrsys.ailis.base.adapter.persistence.mapper.toHolyYear
+import com.idrsys.ailis.base.application.dto.request.holyYear.HolyYearRegisterCommand
 import com.idrsys.ailis.base.application.dto.request.holyYear.HolyYearSearchParam
+import com.idrsys.ailis.base.application.dto.request.holyYear.HolyYearUpdateCommand
 import com.idrsys.ailis.base.application.required.repository.HolyYearCustomRepository
 import com.idrsys.ailis.base.domain.model.HolyYear
+import com.idrsys.ailis.base.generated.jooq.tables.CsyHolyYear.CSY_HOLY_YEAR
 import kotlinx.coroutines.flow.Flow
-import org.springframework.stereotype.Repository
+import kotlinx.coroutines.reactive.asFlow
+import kotlinx.coroutines.reactor.awaitSingle
+import kotlinx.coroutines.reactor.awaitSingleOrNull
+import org.jooq.Condition
 import org.jooq.DSLContext
 import org.springframework.r2dbc.core.DatabaseClient
-import com.idrsys.ailis.base.generated.jooq.tables.CsyHolyYear.CSY_HOLY_YEAR
-import org.jooq.Condition
-import kotlinx.coroutines.reactive.asFlow
-import com.idrsys.ailis.base.adapter.persistence.mapper.toHolyYear
+import org.springframework.stereotype.Repository
+import java.time.LocalDateTime
 
 @Repository
 internal class HolyYearRepositoryImpl(
     private val dslContext: DSLContext,
     private val databaseClient: DatabaseClient
 ) : HolyYearCustomRepository {
+
     override fun findAll(param: HolyYearSearchParam): Flow<HolyYear> {
         val conditions = mutableListOf<Condition>()
         param.applyYear?.let { conditions.add(CSY_HOLY_YEAR.APPLY_YEAR.eq(it)) }
@@ -26,6 +32,7 @@ internal class HolyYearRepositoryImpl(
             .select(*CSY_HOLY_YEAR.fields())
             .from(CSY_HOLY_YEAR)
             .where(conditions)
+            .orderBy(CSY_HOLY_YEAR.HOLY_DT.asc())
 
         var statement = databaseClient.sql(query.sql)
         query.bindValues.forEachIndexed { index, value ->
@@ -36,5 +43,93 @@ internal class HolyYearRepositoryImpl(
             .map { row, _ -> row.toHolyYear() }
             .all()
             .asFlow()
+    }
+
+    override suspend fun findById(holyId: Long): HolyYear? {
+        val query = dslContext
+            .select(*CSY_HOLY_YEAR.fields())
+            .from(CSY_HOLY_YEAR)
+            .where(CSY_HOLY_YEAR.HOLY_ID.eq(holyId))
+
+        var statement = databaseClient.sql(query.sql)
+        query.bindValues.forEachIndexed { index, value ->
+            statement = statement.bind(index, value!!)
+        }
+
+        return statement
+            .map { row, _ -> row.toHolyYear() }
+            .one()
+            .awaitSingleOrNull()
+    }
+
+    override suspend fun register(command: HolyYearRegisterCommand, userId: String): HolyYear {
+        val now = LocalDateTime.now()
+        val query = dslContext
+            .insertInto(
+                CSY_HOLY_YEAR,
+                CSY_HOLY_YEAR.HOLY_NM,
+                CSY_HOLY_YEAR.HOLY_DT,
+                CSY_HOLY_YEAR.APPLY_YEAR,
+                CSY_HOLY_YEAR.USE_YN,
+                CSY_HOLY_YEAR.CREATOR,
+                CSY_HOLY_YEAR.CREATE_DTIME,
+                CSY_HOLY_YEAR.UPDATER,
+                CSY_HOLY_YEAR.UPDATE_DTIME
+            )
+            .values(
+                command.holyNm,
+                command.holyDt,
+                command.applyYear,
+                command.useYn,
+                userId,
+                now,
+                userId,
+                now
+            )
+            .returningResult(*CSY_HOLY_YEAR.fields())
+
+        var statement = databaseClient.sql(query.sql)
+        query.bindValues.forEachIndexed { index, value ->
+            statement = statement.bind(index, value!!)
+        }
+
+        return statement
+            .map { row, _ -> row.toHolyYear() }
+            .one()
+            .awaitSingle()
+    }
+
+    override suspend fun update(holyId: Long, command: HolyYearUpdateCommand, userId: String): HolyYear? {
+        val now = LocalDateTime.now()
+        val query = dslContext
+            .update(CSY_HOLY_YEAR)
+            .set(CSY_HOLY_YEAR.HOLY_NM, command.holyNm)
+            .set(CSY_HOLY_YEAR.HOLY_DT, command.holyDt)
+            .set(CSY_HOLY_YEAR.APPLY_YEAR, command.applyYear)
+            .set(CSY_HOLY_YEAR.USE_YN, command.useYn)
+            .set(CSY_HOLY_YEAR.UPDATER, userId)
+            .set(CSY_HOLY_YEAR.UPDATE_DTIME, now)
+            .where(CSY_HOLY_YEAR.HOLY_ID.eq(holyId))
+
+        var statement = databaseClient.sql(query.sql)
+        query.bindValues.forEachIndexed { index, value ->
+            statement = statement.bind(index, value!!)
+        }
+
+        statement.fetch().rowsUpdated().awaitSingle()
+        return findById(holyId)
+    }
+
+    override suspend fun delete(holyId: Long): Boolean {
+        val query = dslContext
+            .deleteFrom(CSY_HOLY_YEAR)
+            .where(CSY_HOLY_YEAR.HOLY_ID.eq(holyId))
+
+        var statement = databaseClient.sql(query.sql)
+        query.bindValues.forEachIndexed { index, value ->
+            statement = statement.bind(index, value!!)
+        }
+
+        return statement.fetch().rowsUpdated().awaitSingle() > 0
     }
 }

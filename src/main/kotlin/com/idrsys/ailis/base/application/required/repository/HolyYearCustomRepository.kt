@@ -1,9 +1,15 @@
 package com.idrsys.ailis.base.application.required.repository
 
+import com.idrsys.ailis.base.application.dto.request.holyYear.HolyYearRegisterCommand
 import com.idrsys.ailis.base.application.dto.request.holyYear.HolyYearSearchParam
+import com.idrsys.ailis.base.application.dto.request.holyYear.HolyYearUpdateCommand
 import com.idrsys.ailis.base.domain.model.HolyYear
 import kotlinx.coroutines.flow.Flow
 
 interface HolyYearCustomRepository {
     fun findAll(param: HolyYearSearchParam): Flow<HolyYear>
+    suspend fun findById(holyId: Long): HolyYear?
+    suspend fun register(command: HolyYearRegisterCommand, userId: String): HolyYear
+    suspend fun update(holyId: Long, command: HolyYearUpdateCommand, userId: String): HolyYear?
+    suspend fun delete(holyId: Long): Boolean
 }
