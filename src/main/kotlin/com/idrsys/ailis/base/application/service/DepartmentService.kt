@@ -304,6 +304,11 @@ class DepartmentService(
     }
 
     @Transactional(readOnly = true)
+    override suspend fun getDeptCdsByBranchBcd(branchBcd: String): List<String> {
+        return departmentRepository.findDeptCdsByBranchBcd(branchBcd)
+    }
+
+    @Transactional(readOnly = true)
     override suspend fun getTestDepartmentAutoComplete(keyword: String): List<DeptAutoCompleteResponse> {
         val params = DepartmentAutoSearchParam(
             deptTypeCd = "DT_TS",

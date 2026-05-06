@@ -56,4 +56,12 @@ class DepartmentInnerController(
         val deptCdsParam = deptCds.split(",").map { it.trim() }.filter { it.isNotBlank() }
         return departmentUseCase.findDepartmentsByDeptCds(deptCdsParam)
     }
+
+    @GetMapping("/byBranchBcd")
+    @Operation(summary = "getDeptCdsByBranchBcd", description = "영업소바코드코드로 부서코드 목록 조회")
+    suspend fun getDeptCdsByBranchBcd(
+        @RequestParam branchBcd: String
+    ): List<String> {
+        return departmentUseCase.getDeptCdsByBranchBcd(branchBcd)
+    }
 }

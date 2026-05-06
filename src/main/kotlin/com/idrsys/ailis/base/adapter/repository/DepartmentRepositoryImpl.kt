@@ -336,4 +336,21 @@ class DepartmentRepositoryImpl(
         // Group by deptCd -> List<deptTypeCd>
         return results.groupBy({ it.first }, { it.second })
     }
+
+    override suspend fun findDeptCdsByBranchBcd(branchBcd: String): List<String> {
+        val query = dslContext.select(CCO_DEPT.DEPT_CD)
+            .from(CCO_DEPT)
+            .where(CCO_DEPT.BRANCH_BCD.eq(branchBcd))
+
+        var statement = databaseClient.sql(query.sql)
+        query.bindValues.forEachIndexed { index, value ->
+            statement = statement.bind(index, value!!)
+        }
+
+        return statement
+            .map { row, _ -> row.get("dept_cd", String::class.java)!! }
+            .all()
+            .collectList()
+            .awaitFirstOrNull() ?: emptyList()
+    }
 }

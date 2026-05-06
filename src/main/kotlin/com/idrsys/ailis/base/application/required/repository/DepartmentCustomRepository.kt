@@ -33,4 +33,6 @@ interface DepartmentCustomRepository {
     suspend fun findByKeywordForAutoComplete(param: DepartmentAutoSearchParam): List<DeptAutoCompleteResponse>
 
     suspend fun findDeptTypesByDeptCds(deptCds: List<String>): Map<String, List<String>>
+
+    suspend fun findDeptCdsByBranchBcd(branchBcd: String): List<String>
 }
