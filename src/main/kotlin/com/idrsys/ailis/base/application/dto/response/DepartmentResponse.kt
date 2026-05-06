@@ -26,7 +26,9 @@ data class DepartmentListResponse(
     val useYn: Boolean,
     val deptTypes: List<DeptTypeResponse>? = null,
     val branchBcd: String?,
-    val upDeptCd: String?
+    val upDeptCd: String?,
+    val barcodeStartNo: String?,
+    val barcodeEndNo: String?
 )
 
 data class DepartmentDetailResponse(

@@ -150,7 +150,9 @@ class DepartmentService(
                     useYn = dept.useYn,
                     deptTypes = deptTypes,
                     branchBcd = dept.branchBcd,
-                    upDeptCd = dept.upDeptCd
+                    upDeptCd = dept.upDeptCd,
+                    barcodeStartNo = dept.barcodeStartNo,
+                    barcodeEndNo = dept.barcodeEndNo
                 ))
             }
         }
