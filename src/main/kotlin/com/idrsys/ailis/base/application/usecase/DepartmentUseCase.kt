@@ -27,4 +27,5 @@ interface DepartmentUseCase {
     suspend fun getSimpleDepartments(param: DepartmentSimpleSearchParam): Flow<DepartmentListSimpleResponse>
     suspend fun getTestDepartmentAutoComplete(keyword: String): List<DeptAutoCompleteResponse>
     suspend fun findDepartmentsByDeptCds(deptCds: List<String>): List<DepartmentDetailResponse>
+    suspend fun getDeptCdsByBranchBcd(branchBcd: String): List<String>
 }
