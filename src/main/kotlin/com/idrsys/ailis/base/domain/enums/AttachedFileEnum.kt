@@ -19,6 +19,7 @@ enum class AttachedFileType(private val typeName: String, private val bucketType
     LIMS_PDF("LIMS 결과 PDF", BucketType.SECURE),
     LIMS_PAGE_IMAGE("LIMS 페이지별 이미지", BucketType.SECURE),
     LIMS_MERGED_IMAGE("LIMS 통이미지", BucketType.SECURE),
+    SPCM("검체종류", BucketType.SECURE),
     ;
 
     fun getBucketType(): BucketType = this.bucketType
